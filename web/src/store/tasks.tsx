@@ -46,6 +46,8 @@ export interface TasksValue {
   readonly lastSavedIds: readonly string[];
   /** When the last sentence was saved in this session, or null. Not kept across reloads. */
   readonly lastSavedAt: number | null;
+  /** Changes on this phone that have not reached the server yet. */
+  readonly pendingCount: number;
   /** The family member this account is, or null if not chosen yet. */
   readonly me: string | null;
   readonly setMe: (name: string | null) => void;
@@ -409,7 +411,8 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       members,
       lastSavedIds: local?.lastSavedIds ?? [],
       lastSavedAt,
-      me,
+      pendingCount: local?.tasks.filter((task) => task.dirty).length ?? 0,
+me,
       setMe,
       prefs,
       updatePrefs,

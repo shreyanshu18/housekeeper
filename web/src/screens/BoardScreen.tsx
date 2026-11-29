@@ -8,6 +8,7 @@ import { useAuth } from "../store/auth";
 import { useTasks } from "../store/tasks";
 import { ScopeSwitch, WhoAreYou, emptyNote, type Scope } from "./board/BoardParts";
 import { displayName, dueLabel, greeting, pickUndo, sortForBoard } from "./board/boardLogic";
+import { OfflineBanner, WaitingNote } from "./board/OfflineBanner";
 import { UndoBar, useCountdown } from "./board/UndoBar";
 import { useAppSpeaksFirst } from "./board/useAppSpeaksFirst";
 import { WeekStrip } from "./board/WeekStrip";
@@ -21,7 +22,9 @@ const UNDO_SECONDS = 10;
  * calendar, Everyone / Mine, and the day's tasks, with the saved bar (C1b) after a change.
  */
 export default function BoardScreen() {
-  const { tasks, toggleDone, me, setMe, members, lastSavedIds, lastSavedAt, undoLastSaved, lastDeleted, undoDelete, prefs } = useTasks();
+  const { tasks, toggleDone, me, setMe, members, lastSavedIds, lastSavedAt, undoLastSaved, lastDeleted, undoDelete, prefs, status, pendingCount } =
+    useTasks();
+  const offline = status === "offline";
   const { session } = useAuth();
 
   // Undo for the newest save or delete from the last minute, decided when the board opens.
@@ -105,6 +108,7 @@ export default function BoardScreen() {
           ),
           "task-list": (
             <>
+              {offline ? <OfflineBanner /> : null}
               {me === null && members.length > 0 ? <WhoAreYou members={members} onPick={setMe} /> : null}
               {waiting !== undefined && lightest !== null ? (
                 <Link to="/suggestion" style={{ display: "block", textDecoration: "none" }}>
@@ -124,6 +128,7 @@ export default function BoardScreen() {
               ) : (
                 shown.map((task) => <DesignTaskCard key={task.id} task={task} when={dueLabel(task, now)} onToggle={() => toggleDone(task.id)} />)
               )}
+              {offline ? <WaitingNote count={pendingCount} /> : null}
             </>
           ),
         }}
