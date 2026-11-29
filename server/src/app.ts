@@ -65,6 +65,8 @@ export interface AppOptions {
   readonly requestsPerMinute?: number;
   /** Read the client address from proxy headers. Enable only behind a trusted proxy. */
   readonly trustProxy?: boolean;
+  /** Origin allowed to call the API from a browser, for example https://housekeeper.vercel.app. Defaults to any. */
+  readonly allowedOrigin?: string;
 }
 
 class HttpError extends Error {
@@ -139,8 +141,10 @@ export function createApp(options: AppOptions): RequestListener {
   const { store } = options;
   const now = options.now ?? Date.now;
   const trustProxy = options.trustProxy ?? false;
-  const createLimiter = new RateLimiter(options.createsPerHour ?? 10, 60 * 60 * 1000, now);
-  const signInLimiter = new RateLimiter(options.signInsPerMinute ?? 20, 60 * 1000, now);
+  // Defaults are generous enough for many people sharing one network address (for example at an event).
+  const createLimiter = new RateLimiter(options.createsPerHour ?? 40, 60 * 60 * 1000, now);
+  const signInLimiter = new RateLimiter(options.signInsPerMinute ?? 60, 60 * 1000, now);
+  const allowedOrigin = options.allowedOrigin ?? "*";
   const requestLimiter = new RateLimiter(options.requestsPerMinute ?? 600, 60 * 1000, now);
 
   /** Issues a new access key for a household and returns the plain key once. */
@@ -247,6 +251,21 @@ export function createApp(options: AppOptions): RequestListener {
       return;
     }
 
+    // Permanently removes the signed-in account and its family space.
+    if (url.pathname === "/v1/account") {
+      if (method !== "DELETE") {
+        throw new HttpError(405, "Method not allowed");
+      }
+      const { householdId } = authenticate(req);
+      const username = store.accountNameForHousehold(householdId);
+      if (username === null) {
+        throw new HttpError(404, "This key does not belong to an account");
+      }
+      store.deleteAccount(username, householdId);
+      send(res, 200, { ok: true });
+      return;
+    }
+
     if (url.pathname === "/v1/household") {
       if (method !== "GET") {
         throw new HttpError(405, "Method not allowed");
@@ -280,6 +299,16 @@ export function createApp(options: AppOptions): RequestListener {
   }
 
   return (req, res) => {
+    // Browsers call this API from another origin, so answer the CORS handshake and tag every response.
+    res.setHeader("access-control-allow-origin", allowedOrigin);
+    res.setHeader("access-control-allow-headers", "authorization, content-type");
+    res.setHeader("access-control-allow-methods", "GET, POST, PUT, DELETE, OPTIONS");
+    res.setHeader("access-control-max-age", "600");
+    if (req.method === "OPTIONS") {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
     if (!requestLimiter.allow(clientAddress(req, trustProxy))) {
       send(res, 429, { error: "Too many requests. Slow down and try again." });
       return;

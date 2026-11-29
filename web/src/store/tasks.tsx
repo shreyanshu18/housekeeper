@@ -1,0 +1,255 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ApiError } from "../api/client";
+import { loadData, saveData, takeNewAccountFlag } from "../data/cache";
+import {
+  addTasks,
+  deleteLocal,
+  emptyState,
+  rebase,
+  sampleTasks,
+  setRepeatLocal,
+  toggleDoneLocal,
+  undoLastSave,
+  visibleTasks,
+  type LocalState,
+} from "../data/taskModel";
+import { runSync } from "../data/sync";
+import { DEFAULT_MEMBERS } from "../domain/owners";
+import { parseTask } from "../domain/parseTask";
+import { splitSentence } from "../domain/split";
+import type { Repeat, Task } from "../domain/task";
+import { useAuth } from "./auth";
+
+export type SyncStatus = "local" | "syncing" | "synced" | "offline" | "error";
+
+export interface TasksValue {
+  /** False until this account's saved tasks have been read. */
+  readonly loaded: boolean;
+  readonly status: SyncStatus;
+  readonly lastSyncedAt: number | null;
+  readonly tasks: readonly Task[];
+  readonly members: readonly string[];
+  readonly lastSavedIds: readonly string[];
+  getTask: (id: string) => Task | undefined;
+  /** Parses a spoken or typed sentence into tasks, saves them and returns what was saved. */
+  captureSentence: (sentence: string, now?: Date) => Task[];
+  toggleDone: (id: string) => void;
+  updateRepeat: (id: string, repeat: Repeat) => void;
+  removeTask: (id: string) => void;
+  undoLastSaved: () => void;
+  syncNow: () => Promise<void>;
+}
+
+const TasksContext = createContext<TasksValue | null>(null);
+
+/** How long to wait after a change before syncing, so quick edits go together. */
+const SYNC_DEBOUNCE_MS = 800;
+/** How often to check for changes from other devices while the app is open. */
+const PERIODIC_SYNC_MS = 30_000;
+
+export function TasksProvider({ children }: { readonly children: ReactNode }) {
+  const { session, api, expire } = useAuth();
+  const [local, setLocal] = useState<LocalState | null>(null);
+  const [status, setStatus] = useState<SyncStatus>("local");
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+
+  // Refs hold the latest values for callbacks and timers, so they never act on a stale copy.
+  const localRef = useRef<LocalState | null>(null);
+  const sessionRef = useRef(session);
+  const inFlightRef = useRef<Promise<void> | null>(null);
+  const queuedRef = useRef(false);
+
+  const commit = useCallback((next: LocalState | null) => {
+    localRef.current = next;
+    setLocal(next);
+  }, []);
+
+  useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
+
+  const syncNow = useCallback(async (): Promise<void> => {
+    const current = sessionRef.current;
+    if (current === null) {
+      return;
+    }
+    if (inFlightRef.current !== null) {
+      // A sync is already running: run once more afterwards, so nothing waits for the next timer.
+      queuedRef.current = true;
+      return inFlightRef.current;
+    }
+
+    const run = (async () => {
+      const snapshot = localRef.current;
+      if (snapshot === null) {
+        return;
+      }
+      setStatus("syncing");
+      try {
+        const result = await runSync(api, current.key, snapshot);
+        // Ignore the result if the person signed out while the sync was running.
+        if (sessionRef.current?.key !== current.key || localRef.current === null) {
+          return;
+        }
+        commit(rebase(localRef.current, snapshot, result));
+        setLastSyncedAt(Date.now());
+        setStatus("synced");
+      } catch (error) {
+        if (error instanceof ApiError && error.kind === "unauthorized") {
+          expire();
+          return;
+        }
+        setStatus(error instanceof ApiError && (error.kind === "offline" || error.kind === "timeout") ? "offline" : "error");
+      }
+    })();
+
+    inFlightRef.current = run;
+    try {
+      await run;
+    } finally {
+      inFlightRef.current = null;
+    }
+    if (queuedRef.current) {
+      queuedRef.current = false;
+      await syncNow();
+    }
+  }, [api, commit, expire]);
+
+  // Load this account's saved tasks when it signs in, and sign out cleanly when it leaves.
+  const sessionKey = session?.key ?? null;
+  useEffect(() => {
+    const active = sessionRef.current;
+    if (active === null) {
+      commit(null);
+      setStatus("local");
+      setLastSyncedAt(null);
+      return;
+    }
+    let state = loadData(active.username) ?? emptyState();
+    if (takeNewAccountFlag(active.username) && state.tasks.length === 0) {
+      state = addTasks(state, sampleTasks(Date.now()), Date.now());
+    }
+    commit(state);
+    setStatus("syncing");
+    void syncNow();
+  }, [sessionKey, commit, syncNow]);
+
+  // Keep this account's copy on the device up to date.
+  useEffect(() => {
+    if (session !== null && local !== null) {
+      saveData(session.username, local);
+    }
+  }, [session, local]);
+
+  // Sync shortly after local changes.
+  useEffect(() => {
+    if (sessionKey === null || local === null || !local.tasks.some((task) => task.dirty)) {
+      return undefined;
+    }
+    const timer = window.setTimeout(() => void syncNow(), SYNC_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [local, sessionKey, syncNow]);
+
+  // Check for other devices' changes periodically, and when the app comes back online or into view.
+  useEffect(() => {
+    if (sessionKey === null) {
+      return undefined;
+    }
+    const interval = window.setInterval(() => void syncNow(), PERIODIC_SYNC_MS);
+    const onOnline = () => void syncNow();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        void syncNow();
+      }
+    };
+    window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [sessionKey, syncNow]);
+
+  const mutate = useCallback(
+    (change: (state: LocalState, now: number) => LocalState) => {
+      const base = localRef.current;
+      if (base !== null) {
+        commit(change(base, Date.now()));
+      }
+    },
+    [commit],
+  );
+
+  const tasks = useMemo(() => (local === null ? [] : visibleTasks(local)), [local]);
+
+  const members = useMemo(() => {
+    const names = new Set<string>(DEFAULT_MEMBERS);
+    for (const task of tasks) {
+      if (task.owner) {
+        names.add(task.owner);
+      }
+    }
+    return [...names];
+  }, [tasks]);
+
+  const getTask = useCallback((id: string) => tasks.find((task) => task.id === id), [tasks]);
+
+  const captureSentence = useCallback(
+    (sentence: string, now: Date = new Date()): Task[] => {
+      const base = localRef.current;
+      if (base === null) {
+        return [];
+      }
+      const knownNames = [...members];
+      const inputs = splitSentence(sentence)
+        .map((part) => parseTask(part, { now, knownNames }))
+        .filter((parsed): parsed is NonNullable<typeof parsed> => parsed !== null)
+        .map((parsed) => ({ title: parsed.title, owner: parsed.owner, dueAt: parsed.dueAt }));
+      if (inputs.length === 0) {
+        return [];
+      }
+      const next = addTasks(base, inputs, now.getTime());
+      commit(next);
+      return visibleTasks(next).filter((task) => next.lastSavedIds.includes(task.id));
+    },
+    [commit, members],
+  );
+
+  const toggleDone = useCallback((id: string) => mutate((state, now) => toggleDoneLocal(state, id, now)), [mutate]);
+  const updateRepeat = useCallback(
+    (id: string, repeat: Repeat) => mutate((state, now) => setRepeatLocal(state, id, repeat, now)),
+    [mutate],
+  );
+  const removeTask = useCallback((id: string) => mutate((state, now) => deleteLocal(state, id, now)), [mutate]);
+  const undoLastSaved = useCallback(() => mutate((state, now) => undoLastSave(state, now)), [mutate]);
+
+  const value = useMemo<TasksValue>(
+    () => ({
+      loaded: local !== null,
+      status: session === null ? "local" : status,
+      lastSyncedAt,
+      tasks,
+      members,
+      lastSavedIds: local?.lastSavedIds ?? [],
+      getTask,
+      captureSentence,
+      toggleDone,
+      updateRepeat,
+      removeTask,
+      undoLastSaved,
+      syncNow,
+    }),
+    [local, session, status, lastSyncedAt, tasks, members, getTask, captureSentence, toggleDone, updateRepeat, removeTask, undoLastSaved, syncNow],
+  );
+
+  return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;
+}
+
+export function useTasks(): TasksValue {
+  const value = useContext(TasksContext);
+  if (value === null) {
+    throw new Error("useTasks must be used inside TasksProvider");
+  }
+  return value;
+}

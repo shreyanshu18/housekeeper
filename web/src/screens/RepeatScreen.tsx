@@ -1,9 +1,9 @@
-import { useEffect } from "react";
+﻿import { useEffect } from "react";
 import type { MouseEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import GeneratedRepeat from "../design/generated/Recurring";
 import { colors } from "../design/tokens";
-import { useHousehold } from "../store/HouseholdStore";
+import { useTasks } from "../store/tasks";
 
 /**
  * The design's repeat sheet. The design preselects "Every month", so that is
@@ -13,7 +13,7 @@ export default function RepeatScreen() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const id = params.get("id");
-  const { getTask, updateRepeat } = useHousehold();
+  const { getTask, updateRepeat } = useTasks();
   const task = id === null ? undefined : getTask(id);
 
   useEffect(() => {
@@ -47,3 +47,4 @@ export default function RepeatScreen() {
     />
   );
 }
+

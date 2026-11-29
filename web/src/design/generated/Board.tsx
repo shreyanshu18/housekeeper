@@ -7,6 +7,7 @@ export interface BoardSlots {
   readonly "greeting"?: ReactNode;
   readonly "family-name"?: ReactNode;
   readonly "progress-title"?: ReactNode;
+  readonly "hero-note"?: ReactNode;
   readonly "progress-track"?: ReactNode;
   readonly "task-list"?: ReactNode;
 }
@@ -192,9 +193,13 @@ export default function BoardScreen({ slots }: { readonly slots?: BoardSlots }) 
               lineHeight: "20px",
             }}
           >
-            {"Everything has"}
-            <br/>
-            {"an owner"}
+            {slots?.["hero-note"] ?? (
+              <>
+              {"Everything has"}
+              <br/>
+              {"an owner"}
+              </>
+            )}
           </div>
         </div>
         <div

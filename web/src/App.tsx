@@ -1,32 +1,41 @@
 import { Route, Routes } from "react-router-dom";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { generatedScreens } from "./design/generated";
 import AccountScreen from "./screens/AccountScreen";
+import SignInScreen from "./screens/SignInScreen";
+import SignUpScreen from "./screens/SignUpScreen";
 import { overrides } from "./screens/overrides";
 import { AppFrame } from "./shell/AppFrame";
+import { RequireAuth } from "./shell/RequireAuth";
+
+/** Pages anyone can open without an account. Everything else needs one. */
+const PUBLIC_PATHS = new Set(["/", "/account/sign-up", "/account/sign-in"]);
+const PUBLIC_PREFIXES = ["/onboarding/", "/invite/", "/states/"];
+
+function isPublic(path: string): boolean {
+  return PUBLIC_PATHS.has(path) || PUBLIC_PREFIXES.some((prefix) => path.startsWith(prefix));
+}
 
 /**
- * Every design screen is routed. A screen with a hand-written override (for
- * live data and actions) renders the override; all others render the design as
- * generated, so their look stays exactly as in the design.
+ * Every design screen is routed. A screen with a hand-written override (for live data
+ * and actions) renders the override; the rest render the design as generated. Pages
+ * that need an account are wrapped in RequireAuth.
  */
 export default function App() {
   return (
     <AppFrame>
-      <Routes>
-        {generatedScreens.map(({ path, title, Component }) => {
-          const Override = overrides[path];
-          return (
-            <Route
-              key={path}
-              path={path}
-              element={Override ? <Override /> : <Component />}
-              handle={{ title }}
-            />
-          );
-        })}
-        {/* Not in the design: an optional account, reached from the Board heading. */}
-        <Route path="/account" element={<AccountScreen />} />
-      </Routes>
+      <ErrorBoundary>
+        <Routes>
+          {generatedScreens.map(({ path, Component }) => {
+            const Override = overrides[path];
+            const page = Override ? <Override /> : <Component />;
+            return <Route key={path} path={path} element={isPublic(path) ? page : <RequireAuth>{page}</RequireAuth>} />;
+          })}
+          <Route path="/account/sign-up" element={<SignUpScreen />} />
+          <Route path="/account/sign-in" element={<SignInScreen />} />
+          <Route path="/account" element={<RequireAuth><AccountScreen /></RequireAuth>} />
+        </Routes>
+      </ErrorBoundary>
     </AppFrame>
   );
 }

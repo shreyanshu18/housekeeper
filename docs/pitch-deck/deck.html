@@ -36,8 +36,8 @@
   .step p { font-size: 20px; line-height: 28px; color: #3A4660; }
   .footer { position: absolute; left: 80px; right: 80px; bottom: 36px; font-size: 16px; color: #5B6579; display: flex; justify-content: space-between; }
   .dark .footer { color: #B9C6E0; }
-  table { border-collapse: collapse; width: 100%; font-size: 21px; }
-  td, th { text-align: left; padding: 14px 16px; border-bottom: 1px solid #E3E7F0; vertical-align: top; }
+  table { border-collapse: collapse; width: 100%; font-size: 19px; }
+  td, th { text-align: left; padding: 9px 14px; border-bottom: 1px solid #E3E7F0; vertical-align: top; }
   th { font-size: 16px; letter-spacing: 1px; text-transform: uppercase; color: #5B6579; }
   .phase { display: flex; gap: 18px; margin-bottom: 16px; align-items: flex-start; }
   .phase .tag { min-width: 150px; font-size: 18px; font-weight: 800; background: #14284B; color: #fff; border-radius: 12px; padding: 8px 12px; text-align: center; }
@@ -80,6 +80,17 @@
 </section>
 
 <section class="slide">
+  <div class="label">The app</div>
+  <h2>Built to be used at the kitchen counter</h2>
+  <div style="display: flex; gap: 40px; align-items: flex-start; justify-content: center;">
+    <figure style="margin: 0; text-align: center;"><img src="screenshots/board.png" alt="Board with today's tasks" style="height: 420px; border-radius: 24px; box-shadow: 0 8px 30px rgba(15,27,51,.18);"><figcaption class="muted" style="font-size: 18px; margin-top: 12px;">Board: today's tasks and progress</figcaption></figure>
+    <figure style="margin: 0; text-align: center;"><img src="screenshots/task.png" alt="Task detail" style="height: 420px; border-radius: 24px; box-shadow: 0 8px 30px rgba(15,27,51,.18);"><figcaption class="muted" style="font-size: 18px; margin-top: 12px;">Task: who, when, and what happens next</figcaption></figure>
+    <figure style="margin: 0; text-align: center;"><img src="screenshots/welcome.png" alt="Welcome screen" style="height: 420px; border-radius: 24px; box-shadow: 0 8px 30px rgba(15,27,51,.18);"><figcaption class="muted" style="font-size: 18px; margin-top: 12px;">Start: say it, and it is handled</figcaption></figure>
+  </div>
+  <div class="footer"><span>Housekeeper</span><span>4</span></div>
+</section>
+
+<section class="slide">
   <div class="label">Who it is for</div>
   <h2>Families who share the work, and members who prefer speaking</h2>
   <div class="cards">
@@ -87,7 +98,7 @@
     <div class="card"><h3>Older family members</h3><p>Can say what needs doing but find typing and menus hard. A voice button and a plain board work for them.</p></div>
     <div class="card"><h3>Everyone else at home</h3><p>Sees tasks by person ("Mine" and "Everyone"), ticks off what they did, and stops asking "did you already do it?"</p></div>
   </div>
-  <div class="footer"><span>Housekeeper</span><span>4</span></div>
+  <div class="footer"><span>Housekeeper</span><span>5</span></div>
 </section>
 
 <section class="slide">
@@ -97,37 +108,38 @@
     <tr><th>Part</th><th>What we use today</th><th>Why it is fine for now</th></tr>
     <tr><td>Speech to text</td><td>The browser's built-in speech recognition</td><td>No cost and no audio stored by us. Works in Chrome, Edge and Safari. Browsers without it get a typing screen.</td></tr>
     <tr><td>Understanding a sentence</td><td>A rule-based parser for English (owner, day, time, title)</td><td>Fast, free and testable. 25 automated tests cover it. An AI model can replace it later.</td></tr>
-    <tr><td>Storage</td><td>The browser's local storage</td><td>No sign-in needed. Data stays on the device. Family sharing needs a server, which is the next step.</td></tr>
-    <tr><td>Hosting</td><td>A static Vite build, deployable to Vercel</td><td>No backend to run for the demo.</td></tr>
+    <tr><td>Accounts and sync</td><td>A small sync API: name and password accounts, no email</td><td>Tasks stay on the phone and sync to the account. Changes made offline go out when the phone is back online.</td></tr>
+    <tr><td>Hosting</td><td>Web app on Vercel; sync API on Fly.io</td><td>Both are standard, low-cost hosts. The web app is a static build, so it is fast and cheap to run.</td></tr>
+    <tr><td>Quality checks</td><td>54 web tests and 26 server tests, run on every change</td><td>Includes two simulated phones syncing through the real server.</td></tr>
   </table>
-  <div class="footer"><span>Housekeeper</span><span>5</span></div>
+  <div class="footer"><span>Housekeeper</span><span>6</span></div>
 </section>
 
 <section class="slide">
   <div class="label">Where it stands</div>
   <h2>A working prototype, with honest limits</h2>
   <div class="cards">
-    <div class="card"><h3>Works today</h3><p>Speak or type a task. Board with live progress. Tick off, delete or repeat a task. Undo a save. Optional local account. Every design screen is reachable.</p></div>
-    <div class="card"><h3>Not yet</h3><p>Tasks stay in one browser, so other family phones don't see them. Invite links and the "task received" screens show the design but don't send anything. English only.</p></div>
+    <div class="card"><h3>Works today</h3><p>Accounts with a name and password, no email. Speak or type a task. Board with live progress. Tick off, delete or repeat a task, and undo a save. The same account syncs across phones, including changes made offline. Delete the account at any time.</p></div>
+    <div class="card"><h3>Not yet</h3><p>Invite links and the family screens show the design but do not act yet. The Mine and Everyone switch is not wired. Speech works in Chrome, Edge and Safari, in English only. No password reset, because there is no email, by design.</p></div>
   </div>
-  <div class="footer"><span>Housekeeper</span><span>6</span></div>
+  <div class="footer"><span>Housekeeper</span><span>7</span></div>
 </section>
 
 <section class="slide">
   <div class="label">Launch plan</div>
   <h2>From prototype to families who use it every day</h2>
-  <div class="phase"><div class="tag now">Now</div><p>Hackathon prototype: web app, public code, demo.</p></div>
+  <div class="phase"><div class="tag now">Now</div><p>Working web app with accounts and sync, public code, and a live link for judges.</p></div>
   <div class="phase"><div class="tag">Next</div><p>Test with 5 to 10 real families for two weeks. Record how many sentences are understood first time, and what people say that the parser misses.</p></div>
-  <div class="phase"><div class="tag">Then</div><p>Shared family space with invite links, so every phone sees the same tasks. This turns the designed receiver screens into working ones.</p></div>
+  <div class="phase"><div class="tag">Then</div><p>Invite links so family members join without making an account. This turns the designed receiver screens into working ones.</p></div>
   <div class="phase"><div class="tag">After</div><p>Hindi and Hinglish speech, install to the home screen, and a morning summary spoken aloud.</p></div>
-  <div class="footer"><span>Housekeeper</span><span>7</span></div>
+  <div class="footer"><span>Housekeeper</span><span>8</span></div>
 </section>
 
 <section class="slide dark">
   <div class="label">Thank you</div>
   <h2>Just say it. Home handles it.</h2>
   <p class="muted">Source code and the live prototype link are in the GitHub repository and the submission form.</p>
-  <div class="footer"><span>github.com/shreyanshu18/housekeeper</span><span>8</span></div>
+  <div class="footer"><span>github.com/shreyanshu18/housekeeper</span><span>9</span></div>
 </section>
 
 </body>

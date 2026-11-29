@@ -149,7 +149,8 @@ function toJsx(node, depth, context) {
 
   let tag = node.tagName;
   if (tag === "a" && href !== null && href.endsWith(".dc.html")) {
-    const path = pathByFile.get(href);
+    // A screen can send a design link somewhere else in the app (for example, sign-up before onboarding).
+    const path = context.linkTargets[href] ?? pathByFile.get(href);
     if (path === undefined) {
       throw new Error(`Unknown design link target: ${href}`);
     }
@@ -259,7 +260,7 @@ for (const screen of screens) {
     throw new Error(`No root <div> in ${screen.file}.dc.html`);
   }
   const marks = applyMarks(artboard, screen, screen.file);
-  const context = { marks, slots: [], actions: [], usesLink: false };
+  const context = { marks, slots: [], actions: [], usesLink: false, linkTargets: screen.linkTargets ?? {} };
   writeFileSync(join(outDir, `${screen.file}.tsx`), componentSource(screen, rootNode, context));
 }
 

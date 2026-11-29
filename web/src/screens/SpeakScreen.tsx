@@ -1,8 +1,9 @@
-import { useEffect, useMemo } from "react";
+﻿import { useEffect, useMemo } from "react";
 import type { MouseEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import GeneratedSpeak from "../design/generated/Speak";
-import { DEFAULT_MEMBERS, useHousehold } from "../store/HouseholdStore";
+import { DEFAULT_MEMBERS } from "../domain/owners";
+import { useTasks } from "../store/tasks";
 import { useSpeech } from "../voice/useSpeech";
 import { useCapture } from "./useCapture";
 
@@ -50,7 +51,7 @@ function Transcript({ text, names }: { readonly text: string; readonly names: re
 /** The design's Speak screen, listening through the browser's speech recogniser. */
 export default function SpeakScreen() {
   const navigate = useNavigate();
-  const { members } = useHousehold();
+  const { members } = useTasks();
   const capture = useCapture();
   const speech = useSpeech(true);
   const names = useMemo(() => [...new Set([...DEFAULT_MEMBERS, ...members])], [members]);
@@ -85,3 +86,4 @@ export default function SpeakScreen() {
 
   return <GeneratedSpeak slots={{ transcript: transcriptNode }} actions={{ stop: handleStop }} />;
 }
+

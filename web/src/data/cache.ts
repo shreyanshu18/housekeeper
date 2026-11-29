@@ -1,0 +1,90 @@
+import type { Session } from "../api/client";
+import { emptyState, type LocalState } from "./taskModel";
+
+const SESSION_KEY = "housekeeper.session";
+
+function dataKey(username: string): string {
+  return `housekeeper.data.${username}`;
+}
+
+function seedKey(username: string): string {
+  return `housekeeper.seed.${username}`;
+}
+
+/*
+ * Storage can be blocked (private browsing) or full. Every read and write is guarded
+ * so the app keeps working for the visit; it just does not remember anything.
+ */
+
+export function loadSession(): Session | null {
+  try {
+    const raw = window.localStorage.getItem(SESSION_KEY);
+    if (raw === null) {
+      return null;
+    }
+    const value = JSON.parse(raw) as Partial<Session>;
+    return typeof value.key === "string" && typeof value.username === "string"
+      ? { key: value.key, username: value.username }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSession(session: Session): void {
+  safely(() => window.localStorage.setItem(SESSION_KEY, JSON.stringify(session)));
+}
+
+export function clearSession(): void {
+  safely(() => window.localStorage.removeItem(SESSION_KEY));
+}
+
+export function loadData(username: string): LocalState | null {
+  try {
+    const raw = window.localStorage.getItem(dataKey(username));
+    if (raw === null) {
+      return null;
+    }
+    const parsed = JSON.parse(raw) as Partial<LocalState>;
+    if (!Array.isArray(parsed.tasks)) {
+      return null;
+    }
+    return { ...emptyState(), ...parsed, tasks: parsed.tasks };
+  } catch {
+    return null;
+  }
+}
+
+export function saveData(username: string, state: LocalState): void {
+  safely(() => window.localStorage.setItem(dataKey(username), JSON.stringify(state)));
+}
+
+export function clearData(username: string): void {
+  safely(() => window.localStorage.removeItem(dataKey(username)));
+}
+
+/** Marks a new account so the sample tasks are added the first time its board opens. */
+export function markNewAccount(username: string): void {
+  safely(() => window.localStorage.setItem(seedKey(username), "1"));
+}
+
+/** Returns true once, if the account was just created on this device. */
+export function takeNewAccountFlag(username: string): boolean {
+  try {
+    const flagged = window.localStorage.getItem(seedKey(username)) === "1";
+    if (flagged) {
+      window.localStorage.removeItem(seedKey(username));
+    }
+    return flagged;
+  } catch {
+    return false;
+  }
+}
+
+function safely(work: () => void): void {
+  try {
+    work();
+  } catch {
+    // Storage is full or blocked; the app keeps running from memory.
+  }
+}

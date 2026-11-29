@@ -5,6 +5,7 @@ import type { ReactNode, MouseEvent } from "react";
 
 export interface SavedSlots {
   readonly "saved-title"?: ReactNode;
+  readonly "saved-sub"?: ReactNode;
   readonly "saved-list"?: ReactNode;
 }
 
@@ -86,7 +87,11 @@ export default function SavedScreen({ slots, actions }: { readonly slots?: Saved
               lineHeight: "20px",
             }}
           >
-            {"Telling Rohan and Mum in 10 seconds."}
+            {slots?.["saved-sub"] ?? (
+              <>
+              {"Telling Rohan and Mum in 10 seconds."}
+              </>
+            )}
           </div>
         </div>
       </div>

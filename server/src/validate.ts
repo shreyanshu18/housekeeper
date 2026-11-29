@@ -1,4 +1,4 @@
-import type { SyncTask } from "./store.ts";
+import { REPEAT_VALUES, type Repeat, type SyncTask } from "./store.ts";
 
 export const MAX_TASKS_PER_PUSH = 500;
 export const MAX_TITLE_LENGTH = 300;
@@ -72,7 +72,19 @@ export function parseTask(value: unknown, index: number): SyncTask {
     doneAt: optionalTime(raw.doneAt, `${path}.doneAt`),
     updatedAt: requireTime(raw.updatedAt, `${path}.updatedAt`),
     deletedAt: optionalTime(raw.deletedAt, `${path}.deletedAt`),
+    repeat: optionalRepeat(raw.repeat, `${path}.repeat`),
   };
+}
+
+/** Clients that predate repeats omit the field; it then means "does not repeat". */
+function optionalRepeat(value: unknown, path: string): Repeat {
+  if (value === undefined || value === null) {
+    return "none";
+  }
+  if (typeof value !== "string" || !(REPEAT_VALUES as readonly string[]).includes(value)) {
+    fail(path, `must be one of ${REPEAT_VALUES.join(", ")}`);
+  }
+  return value as Repeat;
 }
 
 /** Validates a push body of the form { tasks: [...] }. */

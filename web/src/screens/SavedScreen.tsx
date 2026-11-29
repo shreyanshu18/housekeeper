@@ -1,12 +1,12 @@
-import { useNavigate } from "react-router-dom";
+﻿import { useNavigate } from "react-router-dom";
 import type { MouseEvent } from "react";
 import GeneratedSaved from "../design/generated/Saved";
 import { colors, shadows } from "../design/tokens";
 import { SparkIcon } from "../components/icons";
 import { formatDue } from "../domain/format";
 import type { Task } from "../domain/task";
-import { ownerInitial, ownerTone } from "../domain/owners";
-import { useHousehold } from "../store/HouseholdStore";
+import { listNames, ownerInitial, ownerTone } from "../domain/owners";
+import { useTasks } from "../store/tasks";
 
 function SavedCard({ task, now }: { readonly task: Task; readonly now: Date }) {
   const tone = ownerTone(task.owner);
@@ -67,7 +67,7 @@ function SavedCard({ task, now }: { readonly task: Task; readonly now: Date }) {
 /** The design's first-times Saved screen, listing what the last sentence saved. */
 export default function SavedScreen() {
   const navigate = useNavigate();
-  const { tasks, lastSavedIds, undoLastSaved } = useHousehold();
+  const { tasks, lastSavedIds, undoLastSaved } = useTasks();
   const now = new Date();
   const saved = lastSavedIds
     .map((id) => tasks.find((task) => task.id === id))
@@ -80,11 +80,15 @@ export default function SavedScreen() {
   }
 
   const title = saved.length === 0 ? "Nothing saved yet" : `Saved ${saved.length} ${saved.length === 1 ? "task" : "tasks"}`;
+  const owners = [...new Set(saved.map((task) => task.owner).filter((owner): owner is string => owner !== null))];
+  const subtitle =
+    owners.length > 0 ? `Assigned to ${listNames(owners)}.` : "No one is assigned yet. You can add an owner later.";
 
   return (
     <GeneratedSaved
       slots={{
         "saved-title": title,
+        "saved-sub": subtitle,
         "saved-list": (
           <>
             {saved.map((task) => (
@@ -105,3 +109,4 @@ export default function SavedScreen() {
     />
   );
 }
+

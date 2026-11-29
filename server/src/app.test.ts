@@ -47,6 +47,7 @@ function task(id: string, overrides: Record<string, unknown> = {}) {
     doneAt: null,
     updatedAt: 1_000,
     deletedAt: null,
+    repeat: "none",
     ...overrides,
   };
 }
@@ -203,6 +204,31 @@ describe("sync server", () => {
     assert.equal(huge.status, 413);
   });
 
+  test("answers browser preflight requests and allows cross-origin calls", async () => {
+    const preflight = await fetch(`${harness.base}/v1/tasks`, {
+      method: "OPTIONS",
+      headers: { origin: "https://housekeeper.example", "access-control-request-method": "PUT" },
+    });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get("access-control-allow-origin"), "*");
+    assert.match(preflight.headers.get("access-control-allow-methods") ?? "", /PUT/);
+    assert.match(preflight.headers.get("access-control-allow-headers") ?? "", /authorization/);
+
+    const response = await fetch(`${harness.base}/v1/healthz`, { headers: { origin: "https://housekeeper.example" } });
+    assert.equal(response.headers.get("access-control-allow-origin"), "*");
+  });
+
+  test("keeps the repeat setting and rejects unknown values", async () => {
+    const key = await createFamily(harness.base);
+    await put(harness.base, key, [task("habit", { repeat: "daily" })]);
+    const page = await fetch(`${harness.base}/v1/tasks?since=0`, { headers: { authorization: `Bearer ${key}` } });
+    const body = (await page.json()) as { tasks: Array<{ id: string; repeat: string }> };
+    assert.equal(body.tasks.find((t) => t.id === "habit")?.repeat, "daily");
+
+    const bad = await put(harness.base, key, [task("odd", { repeat: "yearly" })]);
+    assert.equal(bad.status, 400);
+  });
+
   test("health check answers without a key", async () => {
     const response = await fetch(`${harness.base}/v1/healthz`);
     assert.equal(response.status, 200);
@@ -308,6 +334,29 @@ describe("accounts and sessions", () => {
     const accountKey = ((await signup.json()) as { key: string }).key;
     await put(harness.base, family, [task("family-only")]);
     assert.deepEqual((await pull(harness.base, accountKey)).tasks, []);
+  });
+});
+
+describe("deleting an account", () => {
+  test("removes the account, its tasks and every key, so it can no longer sign in", async () => {
+    const harness = await start({ signInsPerMinute: 1000, createsPerHour: 1000 });
+    try {
+      const signup = await post(harness.base, "/v1/accounts", { username: "goodbye_me", password: "secret123" });
+      const key = ((await signup.json()) as { key: string }).key;
+      await put(harness.base, key, [task("gone-soon")]);
+      const second = (await (await post(harness.base, "/v1/sessions", { username: "goodbye_me", password: "secret123" })).json()) as { key: string };
+
+      const removed = await fetch(`${harness.base}/v1/account`, { method: "DELETE", headers: { authorization: `Bearer ${key}` } });
+      assert.equal(removed.status, 200);
+
+      assert.equal((await fetch(`${harness.base}/v1/tasks`, { headers: { authorization: `Bearer ${second.key}` } })).status, 401);
+      const signin = await post(harness.base, "/v1/sessions", { username: "goodbye_me", password: "secret123" });
+      assert.equal(signin.status, 401);
+      // The name is free again.
+      assert.equal((await post(harness.base, "/v1/accounts", { username: "goodbye_me", password: "secret123" })).status, 201);
+    } finally {
+      await stop(harness);
+    }
   });
 });
 

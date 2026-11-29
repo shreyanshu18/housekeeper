@@ -13,7 +13,7 @@ const trustProxy = process.env.TRUST_PROXY === "1";
 const server = createServer(createApp({ store, trustProxy }));
 
 server.listen(port, () => {
-  console.log(`Ghar Saathi sync server listening on port ${port}, database ${databasePath}`);
+  console.log(`Housekeeper sync API listening on port ${port}, database ${databasePath}`);
 });
 
 function shutdown(): void {

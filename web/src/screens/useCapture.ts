@@ -1,7 +1,7 @@
-import { useCallback } from "react";
+﻿import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { parseCommand } from "../domain/commands";
-import { useHousehold } from "../store/HouseholdStore";
+import { useTasks } from "../store/tasks";
 
 /**
  * Returns the function every input screen uses. It runs a spoken or typed
@@ -10,7 +10,7 @@ import { useHousehold } from "../store/HouseholdStore";
  * unclear goes to the "not understood" state.
  */
 export function useCapture(): (sentence: string) => void {
-  const { tasks, captureSentence, toggleDone } = useHousehold();
+  const { tasks, captureSentence, toggleDone } = useTasks();
   const navigate = useNavigate();
 
   return useCallback(
@@ -38,3 +38,4 @@ export function useCapture(): (sentence: string) => void {
     [tasks, captureSentence, toggleDone, navigate],
   );
 }
+

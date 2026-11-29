@@ -32,3 +32,7 @@ export function listNames(names: readonly string[]): string {
   }
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
+
+/** Family members the design uses. Anyone else can be named too. */
+export const DEFAULT_MEMBERS = ["Papa", "Mum", "Rohan", "Dadi"] as const;
+

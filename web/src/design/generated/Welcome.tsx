@@ -310,7 +310,7 @@ export default function WelcomeScreen() {
             boxSizing: "border-box",
             textDecoration: "none",
           }}
-          to="/onboarding/microphone"
+          to="/account/sign-up"
         >
           {"Get started"}
         </Link>
@@ -331,7 +331,7 @@ export default function WelcomeScreen() {
             boxSizing: "border-box",
             textDecoration: "none",
           }}
-          to="/onboarding/microphone"
+          to="/account/sign-up"
         >
           {"I was invited"}
         </Link>

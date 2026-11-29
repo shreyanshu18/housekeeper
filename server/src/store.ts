@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 
+export const REPEAT_VALUES = ["none", "daily", "weekly", "monthly"] as const;
+export type Repeat = (typeof REPEAT_VALUES)[number];
+
 /** A task as it travels over the wire. Times are epoch milliseconds. */
 export interface SyncTask {
   readonly id: string;
@@ -10,6 +13,7 @@ export interface SyncTask {
   readonly doneAt: number | null;
   readonly updatedAt: number;
   readonly deletedAt: number | null;
+  readonly repeat: Repeat;
 }
 
 export interface StoredTask extends SyncTask {
@@ -76,6 +80,11 @@ export class SyncStore {
       );
       CREATE INDEX IF NOT EXISTS tasks_by_rev ON tasks (household_id, rev);
     `);
+    // Databases created before repeats existed need the column added in place.
+    const columns = this.db.prepare(`PRAGMA table_info(tasks)`).all() as Array<{ name: string }>;
+    if (!columns.some((column) => column.name === "repeat")) {
+      this.db.exec(`ALTER TABLE tasks ADD COLUMN repeat TEXT NOT NULL DEFAULT 'none'`);
+    }
   }
 
   /** Creates a household and its first access key in one transaction. */
@@ -106,6 +115,24 @@ export class SyncStore {
 
   revokeAccessKey(keyHash: string): void {
     this.db.prepare(`DELETE FROM access_keys WHERE key_hash = ?`).run(keyHash);
+  }
+
+  /** The username that owns a household, if it has an account. */
+  accountNameForHousehold(householdId: string): string | null {
+    const row = this.db
+      .prepare(`SELECT username FROM accounts WHERE household_id = ?`)
+      .get(householdId) as { username: string } | undefined;
+    return row?.username ?? null;
+  }
+
+  /** Removes an account and everything it owns: its tasks, sign-in keys and household. */
+  deleteAccount(username: string, householdId: string): void {
+    this.transaction(() => {
+      this.db.prepare(`DELETE FROM tasks WHERE household_id = ?`).run(householdId);
+      this.db.prepare(`DELETE FROM access_keys WHERE household_id = ?`).run(householdId);
+      this.db.prepare(`DELETE FROM accounts WHERE username = ?`).run(username);
+      this.db.prepare(`DELETE FROM households WHERE id = ?`).run(householdId);
+    });
   }
 
   findAccount(username: string): Account | null {
@@ -139,8 +166,8 @@ export class SyncStore {
     );
     const readRev = this.db.prepare(`SELECT next_rev FROM households WHERE id = ?`);
     const upsert = this.db.prepare(
-      `INSERT INTO tasks (household_id, id, title, owner, due_at, done_at, updated_at, deleted_at, rev)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO tasks (household_id, id, title, owner, due_at, done_at, updated_at, deleted_at, repeat, rev)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (household_id, id) DO UPDATE SET
          title = excluded.title,
          owner = excluded.owner,
@@ -148,6 +175,7 @@ export class SyncStore {
          done_at = excluded.done_at,
          updated_at = excluded.updated_at,
          deleted_at = excluded.deleted_at,
+         repeat = excluded.repeat,
          rev = excluded.rev`,
     );
 
@@ -169,6 +197,7 @@ export class SyncStore {
           task.doneAt,
           task.updatedAt,
           task.deletedAt,
+          task.repeat,
           rev,
         );
         accepted += 1;
@@ -181,7 +210,7 @@ export class SyncStore {
   pullTasks(householdId: string, since: number, limit: number): PullPage {
     const rows = this.db
       .prepare(
-        `SELECT id, title, owner, due_at, done_at, updated_at, deleted_at, rev
+        `SELECT id, title, owner, due_at, done_at, updated_at, deleted_at, repeat, rev
            FROM tasks
           WHERE household_id = ? AND rev > ?
           ORDER BY rev
@@ -195,6 +224,7 @@ export class SyncStore {
       done_at: number | null;
       updated_at: number;
       deleted_at: number | null;
+      repeat: Repeat;
       rev: number;
     }>;
 
@@ -208,6 +238,7 @@ export class SyncStore {
       doneAt: row.done_at,
       updatedAt: row.updated_at,
       deletedAt: row.deleted_at,
+      repeat: row.repeat,
       rev: row.rev,
     }));
     const rev = tasks.length > 0 ? tasks[tasks.length - 1].rev : since;

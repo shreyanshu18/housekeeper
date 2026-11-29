@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+﻿import { useEffect } from "react";
 import type { MouseEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import GeneratedTask from "../design/generated/TaskDetail";
@@ -6,7 +6,7 @@ import { colors } from "../design/tokens";
 import { ClockIcon, SparkIcon } from "../components/icons";
 import { formatDue } from "../domain/format";
 import { ownerInitial, ownerTone } from "../domain/owners";
-import { useHousehold } from "../store/HouseholdStore";
+import { useTasks } from "../store/tasks";
 
 const iconTile = {
   width: "36px",
@@ -33,7 +33,7 @@ export default function TaskScreen() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const id = params.get("id");
-  const { getTask, toggleDone } = useHousehold();
+  const { getTask, toggleDone } = useTasks();
   const task = id === null ? undefined : getTask(id);
   const now = new Date();
 
@@ -160,3 +160,4 @@ export default function TaskScreen() {
     />
   );
 }
+

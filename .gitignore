@@ -18,3 +18,9 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local databases created by running the API
+/data/
+*.db
+*.db-shm
+*.db-wal

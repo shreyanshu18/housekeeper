@@ -1,16 +1,16 @@
-import { useEffect } from "react";
+﻿import { useEffect } from "react";
 import type { MouseEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import GeneratedDelete from "../design/generated/DeleteConfirm";
 import { colors } from "../design/tokens";
-import { useHousehold } from "../store/HouseholdStore";
+import { useTasks } from "../store/tasks";
 
 /** The design's delete sheet. Confirming removes the task from the board. */
 export default function DeleteScreen() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const id = params.get("id");
-  const { getTask, removeTask } = useHousehold();
+  const { getTask, removeTask } = useTasks();
   const task = id === null ? undefined : getTask(id);
 
   useEffect(() => {
@@ -44,3 +44,4 @@ export default function DeleteScreen() {
     />
   );
 }
+
