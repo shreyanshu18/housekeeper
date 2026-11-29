@@ -60,3 +60,25 @@ export function memberFor(spoken: string, members: readonly string[]): string | 
 /** Family members the design uses. Anyone else can be named too. */
 export const DEFAULT_MEMBERS = ["Papa", "Mum", "Rohan", "Dadi"] as const;
 
+/**
+ * The family as the app shows it: the family's own list when it has one, else the design's
+ * sample family, plus anyone a task is given to. Names are kept once, whatever their case.
+ */
+export function familyMembers(listed: readonly string[], owners: readonly (string | null)[]): string[] {
+  const result: string[] = [];
+  const add = (name: string) => {
+    if (!result.some((existing) => existing.toLowerCase() === name.toLowerCase())) {
+      result.push(name);
+    }
+  };
+  for (const name of listed.length > 0 ? listed : DEFAULT_MEMBERS) {
+    add(name);
+  }
+  for (const owner of owners) {
+    if (owner) {
+      add(owner);
+    }
+  }
+  return result;
+}
+

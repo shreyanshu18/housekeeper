@@ -57,7 +57,7 @@ export function FamilyIntroScreen() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const fromFamily = params.get("from") === "family";
-  const { addMember, setMe } = useTasks();
+  const { addMember, setMembers, setMe } = useTasks();
   const [heard, setHeard] = useState("");
   const [typed, setTyped] = useState("");
   const onUtterance = useCallback((said: string) => setHeard((current) => `${current} ${said}`.trim()), []);
@@ -72,8 +72,14 @@ export function FamilyIntroScreen() {
     }
     speech.stop();
     const speaker = speakerFrom(text);
-    for (const name of namesFrom(text)) {
-      addMember(name);
+    const names = namesFrom(text);
+    if (fromFamily) {
+      for (const name of names) {
+        addMember(name);
+      }
+    } else {
+      // First-time setup: the family is exactly the people said, not the sample family.
+      setMembers(names);
     }
     if (speaker !== null) {
       setMe(speaker);

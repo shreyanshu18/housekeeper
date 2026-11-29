@@ -27,7 +27,7 @@ import {
   type LocalState,
 } from "../data/taskModel";
 import { runSync } from "../data/sync";
-import { DEFAULT_MEMBERS } from "../domain/owners";
+import { familyMembers } from "../domain/owners";
 import { refineHinglishTask } from "../domain/hinglish";
 import { parseTask } from "../domain/parseTask";
 import { splitSentence } from "../domain/split";
@@ -56,6 +56,8 @@ export interface TasksValue {
   /** Adds a family member by name. Returns false if the name is empty or already listed. */
   readonly addMember: (name: string) => boolean;
   readonly removeMember: (name: string) => void;
+  /** Sets the family to exactly these names (first-time setup). */
+  readonly setMembers: (names: readonly string[]) => void;
   readonly setOwner: (id: string, owner: string | null) => void;
   /** Moves a task's due time to `dueAt` (epoch milliseconds). */
   readonly setDue: (id: string, dueAt: number) => void;
@@ -232,18 +234,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
 
   const tasks = useMemo(() => (local === null ? [] : visibleTasks(local)), [local]);
 
-  const members = useMemo(() => {
-    const names = new Set<string>(DEFAULT_MEMBERS);
-    for (const name of prefs.members) {
-      names.add(name);
-    }
-    for (const task of tasks) {
-      if (task.owner) {
-        names.add(task.owner);
-      }
-    }
-    return [...names];
-  }, [tasks, prefs.members]);
+  const members = useMemo(() => familyMembers(prefs.members, tasks.map((task) => task.owner)), [tasks, prefs.members]);
 
   const getTask = useCallback((id: string) => tasks.find((task) => task.id === id), [tasks]);
 
@@ -349,11 +340,12 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       if (clean.length === 0) {
         return false;
       }
-      const known = new Set([...DEFAULT_MEMBERS, ...prefs.members, ...members].map((member) => member.toLowerCase()));
-      if (known.has(clean.toLowerCase())) {
+      // Start from the family as shown, so a family using the sample names keeps them.
+      const base = prefs.members.length > 0 ? prefs.members : members;
+      if (base.some((member) => member.toLowerCase() === clean.toLowerCase())) {
         return false;
       }
-      const next = [...prefs.members, clean];
+      const next = [...base, clean];
       updatePrefs({ members: next });
       pushMembers(next);
       return true;
@@ -363,11 +355,26 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
 
   const removeMember = useCallback(
     (name: string) => {
-      const next = prefs.members.filter((member) => member !== name);
+      const base = prefs.members.length > 0 ? prefs.members : members;
+      const next = base.filter((member) => member !== name);
       updatePrefs({ members: next });
       pushMembers(next);
     },
-    [prefs.members, updatePrefs, pushMembers],
+    [members, prefs.members, updatePrefs, pushMembers],
+  );
+
+  const setMembers = useCallback(
+    (names: readonly string[]) => {
+      const cleaned = names.map((name) => name.trim().replace(/\s+/g, " ").slice(0, 24)).filter((name) => name.length > 0);
+      // Nothing heard: keep the family as it is.
+      if (cleaned.length === 0) {
+        return;
+      }
+      const next = familyMembers(cleaned, []);
+      updatePrefs({ members: next });
+      pushMembers(next);
+    },
+    [updatePrefs, pushMembers],
   );
 
   const setOwner = useCallback(
@@ -418,6 +425,7 @@ me,
       updatePrefs,
       addMember,
       removeMember,
+      setMembers,
       setOwner,
       setDue,
       getTask,
@@ -430,7 +438,7 @@ me,
       undoLastSaved,
       syncNow,
     }),
-    [local, session, status, lastSyncedAt, lastSavedAt, tasks, members, me, setMe, prefs, updatePrefs, addMember, removeMember, setOwner, setDue, getTask, captureSentence, toggleDone, updateRepeat, removeTask, lastDeleted, undoDelete, undoLastSaved, syncNow],
+    [local, session, status, lastSyncedAt, lastSavedAt, tasks, members, me, setMe, prefs, updatePrefs, addMember, removeMember, setMembers, setOwner, setDue, getTask, captureSentence, toggleDone, updateRepeat, removeTask, lastDeleted, undoDelete, undoLastSaved, syncNow],
   );
 
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;
