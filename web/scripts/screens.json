@@ -1,0 +1,286 @@
+[
+  {
+    "file": "Welcome",
+    "path": "/",
+    "title": "Welcome"
+  },
+  {
+    "file": "MicPrimer",
+    "path": "/onboarding/microphone",
+    "title": "Microphone"
+  },
+  {
+    "file": "FamilyIntro",
+    "path": "/onboarding/family",
+    "title": "Your family"
+  },
+  {
+    "file": "FamilyConfirm",
+    "path": "/onboarding/confirm",
+    "title": "Confirm family"
+  },
+  {
+    "file": "InviteAuto",
+    "path": "/onboarding/invite",
+    "title": "Invite each person"
+  },
+  {
+    "file": "FirstTask",
+    "path": "/onboarding/first-task",
+    "title": "First task"
+  },
+  {
+    "file": "Board",
+    "path": "/board",
+    "title": "Board",
+    "slots": [
+      {
+        "name": "greeting",
+        "match": "font-size:14px;line-height:20px;color:#5B6579;font-weight:500"
+      },
+      {
+        "name": "progress-title",
+        "match": "font-size:32px;line-height:38px;font-weight:800;letter-spacing:-.8px"
+      },
+      {
+        "name": "progress-track",
+        "match": "margin-top:14px;height:8px;border-radius:4px;background:rgba(255,255,255,.18)"
+      },
+      {
+        "name": "task-list",
+        "match": "flex:1;padding:12px 20px 0;overflow:hidden"
+      },
+      {
+        "name": "family-name",
+        "match": "font-size:24px;line-height:30px;font-weight:800;letter-spacing:-.5px"
+      }
+    ]
+  },
+  {
+    "file": "BoardSaved",
+    "path": "/board/saved",
+    "title": "Board with saved bar"
+  },
+  {
+    "file": "Speak",
+    "path": "/speak",
+    "title": "Speak",
+    "slots": [
+      {
+        "name": "transcript",
+        "match": "font-size:32px;line-height:38px;font-weight:800;letter-spacing:-.8px"
+      }
+    ],
+    "actions": [
+      {
+        "name": "stop",
+        "match": "width:84px;height:84px;border-radius:42px"
+      }
+    ]
+  },
+  {
+    "file": "Working",
+    "path": "/speak/working",
+    "title": "Working it out"
+  },
+  {
+    "file": "Saved",
+    "path": "/speak/saved",
+    "title": "First-times saved",
+    "slots": [
+      {
+        "name": "saved-title",
+        "match": "font-size:32px;line-height:38px;font-weight:800;letter-spacing:-.8px"
+      },
+      {
+        "name": "saved-list",
+        "match": "flex:1;padding:24px 24px 0"
+      }
+    ],
+    "actions": [
+      {
+        "name": "undo",
+        "match": "height:56px;border-radius:16px;background:#fff"
+      }
+    ]
+  },
+  {
+    "file": "Clarify",
+    "path": "/speak/clarify",
+    "title": "One question"
+  },
+  {
+    "file": "Fixed",
+    "path": "/speak/fixed",
+    "title": "Fixed by voice"
+  },
+  {
+    "file": "TypeIt",
+    "path": "/type",
+    "title": "Type a task",
+    "slots": [
+      {
+        "name": "draft",
+        "match": "min-height:140px"
+      }
+    ],
+    "actions": [
+      {
+        "name": "send",
+        "match": "height:56px;border-radius:16px;background:#14284B"
+      }
+    ]
+  },
+  {
+    "file": "TaskDetail",
+    "path": "/task",
+    "title": "Task detail",
+    "slots": [
+      {
+        "name": "title",
+        "match": "font-size:32px;line-height:38px;font-weight:800;letter-spacing:-.8px"
+      },
+      {
+        "name": "details",
+        "match": "margin-top:20px;background:#fff;border-radius:24px;overflow:hidden"
+      },
+      {
+        "name": "activity",
+        "match": "padding:0 4px;display:flex;flex-direction:column;gap:16px"
+      }
+    ],
+    "actions": [
+      {
+        "name": "mark-done",
+        "match": "width:100%;height:56px;border-radius:16px;background:#14284B"
+      }
+    ]
+  },
+  {
+    "file": "DeleteConfirm",
+    "path": "/task/delete",
+    "title": "Delete",
+    "slots": [
+      {
+        "name": "task-said",
+        "match": "background:#F3F5FA;border-radius:16px;padding:12px;font-size:14px;line-height:20px;color:#5B6579"
+      },
+      {
+        "name": "task-title",
+        "match": "font-size:24px;line-height:30px;font-weight:800;letter-spacing:-.5px"
+      }
+    ],
+    "actions": [
+      {
+        "name": "confirm",
+        "match": "background:#B3261E"
+      }
+    ]
+  },
+  {
+    "file": "Recurring",
+    "path": "/task/repeat",
+    "title": "Repeat",
+    "slots": [
+      {
+        "name": "repeat-title",
+        "match": "font-size:24px;line-height:30px;font-weight:800;letter-spacing:-.5px"
+      },
+      {
+        "name": "repeat-said",
+        "match": "margin-top:16px;background:#F3F5FA;border-radius:16px;padding:12px;font-size:14px;line-height:20px;color:#5B6579"
+      }
+    ],
+    "actions": [
+      {
+        "name": "repeat",
+        "match": "background:#14284B;color:#fff;border:0;box-shadow:0 4px 12px rgba(20,40,75,.2)"
+      }
+    ]
+  },
+  {
+    "file": "Week",
+    "path": "/week",
+    "title": "Week view"
+  },
+  {
+    "file": "Suggestion",
+    "path": "/suggestion",
+    "title": "Suggestion"
+  },
+  {
+    "file": "Summary",
+    "path": "/summary",
+    "title": "Morning summary"
+  },
+  {
+    "file": "Reminder",
+    "path": "/reminder",
+    "title": "Reminder"
+  },
+  {
+    "file": "Family",
+    "path": "/family",
+    "title": "Family"
+  },
+  {
+    "file": "HowAssign",
+    "path": "/family/assign",
+    "title": "How I assign"
+  },
+  {
+    "file": "Settings",
+    "path": "/settings",
+    "title": "Settings"
+  },
+  {
+    "file": "Language",
+    "path": "/settings/language",
+    "title": "Language"
+  },
+  {
+    "file": "Message",
+    "path": "/invite/message",
+    "title": "Message"
+  },
+  {
+    "file": "TaskLink",
+    "path": "/invite/task",
+    "title": "Task link"
+  },
+  {
+    "file": "Reassigned",
+    "path": "/invite/reassigned",
+    "title": "Auto reassigned"
+  },
+  {
+    "file": "Done",
+    "path": "/invite/done",
+    "title": "Done"
+  },
+  {
+    "file": "Expired",
+    "path": "/invite/expired",
+    "title": "Link expired"
+  },
+  {
+    "file": "MicBlocked",
+    "path": "/states/mic-blocked",
+    "title": "Mic blocked"
+  },
+  {
+    "file": "NotUnderstood",
+    "path": "/states/not-understood",
+    "title": "Not understood"
+  },
+  {
+    "file": "Offline",
+    "path": "/states/offline",
+    "title": "Offline"
+  },
+  {
+    "file": "Error",
+    "path": "/states/error",
+    "title": "Error"
+  }
+]

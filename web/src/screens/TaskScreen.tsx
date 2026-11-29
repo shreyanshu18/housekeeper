@@ -1,0 +1,162 @@
+import { useEffect } from "react";
+import type { MouseEvent } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import GeneratedTask from "../design/generated/TaskDetail";
+import { colors } from "../design/tokens";
+import { ClockIcon, SparkIcon } from "../components/icons";
+import { formatDue } from "../domain/format";
+import { ownerInitial, ownerTone } from "../domain/owners";
+import { useHousehold } from "../store/HouseholdStore";
+
+const iconTile = {
+  width: "36px",
+  height: "36px",
+  borderRadius: "12px",
+  background: colors.tint,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  flex: "none",
+} as const;
+
+const detailRow = {
+  display: "flex",
+  alignItems: "center",
+  gap: "12px",
+  minHeight: "60px",
+  padding: "0 16px",
+  borderBottom: `1px solid ${colors.hairline}`,
+} as const;
+
+/** The design's Task detail, for the task chosen on the board. */
+export default function TaskScreen() {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const id = params.get("id");
+  const { getTask, toggleDone } = useHousehold();
+  const task = id === null ? undefined : getTask(id);
+  const now = new Date();
+
+  useEffect(() => {
+    if (task === undefined) {
+      navigate("/board", { replace: true });
+    }
+  }, [task, navigate]);
+
+  if (task === undefined) {
+    return null;
+  }
+
+  const tone = ownerTone(task.owner);
+  const taskId = task.id;
+
+  function handleDone(event: MouseEvent<HTMLElement>) {
+    event.preventDefault();
+    toggleDone(taskId);
+    navigate("/board");
+  }
+
+  return (
+    <GeneratedTask
+      slots={{
+        title: task.title,
+        details: (
+          <>
+            <div style={detailRow}>
+              <div style={iconTile}>
+                <ClockIcon size={20} color={colors.blue} />
+              </div>
+              <div style={{ flex: "1", fontSize: "14px", color: colors.muted, fontWeight: "500", lineHeight: "20px" }}>
+                When
+              </div>
+              <div style={{ fontSize: "16px", fontWeight: "700", lineHeight: "24px" }}>
+                {task.dueAt !== null ? formatDue(task.dueAt, now) : "No time set"}
+              </div>
+            </div>
+            <div style={{ ...detailRow, borderBottom: `1px solid ${colors.hairline}` }}>
+              <div style={iconTile}>
+                <div
+                  style={{
+                    width: "24px",
+                    height: "24px",
+                    borderRadius: "12px",
+                    background: tone.background,
+                    color: tone.text,
+                    fontSize: "11px",
+                    fontWeight: "800",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {ownerInitial(task.owner)}
+                </div>
+              </div>
+              <div style={{ flex: "1", fontSize: "14px", color: colors.muted, fontWeight: "500", lineHeight: "20px" }}>
+                Who
+              </div>
+              <div style={{ fontSize: "16px", fontWeight: "700", lineHeight: "24px" }}>{task.owner ?? "Anyone"}</div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                padding: "12px 16px",
+                fontSize: "14px",
+                lineHeight: "20px",
+                color: "#6B4500",
+                background: colors.goldSoft,
+              }}
+            >
+              <SparkIcon size={20} color="#6B4500" />
+              {task.repeat === "none" ? "Tap Mark done when it is finished." : `Repeats ${task.repeat}.`}
+            </div>
+          </>
+        ),
+        activity: (
+          <>
+            <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+              <div
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  borderRadius: "16px",
+                  background: tone.background,
+                  color: tone.text,
+                  fontSize: "14px",
+                  fontWeight: "800",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flex: "none",
+                  lineHeight: "20px",
+                }}
+              >
+                {ownerInitial(task.owner)}
+              </div>
+              <div style={{ fontSize: "14px", lineHeight: "20px" }}>
+                <b>{task.owner ?? "Anyone"}</b> is down for this
+                <div style={{ color: colors.muted, fontSize: "12px", lineHeight: "16px" }}>
+                  {`Added ${formatDue(task.createdAt, now)}`}
+                </div>
+              </div>
+            </div>
+            {task.doneAt !== null ? (
+              <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+                <div style={{ width: "32px", height: "32px", borderRadius: "16px", background: colors.successSoft, flex: "none" }} />
+                <div style={{ fontSize: "14px", lineHeight: "20px" }}>
+                  Marked done
+                  <div style={{ color: colors.muted, fontSize: "12px", lineHeight: "16px" }}>
+                    {formatDue(task.doneAt, now)}
+                  </div>
+                </div>
+              </div>
+            ) : null}
+          </>
+        ),
+      }}
+      actions={{ "mark-done": handleDone }}
+    />
+  );
+}

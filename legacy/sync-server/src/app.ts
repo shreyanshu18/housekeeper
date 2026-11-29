@@ -1,0 +1,302 @@
+import { randomBytes } from "node:crypto";
+import type { IncomingMessage, RequestListener, ServerResponse } from "node:http";
+import { hashPassword, timingDecoyHash, verifyPassword } from "./passwords.ts";
+import { hashKey, type SyncStore } from "./store.ts";
+import { parseCredentials, parsePullQuery, parsePushBody, ValidationError } from "./validate.ts";
+
+/**
+ * Keys are 25 characters from a 32-symbol alphabet with no look-alike pairs
+ * (no 0/O, 1/I). 25 × 5 bits = 125 bits of randomness.
+ */
+export const KEY_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const KEY_LENGTH = 25;
+const KEY_PATTERN = new RegExp(`^[${KEY_ALPHABET}]{${KEY_LENGTH}}$`);
+const MAX_BODY_BYTES = 512 * 1024;
+
+export function generateKey(): string {
+  // 32 divides 256 evenly, so masking with 31 gives an unbiased symbol.
+  const bytes = randomBytes(KEY_LENGTH);
+  let raw = "";
+  for (const byte of bytes) {
+    raw += KEY_ALPHABET[byte & 31];
+  }
+  return raw.match(/.{1,5}/g)!.join("-");
+}
+
+/** Accepts keys typed with or without dashes, in any case. Returns null if malformed. */
+export function normalizeKey(input: string): string | null {
+  const key = input.toUpperCase().replace(/[\s-]/g, "");
+  return KEY_PATTERN.test(key) ? key : null;
+}
+
+/** Fixed-window limiter keyed by client address. */
+export class RateLimiter {
+  private readonly windows = new Map<string, { start: number; count: number }>();
+  private readonly limit: number;
+  private readonly windowMs: number;
+  private readonly now: () => number;
+
+  constructor(limit: number, windowMs: number, now: () => number) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+  }
+
+  allow(key: string): boolean {
+    const current = this.now();
+    const window = this.windows.get(key);
+    if (window === undefined || current - window.start >= this.windowMs) {
+      this.windows.set(key, { start: current, count: 1 });
+      return true;
+    }
+    window.count += 1;
+    return window.count <= this.limit;
+  }
+}
+
+export interface AppOptions {
+  readonly store: SyncStore;
+  readonly now?: () => number;
+  /** Families and accounts created per client address per hour. */
+  readonly createsPerHour?: number;
+  /** Sign-in attempts per client address per minute. */
+  readonly signInsPerMinute?: number;
+  /** All requests allowed per client address per minute. */
+  readonly requestsPerMinute?: number;
+  /** Read the client address from proxy headers. Enable only behind a trusted proxy. */
+  readonly trustProxy?: boolean;
+}
+
+class HttpError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function send(res: ServerResponse, status: number, body: unknown): void {
+  const payload = JSON.stringify(body);
+  res.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": Buffer.byteLength(payload),
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+  });
+  res.end(payload);
+}
+
+async function readJson(req: IncomingMessage): Promise<unknown> {
+  const declared = Number(req.headers["content-length"] ?? 0);
+  if (declared > MAX_BODY_BYTES) {
+    throw new HttpError(413, "Request body is too large");
+  }
+  const chunks: Buffer[] = [];
+  let total = 0;
+  for await (const chunk of req) {
+    total += (chunk as Buffer).length;
+    if (total > MAX_BODY_BYTES) {
+      throw new HttpError(413, "Request body is too large");
+    }
+    chunks.push(chunk as Buffer);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    throw new HttpError(400, "Body must be valid JSON");
+  }
+}
+
+function headerValue(value: string | string[] | undefined): string | null {
+  const first = Array.isArray(value) ? value[0] : value;
+  const trimmed = first?.trim();
+  return trimmed ? trimmed : null;
+}
+
+/**
+ * The address used for rate limiting. Behind a proxy the socket address is the
+ * proxy itself, so `trustProxy` reads the real client from the proxy's headers.
+ * Only enable it when a trusted proxy overwrites these headers, or clients can
+ * spoof them and evade the limits.
+ */
+function clientAddress(req: IncomingMessage, trustProxy: boolean): string {
+  if (trustProxy) {
+    const flyClient = headerValue(req.headers["fly-client-ip"]);
+    if (flyClient !== null) {
+      return flyClient;
+    }
+    const forwarded = headerValue(req.headers["x-forwarded-for"]);
+    if (forwarded !== null) {
+      return forwarded.split(",")[0].trim();
+    }
+  }
+  return req.socket.remoteAddress ?? "unknown";
+}
+
+/** Creates the request handler. It has no global state apart from the store and limiters. */
+export function createApp(options: AppOptions): RequestListener {
+  const { store } = options;
+  const now = options.now ?? Date.now;
+  const trustProxy = options.trustProxy ?? false;
+  const createLimiter = new RateLimiter(options.createsPerHour ?? 10, 60 * 60 * 1000, now);
+  const signInLimiter = new RateLimiter(options.signInsPerMinute ?? 20, 60 * 1000, now);
+  const requestLimiter = new RateLimiter(options.requestsPerMinute ?? 600, 60 * 1000, now);
+
+  /** Issues a new access key for a household and returns the plain key once. */
+  function issueKey(householdId: string): string {
+    const key = generateKey();
+    store.addAccessKey(hashKey(key.replace(/-/g, "")), householdId, now());
+    return key;
+  }
+
+  function authenticate(req: IncomingMessage): { householdId: string; keyHash: string } {
+    const header = req.headers.authorization ?? "";
+    const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+    const key = match ? normalizeKey(match[1]) : null;
+    if (key === null) {
+      throw new HttpError(401, "Missing or invalid key");
+    }
+    const keyHash = hashKey(key);
+    const householdId = store.householdForKey(keyHash);
+    if (householdId === null) {
+      throw new HttpError(401, "Unknown or signed-out key");
+    }
+    return { householdId, keyHash };
+  }
+
+  async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    const method = req.method ?? "GET";
+    const address = clientAddress(req, trustProxy);
+
+    if (url.pathname === "/v1/healthz") {
+      if (method !== "GET") {
+        throw new HttpError(405, "Method not allowed");
+      }
+      send(res, 200, { ok: true });
+      return;
+    }
+
+    // Start a family space without an account. Returns its first key.
+    if (url.pathname === "/v1/households") {
+      if (method !== "POST") {
+        throw new HttpError(405, "Method not allowed");
+      }
+      if (!createLimiter.allow(address)) {
+        throw new HttpError(429, "Too many families created from this address. Try later.");
+      }
+      const householdId = randomBytes(16).toString("hex");
+      const key = generateKey();
+      store.createHousehold(householdId, hashKey(key.replace(/-/g, "")), now());
+      send(res, 201, { key });
+      return;
+    }
+
+    // Create a username and password. The account owns a new family space.
+    if (url.pathname === "/v1/accounts") {
+      if (method !== "POST") {
+        throw new HttpError(405, "Method not allowed");
+      }
+      if (!createLimiter.allow(address)) {
+        throw new HttpError(429, "Too many accounts created from this address. Try later.");
+      }
+      const { username, password } = parseCredentials(await readJson(req), true);
+      // Hash first, then check and insert with no await in between, so two sign-ups
+      // for the same name cannot both succeed.
+      const passwordHash = await hashPassword(password);
+      if (store.findAccount(username) !== null) {
+        throw new HttpError(409, "That username is taken. Try another one.");
+      }
+      const householdId = randomBytes(16).toString("hex");
+      const key = generateKey();
+      store.createHousehold(householdId, hashKey(key.replace(/-/g, "")), now());
+      store.createAccount(username, passwordHash, householdId, now());
+      send(res, 201, { key, username });
+      return;
+    }
+
+    // Sign in on another device. Each sign-in gets its own key for the same family space.
+    if (url.pathname === "/v1/sessions") {
+      if (method !== "POST") {
+        throw new HttpError(405, "Method not allowed");
+      }
+      if (!signInLimiter.allow(address)) {
+        throw new HttpError(429, "Too many sign-in attempts. Wait a minute and try again.");
+      }
+      const { username, password } = parseCredentials(await readJson(req), false);
+      const account = store.findAccount(username);
+      // Always run one hash check so response timing does not reveal which usernames exist.
+      const storedHash = account?.passwordHash ?? (await timingDecoyHash());
+      const passwordOk = await verifyPassword(password, storedHash);
+      if (account === null || !passwordOk) {
+        throw new HttpError(401, "Wrong username or password");
+      }
+      const key = issueKey(account.householdId);
+      send(res, 200, { key, username });
+      return;
+    }
+
+    if (url.pathname === "/v1/session") {
+      if (method !== "DELETE") {
+        throw new HttpError(405, "Method not allowed");
+      }
+      const { keyHash } = authenticate(req);
+      store.revokeAccessKey(keyHash);
+      send(res, 200, { ok: true });
+      return;
+    }
+
+    if (url.pathname === "/v1/household") {
+      if (method !== "GET") {
+        throw new HttpError(405, "Method not allowed");
+      }
+      authenticate(req);
+      send(res, 200, { ok: true });
+      return;
+    }
+
+    if (url.pathname === "/v1/tasks") {
+      const { householdId } = authenticate(req);
+      if (method === "GET") {
+        const { since, limit } = parsePullQuery(
+          url.searchParams.get("since"),
+          url.searchParams.get("limit"),
+        );
+        const page = store.pullTasks(householdId, since, limit);
+        send(res, 200, { tasks: page.tasks, rev: page.rev, hasMore: page.hasMore });
+        return;
+      }
+      if (method === "PUT") {
+        const tasks = parsePushBody(await readJson(req));
+        const accepted = store.pushTasks(householdId, tasks);
+        send(res, 200, { accepted });
+        return;
+      }
+      throw new HttpError(405, "Method not allowed");
+    }
+
+    throw new HttpError(404, "Not found");
+  }
+
+  return (req, res) => {
+    if (!requestLimiter.allow(clientAddress(req, trustProxy))) {
+      send(res, 429, { error: "Too many requests. Slow down and try again." });
+      return;
+    }
+    route(req, res).catch((cause: unknown) => {
+      if (res.headersSent) {
+        res.end();
+        return;
+      }
+      if (cause instanceof HttpError) {
+        send(res, cause.status, { error: cause.message });
+      } else if (cause instanceof ValidationError) {
+        send(res, 400, { error: cause.message });
+      } else {
+        console.error("Unhandled request error", cause);
+        send(res, 500, { error: "Something went wrong on the server" });
+      }
+    });
+  };
+}

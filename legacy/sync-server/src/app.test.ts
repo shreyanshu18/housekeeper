@@ -1,0 +1,365 @@
+import { after, before, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { createApp, normalizeKey } from "./app.ts";
+import { SyncStore } from "./store.ts";
+
+interface Harness {
+  readonly base: string;
+  readonly store: SyncStore;
+  readonly server: Server;
+}
+
+async function start(
+  options: {
+    createsPerHour?: number;
+    requestsPerMinute?: number;
+    signInsPerMinute?: number;
+    trustProxy?: boolean;
+  } = {},
+): Promise<Harness> {
+  const store = new SyncStore(":memory:");
+  const server = createServer(createApp({ store, ...options }));
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  return { base: `http://127.0.0.1:${port}`, store, server };
+}
+
+async function stop(harness: Harness): Promise<void> {
+  await new Promise<void>((resolve) => harness.server.close(() => resolve()));
+  harness.store.close();
+}
+
+async function createFamily(base: string): Promise<string> {
+  const response = await fetch(`${base}/v1/households`, { method: "POST" });
+  assert.equal(response.status, 201);
+  const body = (await response.json()) as { key: string };
+  return body.key;
+}
+
+function task(id: string, overrides: Record<string, unknown> = {}) {
+  return {
+    id,
+    title: `Task ${id}`,
+    owner: null,
+    dueAt: null,
+    doneAt: null,
+    updatedAt: 1_000,
+    deletedAt: null,
+    ...overrides,
+  };
+}
+
+async function put(base: string, key: string, tasks: unknown[]): Promise<Response> {
+  return fetch(`${base}/v1/tasks`, {
+    method: "PUT",
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+    body: JSON.stringify({ tasks }),
+  });
+}
+
+async function pull(base: string, key: string, since = 0, limit = 500) {
+  const response = await fetch(`${base}/v1/tasks?since=${since}&limit=${limit}`, {
+    headers: { authorization: `Bearer ${key}` },
+  });
+  assert.equal(response.status, 200);
+  return (await response.json()) as {
+    tasks: Array<{ id: string; title: string; updatedAt: number; deletedAt: number | null; rev: number }>;
+    rev: number;
+    hasMore: boolean;
+  };
+}
+
+describe("key handling", () => {
+  test("normalizeKey accepts dashes, spaces and lower case, and rejects malformed keys", () => {
+    assert.equal(normalizeKey("abcde-fghjk-LMNPQ-rstuv-wxyz2"), "ABCDEFGHJKLMNPQRSTUVWXYZ2");
+    assert.equal(normalizeKey("ABCDE FGHJK LMNPQ RSTUV WXYZ2"), "ABCDEFGHJKLMNPQRSTUVWXYZ2");
+    assert.equal(normalizeKey("short"), null);
+    assert.equal(normalizeKey("0000000000000000000000000"), null);
+  });
+});
+
+describe("sync server", () => {
+  let harness: Harness;
+
+  before(async () => {
+    harness = await start();
+  });
+
+  after(async () => {
+    await stop(harness);
+  });
+
+  test("creates a family and verifies its key", async () => {
+    const key = await createFamily(harness.base);
+    assert.match(key, /^[A-Z2-9]{5}(-[A-Z2-9]{5}){4}$/);
+
+    const ok = await fetch(`${harness.base}/v1/household`, { headers: { authorization: `Bearer ${key}` } });
+    assert.equal(ok.status, 200);
+  });
+
+  test("rejects missing, malformed and unknown keys", async () => {
+    const missing = await fetch(`${harness.base}/v1/tasks`);
+    assert.equal(missing.status, 401);
+
+    const malformed = await fetch(`${harness.base}/v1/tasks`, { headers: { authorization: "Bearer nope" } });
+    assert.equal(malformed.status, 401);
+
+    const unknown = await fetch(`${harness.base}/v1/tasks`, {
+      headers: { authorization: "Bearer 22222-22222-22222-22222-22222" },
+    });
+    assert.equal(unknown.status, 401);
+  });
+
+  test("keeps families isolated from each other", async () => {
+    const first = await createFamily(harness.base);
+    const second = await createFamily(harness.base);
+    await put(harness.base, first, [task("alpha")]);
+
+    const seen = await pull(harness.base, second);
+    assert.deepEqual(seen.tasks, []);
+  });
+
+  test("pushes tasks and pulls them back in change order", async () => {
+    const key = await createFamily(harness.base);
+    const pushed = await put(harness.base, key, [task("a"), task("b", { owner: "Papa" })]);
+    assert.equal(pushed.status, 200);
+    assert.deepEqual(await pushed.json(), { accepted: 2 });
+
+    const page = await pull(harness.base, key);
+    assert.deepEqual(page.tasks.map((t) => t.id), ["a", "b"]);
+    assert.equal(page.hasMore, false);
+    assert.equal(page.rev, page.tasks[1].rev);
+
+    const nothingNew = await pull(harness.base, key, page.rev);
+    assert.deepEqual(nothingNew.tasks, []);
+  });
+
+  test("last write wins, and older writes are ignored", async () => {
+    const key = await createFamily(harness.base);
+    await put(harness.base, key, [task("x", { title: "new", updatedAt: 2_000 })]);
+
+    const older = await put(harness.base, key, [task("x", { title: "old", updatedAt: 1_500 })]);
+    assert.deepEqual(await older.json(), { accepted: 0 });
+
+    const newer = await put(harness.base, key, [task("x", { title: "newest", updatedAt: 3_000 })]);
+    assert.deepEqual(await newer.json(), { accepted: 1 });
+
+    const page = await pull(harness.base, key);
+    assert.equal(page.tasks.length, 1);
+    assert.equal(page.tasks[0].title, "newest");
+  });
+
+  test("tombstones sync so deletions reach other devices", async () => {
+    const key = await createFamily(harness.base);
+    await put(harness.base, key, [task("gone")]);
+    const before = await pull(harness.base, key);
+
+    await put(harness.base, key, [task("gone", { updatedAt: 2_000, deletedAt: 2_000 })]);
+    const after = await pull(harness.base, key, before.rev);
+    assert.equal(after.tasks.length, 1);
+    assert.equal(after.tasks[0].deletedAt, 2_000);
+  });
+
+  test("pages results with a cursor", async () => {
+    const key = await createFamily(harness.base);
+    await put(harness.base, key, [task("p1"), task("p2"), task("p3")]);
+
+    const first = await pull(harness.base, key, 0, 2);
+    assert.equal(first.tasks.length, 2);
+    assert.equal(first.hasMore, true);
+
+    const second = await pull(harness.base, key, first.rev, 2);
+    assert.deepEqual(second.tasks.map((t) => t.id), ["p3"]);
+    assert.equal(second.hasMore, false);
+  });
+
+  test("rejects invalid task bodies with a 400 and writes nothing", async () => {
+    const key = await createFamily(harness.base);
+    const bad = await put(harness.base, key, [task("ok"), { id: "bad id!", title: "x", updatedAt: 1 }]);
+    assert.equal(bad.status, 400);
+    const body = (await bad.json()) as { error: string };
+    assert.match(body.error, /tasks\[1\]\.id/);
+
+    const page = await pull(harness.base, key);
+    assert.deepEqual(page.tasks, []);
+  });
+
+  test("rejects malformed JSON and oversized bodies", async () => {
+    const key = await createFamily(harness.base);
+    const malformed = await fetch(`${harness.base}/v1/tasks`, {
+      method: "PUT",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: "{not json",
+    });
+    assert.equal(malformed.status, 400);
+
+    const huge = await fetch(`${harness.base}/v1/tasks`, {
+      method: "PUT",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({ tasks: [], padding: "x".repeat(600 * 1024) }),
+    });
+    assert.equal(huge.status, 413);
+  });
+
+  test("health check answers without a key", async () => {
+    const response = await fetch(`${harness.base}/v1/healthz`);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true });
+  });
+
+  test("returns 404 for unknown routes and 405 for wrong methods", async () => {
+    const notFound = await fetch(`${harness.base}/v1/nothing`);
+    assert.equal(notFound.status, 404);
+
+    const wrongMethod = await fetch(`${harness.base}/v1/households`, { method: "GET" });
+    assert.equal(wrongMethod.status, 405);
+  });
+});
+
+async function post(base: string, path: string, body: unknown, key?: string): Promise<Response> {
+  return fetch(`${base}${path}`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      ...(key ? { authorization: `Bearer ${key}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+describe("accounts and sessions", () => {
+  let harness: Harness;
+
+  before(async () => {
+    harness = await start({ signInsPerMinute: 1000, createsPerHour: 1000 });
+  });
+
+  after(async () => {
+    await stop(harness);
+  });
+
+  test("sign-up creates an account with its own family space", async () => {
+    const response = await post(harness.base, "/v1/accounts", { username: "Papa_Ji", password: "secret123" });
+    assert.equal(response.status, 201);
+    const body = (await response.json()) as { key: string; username: string };
+    assert.equal(body.username, "papa_ji");
+    assert.equal((await fetch(`${harness.base}/v1/household`, { headers: { authorization: `Bearer ${body.key}` } })).status, 200);
+  });
+
+  test("usernames are unique regardless of case", async () => {
+    await post(harness.base, "/v1/accounts", { username: "mum", password: "secret123" });
+    const again = await post(harness.base, "/v1/accounts", { username: "MUM", password: "other456" });
+    assert.equal(again.status, 409);
+  });
+
+  test("signing in on a second device reaches the same tasks", async () => {
+    const signup = await post(harness.base, "/v1/accounts", { username: "family1", password: "secret123" });
+    const phoneA = ((await signup.json()) as { key: string }).key;
+    await put(harness.base, phoneA, [task("shared")]);
+
+    const signin = await post(harness.base, "/v1/sessions", { username: "family1", password: "secret123" });
+    assert.equal(signin.status, 200);
+    const phoneB = ((await signin.json()) as { key: string }).key;
+    assert.notEqual(phoneA, phoneB, "each device gets its own key");
+
+    const seen = await pull(harness.base, phoneB);
+    assert.deepEqual(seen.tasks.map((t) => t.id), ["shared"]);
+  });
+
+  test("wrong password and unknown username both return the same 401", async () => {
+    await post(harness.base, "/v1/accounts", { username: "guarded", password: "secret123" });
+    const wrong = await post(harness.base, "/v1/sessions", { username: "guarded", password: "nope-nope" });
+    const unknown = await post(harness.base, "/v1/sessions", { username: "nobody1", password: "nope-nope" });
+    assert.equal(wrong.status, 401);
+    assert.equal(unknown.status, 401);
+    assert.deepEqual(await wrong.json(), await unknown.json());
+  });
+
+  test("signing out revokes that device's key only", async () => {
+    const signup = await post(harness.base, "/v1/accounts", { username: "leaver", password: "secret123" });
+    const phoneA = ((await signup.json()) as { key: string }).key;
+    const signin = await post(harness.base, "/v1/sessions", { username: "leaver", password: "secret123" });
+    const phoneB = ((await signin.json()) as { key: string }).key;
+
+    const signOut = await fetch(`${harness.base}/v1/session`, {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${phoneB}` },
+    });
+    assert.equal(signOut.status, 200);
+
+    assert.equal((await fetch(`${harness.base}/v1/tasks`, { headers: { authorization: `Bearer ${phoneB}` } })).status, 401);
+    assert.equal((await fetch(`${harness.base}/v1/tasks`, { headers: { authorization: `Bearer ${phoneA}` } })).status, 200);
+  });
+
+  test("validates usernames and passwords", async () => {
+    const shortName = await post(harness.base, "/v1/accounts", { username: "ab", password: "secret123" });
+    assert.equal(shortName.status, 400);
+    const badChars = await post(harness.base, "/v1/accounts", { username: "bad name!", password: "secret123" });
+    assert.equal(badChars.status, 400);
+    const shortPassword = await post(harness.base, "/v1/accounts", { username: "validname", password: "123" });
+    assert.equal(shortPassword.status, 400);
+  });
+
+  test("a family space created without an account is separate from accounts", async () => {
+    const family = await createFamily(harness.base);
+    const signup = await post(harness.base, "/v1/accounts", { username: "separate", password: "secret123" });
+    const accountKey = ((await signup.json()) as { key: string }).key;
+    await put(harness.base, family, [task("family-only")]);
+    assert.deepEqual((await pull(harness.base, accountKey)).tasks, []);
+  });
+});
+
+describe("sign-in rate limit", () => {
+  test("limits repeated sign-in attempts from one address", async () => {
+    const harness = await start({ signInsPerMinute: 2 });
+    try {
+      const attempt = () => post(harness.base, "/v1/sessions", { username: "anyone1", password: "guess123" });
+      assert.equal((await attempt()).status, 401);
+      assert.equal((await attempt()).status, 401);
+      assert.equal((await attempt()).status, 429);
+    } finally {
+      await stop(harness);
+    }
+  });
+});
+
+describe("rate limits", () => {
+  test("limits how many families one address can create", async () => {
+    const harness = await start({ createsPerHour: 2 });
+    try {
+      assert.equal((await fetch(`${harness.base}/v1/households`, { method: "POST" })).status, 201);
+      assert.equal((await fetch(`${harness.base}/v1/households`, { method: "POST" })).status, 201);
+      assert.equal((await fetch(`${harness.base}/v1/households`, { method: "POST" })).status, 429);
+    } finally {
+      await stop(harness);
+    }
+  });
+
+  test("behind a trusted proxy, each real client gets its own limit", async () => {
+    const harness = await start({ createsPerHour: 1, trustProxy: true });
+    try {
+      const create = (client: string) =>
+        fetch(`${harness.base}/v1/households`, { method: "POST", headers: { "fly-client-ip": client } });
+      assert.equal((await create("198.51.100.1")).status, 201);
+      assert.equal((await create("198.51.100.2")).status, 201);
+      assert.equal((await create("198.51.100.1")).status, 429);
+    } finally {
+      await stop(harness);
+    }
+  });
+
+  test("without a trusted proxy, forwarded headers are ignored", async () => {
+    const harness = await start({ createsPerHour: 1, trustProxy: false });
+    try {
+      const create = (client: string) =>
+        fetch(`${harness.base}/v1/households`, { method: "POST", headers: { "fly-client-ip": client } });
+      assert.equal((await create("198.51.100.1")).status, 201);
+      // A spoofed header must not give a fresh allowance.
+      assert.equal((await create("198.51.100.2")).status, 429);
+    } finally {
+      await stop(harness);
+    }
+  });
+});
