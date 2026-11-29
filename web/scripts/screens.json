@@ -162,6 +162,10 @@
       {
         "name": "activity",
         "match": "padding:0 4px;display:flex;flex-direction:column;gap:16px"
+      },
+      {
+        "name": "due-chip",
+        "match": "margin-bottom:8px"
       }
     ],
     "actions": [

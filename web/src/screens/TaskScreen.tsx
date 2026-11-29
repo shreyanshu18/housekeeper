@@ -50,6 +50,8 @@ export default function TaskScreen() {
 
   const tone = ownerTone(task.owner);
   const taskId = task.id;
+  // "Due soon" means open and due within the next two hours, or already overdue.
+  const dueSoon = task.doneAt === null && task.dueAt !== null && task.dueAt < now.getTime() + 2 * 60 * 60 * 1000;
 
   function handleDone(event: MouseEvent<HTMLElement>) {
     event.preventDefault();
@@ -61,6 +63,11 @@ export default function TaskScreen() {
     <GeneratedTask
       slots={{
         title: task.title,
+        "due-chip": dueSoon ? (
+          <span style={{ display: "inline-flex", alignItems: "center", height: "28px", padding: "0 8px", borderRadius: "14px", background: colors.goldSoft, color: "#6B4500", border: `1px solid ${colors.goldSoft}`, fontSize: "12px", fontWeight: 700, lineHeight: "16px" }}>
+            {task.dueAt !== null && task.dueAt < now.getTime() ? "Overdue" : "Due soon"}
+          </span>
+        ) : null,
         details: (
           <>
             <div style={detailRow}>

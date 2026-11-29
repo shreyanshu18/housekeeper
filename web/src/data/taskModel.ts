@@ -104,6 +104,24 @@ export function setRepeatLocal(state: LocalState, id: string, repeat: Repeat, no
   );
 }
 
+/** Moves a task's due time (used by "Later" on a reminder). */
+export function setDueLocal(state: LocalState, id: string, dueAt: number, now: number): LocalState {
+  const timestamp = nextTimestamp(state, now);
+  return withFloor(
+    replaceTask(state, id, (task) => ({ ...task, dueAt, updatedAt: timestamp, dirty: true })),
+    timestamp,
+  );
+}
+
+/** Assigns a task to a family member (or to nobody). */
+export function setOwnerLocal(state: LocalState, id: string, owner: string | null, now: number): LocalState {
+  const timestamp = nextTimestamp(state, now);
+  return withFloor(
+    replaceTask(state, id, (task) => ({ ...task, owner, updatedAt: timestamp, dirty: true })),
+    timestamp,
+  );
+}
+
 /** Deletion keeps a tombstone so the removal syncs to other devices. */
 export function deleteLocal(state: LocalState, id: string, now: number): LocalState {
   const timestamp = nextTimestamp(state, now);

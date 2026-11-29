@@ -62,6 +62,46 @@ export function saveData(username: string, state: LocalState): void {
 export function clearData(username: string): void {
   safely(() => window.localStorage.removeItem(dataKey(username)));
   safely(() => window.localStorage.removeItem(meKey(username)));
+  safely(() => window.localStorage.removeItem(prefsKey(username)));
+}
+
+/** Settings and family members an account keeps on this phone. */
+export interface Preferences {
+  readonly remindersOn: boolean;
+  readonly morningSummaryOn: boolean;
+  readonly quietFrom: string;
+  readonly quietTo: string;
+  readonly languages: readonly string[];
+  readonly members: readonly string[];
+}
+
+export const DEFAULT_PREFERENCES: Preferences = {
+  remindersOn: true,
+  morningSummaryOn: true,
+  quietFrom: "22:00",
+  quietTo: "07:00",
+  languages: ["English"],
+  members: [],
+};
+
+function prefsKey(username: string): string {
+  return `housekeeper.prefs.${username}`;
+}
+
+export function loadPrefs(username: string): Preferences {
+  try {
+    const raw = window.localStorage.getItem(prefsKey(username));
+    if (raw === null) {
+      return DEFAULT_PREFERENCES;
+    }
+    return { ...DEFAULT_PREFERENCES, ...(JSON.parse(raw) as Partial<Preferences>) };
+  } catch {
+    return DEFAULT_PREFERENCES;
+  }
+}
+
+export function savePrefs(username: string, prefs: Preferences): void {
+  safely(() => window.localStorage.setItem(prefsKey(username), JSON.stringify(prefs)));
 }
 
 function meKey(username: string): string {

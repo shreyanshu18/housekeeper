@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import type { ReactNode, MouseEvent } from "react";
 
 export interface TaskDetailSlots {
+  readonly "due-chip"?: ReactNode;
   readonly "title"?: ReactNode;
   readonly "details"?: ReactNode;
   readonly "activity"?: ReactNode;
@@ -97,24 +98,28 @@ export default function TaskDetailScreen({ slots, actions }: { readonly slots?: 
             marginBottom: "8px",
           }}
         >
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "4px",
-              height: "28px",
-              padding: "0 8px",
-              borderRadius: "14px",
-              background: "#FFF1D2",
-              color: "#6B4500",
-              border: "1px solid #FFF1D2",
-              fontSize: "12px",
-              fontWeight: "700",
-              lineHeight: "16px",
-            }}
-          >
-            {"Due soon"}
-          </span>
+          {slots?.["due-chip"] ?? (
+            <>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "4px",
+                height: "28px",
+                padding: "0 8px",
+                borderRadius: "14px",
+                background: "#FFF1D2",
+                color: "#6B4500",
+                border: "1px solid #FFF1D2",
+                fontSize: "12px",
+                fontWeight: "700",
+                lineHeight: "16px",
+              }}
+            >
+              {"Due soon"}
+            </span>
+            </>
+          )}
         </div>
         <div
           style={{

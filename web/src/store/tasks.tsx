@@ -1,12 +1,24 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "../api/client";
-import { loadData, loadMe, saveData, saveMe, takeNewAccountFlag } from "../data/cache";
+import {
+  DEFAULT_PREFERENCES,
+  loadData,
+  loadMe,
+  loadPrefs,
+  saveData,
+  saveMe,
+  savePrefs,
+  takeNewAccountFlag,
+  type Preferences,
+} from "../data/cache";
 import {
   addTasks,
   deleteLocal,
   emptyState,
   rebase,
   sampleTasks,
+  setDueLocal,
+  setOwnerLocal,
   setRepeatLocal,
   toggleDoneLocal,
   undoLastSave,
@@ -33,6 +45,14 @@ export interface TasksValue {
   /** The family member this account is, or null if not chosen yet. */
   readonly me: string | null;
   readonly setMe: (name: string | null) => void;
+  readonly prefs: Preferences;
+  readonly updatePrefs: (patch: Partial<Preferences>) => void;
+  /** Adds a family member by name. Returns false if the name is empty or already listed. */
+  readonly addMember: (name: string) => boolean;
+  readonly removeMember: (name: string) => void;
+  readonly setOwner: (id: string, owner: string | null) => void;
+  /** Moves a task's due time to `dueAt` (epoch milliseconds). */
+  readonly setDue: (id: string, dueAt: number) => void;
   getTask: (id: string) => Task | undefined;
   /** Parses a spoken or typed sentence into tasks, saves them and returns what was saved. */
   captureSentence: (sentence: string, now?: Date) => Task[];
@@ -56,6 +76,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
   const [status, setStatus] = useState<SyncStatus>("local");
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [me, setMeState] = useState<string | null>(null);
+  const [prefs, setPrefsState] = useState<Preferences>(DEFAULT_PREFERENCES);
 
   // Refs hold the latest values for callbacks and timers, so they never act on a stale copy.
   const localRef = useRef<LocalState | null>(null);
@@ -137,6 +158,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       return;
     }
     setMeState(loadMe(active.username));
+    setPrefsState(loadPrefs(active.username));
     let state = loadData(active.username) ?? emptyState();
     if (takeNewAccountFlag(active.username) && state.tasks.length === 0) {
       state = addTasks(state, sampleTasks(Date.now()), Date.now());
@@ -197,13 +219,16 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
 
   const members = useMemo(() => {
     const names = new Set<string>(DEFAULT_MEMBERS);
+    for (const name of prefs.members) {
+      names.add(name);
+    }
     for (const task of tasks) {
       if (task.owner) {
         names.add(task.owner);
       }
     }
     return [...names];
-  }, [tasks]);
+  }, [tasks, prefs.members]);
 
   const getTask = useCallback((id: string) => tasks.find((task) => task.id === id), [tasks]);
 
@@ -239,6 +264,53 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
     [],
   );
 
+  const updatePrefs = useCallback(
+    (patch: Partial<Preferences>) => {
+      const current = sessionRef.current;
+      setPrefsState((previous) => {
+        const next = { ...previous, ...patch };
+        if (current !== null) {
+          savePrefs(current.username, next);
+        }
+        return next;
+      });
+    },
+    [],
+  );
+
+  const addMember = useCallback(
+    (name: string): boolean => {
+      const clean = name.trim().replace(/\s+/g, " ").slice(0, 24);
+      if (clean.length === 0) {
+        return false;
+      }
+      const known = new Set([...DEFAULT_MEMBERS, ...prefs.members, ...members]);
+      if (known.has(clean)) {
+        return false;
+      }
+      updatePrefs({ members: [...prefs.members, clean] });
+      return true;
+    },
+    [members, prefs.members, updatePrefs],
+  );
+
+  const removeMember = useCallback(
+    (name: string) => {
+      updatePrefs({ members: prefs.members.filter((member) => member !== name) });
+    },
+    [prefs.members, updatePrefs],
+  );
+
+  const setOwner = useCallback(
+    (id: string, owner: string | null) => mutate((state, now) => setOwnerLocal(state, id, owner, now)),
+    [mutate],
+  );
+
+  const setDue = useCallback(
+    (id: string, dueAt: number) => mutate((state, now) => setDueLocal(state, id, dueAt, now)),
+    [mutate],
+  );
+
   const toggleDone = useCallback((id: string) => mutate((state, now) => toggleDoneLocal(state, id, now)), [mutate]);
   const updateRepeat = useCallback(
     (id: string, repeat: Repeat) => mutate((state, now) => setRepeatLocal(state, id, repeat, now)),
@@ -257,6 +329,12 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       lastSavedIds: local?.lastSavedIds ?? [],
       me,
       setMe,
+      prefs,
+      updatePrefs,
+      addMember,
+      removeMember,
+      setOwner,
+      setDue,
       getTask,
       captureSentence,
       toggleDone,
@@ -265,7 +343,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       undoLastSaved,
       syncNow,
     }),
-    [local, session, status, lastSyncedAt, tasks, members, me, setMe, getTask, captureSentence, toggleDone, updateRepeat, removeTask, undoLastSaved, syncNow],
+    [local, session, status, lastSyncedAt, tasks, members, me, setMe, prefs, updatePrefs, addMember, removeMember, setOwner, setDue, getTask, captureSentence, toggleDone, updateRepeat, removeTask, undoLastSaved, syncNow],
   );
 
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;
