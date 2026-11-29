@@ -24,7 +24,7 @@ function statusLine(status: SyncStatus, lastSyncedAt: number | null): string {
 export default function AccountScreen() {
   const navigate = useNavigate();
   const { session, signOut, deleteAccount } = useAuth();
-  const { status, lastSyncedAt, syncNow } = useTasks();
+  const { status, lastSyncedAt, syncNow, me, setMe, members } = useTasks();
   const [busy, setBusy] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +64,42 @@ export default function AccountScreen() {
 
   return (
     <AuthLayout title={`Signed in as ${session.username}`} intro="Your tasks are kept on this phone and synced to your account." backTo="/board">
+      <div style={{ background: "#fff", borderRadius: "24px", padding: "18px 20px", display: "flex", flexDirection: "column", gap: "10px", boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)" }}>
+        <span style={{ fontSize: "12px", fontWeight: 800, letterSpacing: "1px", textTransform: "uppercase", color: colors.muted }}>I am</span>
+        <div role="radiogroup" aria-label="Which family member you are" style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          {[...members, "Someone else"].map((name) => {
+            const value = name === "Someone else" ? null : name;
+            const selected = value === me;
+            return (
+              <button
+                key={name}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setMe(value)}
+                style={{
+                  height: "40px",
+                  padding: "0 14px",
+                  borderRadius: "20px",
+                  border: `1px solid ${selected ? colors.navy : colors.hairline}`,
+                  background: selected ? colors.tint : "#fff",
+                  color: colors.ink,
+                  fontSize: "14px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                }}
+              >
+                {name}
+              </button>
+            );
+          })}
+        </div>
+        <span style={{ fontSize: "14px", lineHeight: "20px", color: colors.muted }}>
+          Mine on the board shows the tasks assigned to you. Only this phone knows this choice.
+        </span>
+      </div>
+
       <div style={{ background: "#fff", borderRadius: "24px", padding: "18px 20px", display: "flex", flexDirection: "column", gap: "6px", boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)" }}>
         <span style={{ fontSize: "12px", fontWeight: 800, letterSpacing: "1px", textTransform: "uppercase", color: colors.muted }}>Sync</span>
         <span style={{ fontSize: "16px", lineHeight: "24px", fontWeight: 600 }}>{statusLine(status, lastSyncedAt)}</span>

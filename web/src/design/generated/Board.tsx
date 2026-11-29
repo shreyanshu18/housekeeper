@@ -9,6 +9,7 @@ export interface BoardSlots {
   readonly "progress-title"?: ReactNode;
   readonly "hero-note"?: ReactNode;
   readonly "progress-track"?: ReactNode;
+  readonly "scope"?: ReactNode;
   readonly "task-list"?: ReactNode;
 }
 
@@ -240,38 +241,42 @@ export default function BoardScreen({ slots }: { readonly slots?: BoardSlots }) 
             padding: "4px",
           }}
         >
-          <span
-            style={{
-              height: "38px",
-              padding: "0 16px",
-              borderRadius: "19px",
-              background: "#fff",
-              color: "#0F1B33",
-              fontSize: "14px",
-              fontWeight: "800",
-              display: "flex",
-              alignItems: "center",
-              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-              lineHeight: "20px",
-            }}
-          >
-            {"Everyone"}
-          </span>
-          <span
-            style={{
-              height: "38px",
-              padding: "0 16px",
-              borderRadius: "19px",
-              color: "#5B6579",
-              fontSize: "14px",
-              fontWeight: "700",
-              display: "flex",
-              alignItems: "center",
-              lineHeight: "20px",
-            }}
-          >
-            {"Mine"}
-          </span>
+          {slots?.["scope"] ?? (
+            <>
+            <span
+              style={{
+                height: "38px",
+                padding: "0 16px",
+                borderRadius: "19px",
+                background: "#fff",
+                color: "#0F1B33",
+                fontSize: "14px",
+                fontWeight: "800",
+                display: "flex",
+                alignItems: "center",
+                boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+                lineHeight: "20px",
+              }}
+            >
+              {"Everyone"}
+            </span>
+            <span
+              style={{
+                height: "38px",
+                padding: "0 16px",
+                borderRadius: "19px",
+                color: "#5B6579",
+                fontSize: "14px",
+                fontWeight: "700",
+                display: "flex",
+                alignItems: "center",
+                lineHeight: "20px",
+              }}
+            >
+              {"Mine"}
+            </span>
+            </>
+          )}
         </div>
         <Link
           style={{

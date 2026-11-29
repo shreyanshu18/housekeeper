@@ -66,7 +66,7 @@ async function pull(base: string, key: string, since = 0, limit = 500) {
   });
   assert.equal(response.status, 200);
   return (await response.json()) as {
-    tasks: Array<{ id: string; title: string; updatedAt: number; deletedAt: number | null; rev: number }>;
+    tasks: Array<{ id: string; title: string; updatedAt: number; deletedAt: number | null; doneAt: number | null; rev: number }>;
     rev: number;
     hasMore: boolean;
   };
@@ -334,6 +334,64 @@ describe("accounts and sessions", () => {
     const accountKey = ((await signup.json()) as { key: string }).key;
     await put(harness.base, family, [task("family-only")]);
     assert.deepEqual((await pull(harness.base, accountKey)).tasks, []);
+  });
+});
+
+describe("invite links", () => {
+  test("a link needs a task that is already on the server, and then works without an account", async () => {
+    const harness = await start({ createsPerHour: 1000, requestsPerMinute: 10000 });
+    try {
+      const signup = await post(harness.base, "/v1/accounts", { username: "sender_fam", password: "secret123" });
+      const key = ((await signup.json()) as { key: string }).key;
+
+      const early = await post(harness.base, "/v1/invites", { taskId: "buy-milk", recipient: "Rohan" }, key);
+      assert.equal(early.status, 404, "unsynced task cannot be shared");
+
+      await put(harness.base, key, [task("buy-milk", { title: "Buy milk", owner: "Rohan", dueAt: 5_000 })]);
+      const created = await post(harness.base, "/v1/invites", { taskId: "buy-milk", recipient: "Rohan" }, key);
+      assert.equal(created.status, 201);
+      const { token } = (await created.json()) as { token: string };
+
+      const view = await fetch(`${harness.base}/v1/invites/${token}`);
+      assert.equal(view.status, 200, "no sign-in needed to open the link");
+      const body = (await view.json()) as { title: string; recipient: string; status: string };
+      assert.deepEqual([body.title, body.recipient, body.status], ["Buy milk", "Rohan", "open"]);
+      // The receiver's view must not reveal the account name or anything else about it.
+      assert.equal("from" in body, false);
+
+      const done = await post(harness.base, `/v1/invites/${token}/complete`, {});
+      assert.equal(done.status, 200);
+
+      const page = await pull(harness.base, key);
+      assert.notEqual(page.tasks.find((t) => t.id === "buy-milk")?.doneAt, undefined);
+      const after = (await (await fetch(`${harness.base}/v1/invites/${token}`)).json()) as { status: string };
+      assert.equal(after.status, "done");
+    } finally {
+      await stop(harness);
+    }
+  });
+
+  test("an invite stops working after two weeks, and unknown links are refused", async () => {
+    let clock = 1_000_000;
+    const store = new SyncStore(":memory:");
+    const server = createServer(createApp({ store, now: () => clock, createsPerHour: 1000, requestsPerMinute: 10000 }));
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      const key = ((await (await post(base, "/v1/accounts", { username: "expiring_1", password: "secret123" })).json()) as { key: string }).key;
+      await put(base, key, [task("t1", { title: "Pay bill", dueAt: null })]);
+      const { token } = (await (await post(base, "/v1/invites", { taskId: "t1", recipient: "Mum" }, key)).json()) as { token: string };
+
+      clock += 15 * 24 * 60 * 60 * 1000;
+      const expired = (await (await fetch(`${base}/v1/invites/${token}`)).json()) as { status: string };
+      assert.equal(expired.status, "expired");
+      assert.equal((await post(base, `/v1/invites/${token}/complete`, {})).status, 410);
+
+      assert.equal((await fetch(`${base}/v1/invites/${"x".repeat(25)}`)).status, 404);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+      store.close();
+    }
   });
 });
 

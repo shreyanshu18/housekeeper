@@ -79,6 +79,14 @@ export class SyncStore {
         PRIMARY KEY (household_id, id)
       );
       CREATE INDEX IF NOT EXISTS tasks_by_rev ON tasks (household_id, rev);
+      CREATE TABLE IF NOT EXISTS invites (
+        token        TEXT PRIMARY KEY NOT NULL,
+        household_id TEXT NOT NULL REFERENCES households(id),
+        task_id      TEXT NOT NULL,
+        recipient    TEXT NOT NULL,
+        created_at   INTEGER NOT NULL,
+        expires_at   INTEGER NOT NULL
+      );
     `);
     // Databases created before repeats existed need the column added in place.
     const columns = this.db.prepare(`PRAGMA table_info(tasks)`).all() as Array<{ name: string }>;
@@ -125,9 +133,89 @@ export class SyncStore {
     return row?.username ?? null;
   }
 
+  /** Creates a link for one task. Returns false when the task is not on the server yet. */
+  createInvite(
+    token: string,
+    householdId: string,
+    taskId: string,
+    recipient: string,
+    now: number,
+    expiresAt: number,
+  ): boolean {
+    const exists = this.db
+      .prepare(`SELECT 1 AS found FROM tasks WHERE household_id = ? AND id = ? AND deleted_at IS NULL`)
+      .get(householdId, taskId);
+    if (exists === undefined) {
+      return false;
+    }
+    this.db
+      .prepare(`INSERT INTO invites (token, household_id, task_id, recipient, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)`)
+      .run(token, householdId, taskId, recipient, now, expiresAt);
+    return true;
+  }
+
+  /** What a link shows: its task and whether the link is still usable. */
+  findInvite(token: string): {
+    householdId: string;
+    taskId: string;
+    recipient: string;
+    expiresAt: number;
+    title: string;
+    owner: string | null;
+    dueAt: number | null;
+    doneAt: number | null;
+  } | null {
+    const row = this.db
+      .prepare(
+        `SELECT i.household_id, i.task_id, i.recipient, i.expires_at, t.title, t.owner, t.due_at, t.done_at
+           FROM invites i
+           JOIN tasks t ON t.household_id = i.household_id AND t.id = i.task_id
+          WHERE i.token = ? AND t.deleted_at IS NULL`,
+      )
+      .get(token) as
+      | {
+          household_id: string;
+          task_id: string;
+          recipient: string;
+          expires_at: number;
+          title: string;
+          owner: string | null;
+          due_at: number | null;
+          done_at: number | null;
+        }
+      | undefined;
+    if (row === undefined) {
+      return null;
+    }
+    return {
+      householdId: row.household_id,
+      taskId: row.task_id,
+      recipient: row.recipient,
+      expiresAt: row.expires_at,
+      title: row.title,
+      owner: row.owner,
+      dueAt: row.due_at,
+      doneAt: row.done_at,
+    };
+  }
+
+  /** Marks the linked task done, as a new change so it syncs to the account's phones. */
+  completeTask(householdId: string, taskId: string, now: number): void {
+    this.transaction(() => {
+      this.db.prepare(`UPDATE households SET next_rev = next_rev + 1 WHERE id = ?`).run(householdId);
+      const { next_rev: rev } = this.db
+        .prepare(`SELECT next_rev FROM households WHERE id = ?`)
+        .get(householdId) as { next_rev: number };
+      this.db
+        .prepare(`UPDATE tasks SET done_at = ?, updated_at = ?, rev = ? WHERE household_id = ? AND id = ? AND done_at IS NULL`)
+        .run(now, now, rev, householdId, taskId);
+    });
+  }
+
   /** Removes an account and everything it owns: its tasks, sign-in keys and household. */
   deleteAccount(username: string, householdId: string): void {
     this.transaction(() => {
+      this.db.prepare(`DELETE FROM invites WHERE household_id = ?`).run(householdId);
       this.db.prepare(`DELETE FROM tasks WHERE household_id = ?`).run(householdId);
       this.db.prepare(`DELETE FROM access_keys WHERE household_id = ?`).run(householdId);
       this.db.prepare(`DELETE FROM accounts WHERE username = ?`).run(username);

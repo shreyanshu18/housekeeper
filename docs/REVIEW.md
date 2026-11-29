@@ -25,11 +25,19 @@ Reviewed before and after this round of work. Scores are out of 10, from a revie
 7. Scale-to-fit on narrow phones; error boundary; Vite and TypeScript pinned to stable versions.
 8. Tests: 54 web tests (rules, sync, two devices against the real server) and 26 server tests.
 
+## Round 3: fixed
+
+- **Mine / Everyone switch** now works. Each person chooses who they are on the account page; Mine shows that person's tasks.
+- **Sharing a task by link.** The sender makes a link from a task (it syncs the task first). The receiver opens it with no account, sees the design's task-link screen, and marks the task done. The sender sees it done on their phones. Links last 14 days, and the receiver sees only the task and the name it was sent to.
+- **Receiving screens** use the real task: the greeting, the title and the done message. Expired and unknown links show the design's expired screen.
+- **Lint and CI.** ESLint with TypeScript and React Hooks rules runs clean. A GitHub Actions workflow runs the web checks (types, lint, tests, build) and the server checks (types, tests) on every push and pull request.
+- **Tests:** 55 web tests (including the share-link round trip) and 28 server tests (including expiry and unknown links).
+- **Bugs found while fixing:** a rule that matched every folder called `data` (it would have hidden the source code) and a local database file that nearly got committed. Both fixed.
+
 ## Still open (in priority order)
 
-1. "Mine / Everyone" switch on the board does nothing yet.
-2. Invitation and receiving screens show the design but do not send or receive anything.
-3. Design-only screens (family, settings, week, reminders, summary, suggestion, language) show sample content and their buttons do not act.
-4. No linter or CI pipeline. Add ESLint and a GitHub Action running typecheck, tests and build.
-5. Speech input works in Chrome, Edge and Safari only. English only.
-6. No password reset. A forgotten password means the account cannot be recovered from this app.
+1. Design-only screens (family, settings, week, reminders, summary, suggestion, language) show sample content, and their buttons do not act. They are design views, kept as they were drawn.
+2. The receiver page's header still reads "Sharma family" (fixed design text).
+3. Speech input works in Chrome, Edge and Safari only. English only.
+4. No password reset. A forgotten password means the account cannot be recovered from this app.
+5. Accessibility audit not yet run. Many design screens still use links without text labels.

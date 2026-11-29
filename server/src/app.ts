@@ -69,6 +69,36 @@ export interface AppOptions {
   readonly allowedOrigin?: string;
 }
 
+/** Links last two weeks, then stop working. */
+const INVITE_LIFETIME_MS = 14 * 24 * 60 * 60 * 1000;
+
+function parseInvite(body: unknown): { taskId: string; recipient: string } {
+  const raw = (body ?? {}) as { taskId?: unknown; recipient?: unknown };
+  if (typeof raw.taskId !== "string" || raw.taskId.length === 0 || raw.taskId.length > 64) {
+    throw new ValidationError("taskId must be a task id");
+  }
+  if (typeof raw.recipient !== "string" || raw.recipient.trim().length === 0 || raw.recipient.trim().length > 40) {
+    throw new ValidationError("recipient must be a name of up to 40 characters");
+  }
+  return { taskId: raw.taskId, recipient: raw.recipient.trim() };
+}
+
+/** What a receiver may see. It never includes anything else about the account. */
+function inviteView(
+  invite: { title: string; owner: string | null; dueAt: number | null; doneAt: number | null; recipient: string; expiresAt: number },
+  at: number,
+) {
+  const status = invite.doneAt !== null ? "done" : at >= invite.expiresAt ? "expired" : "open";
+  return {
+    title: invite.title,
+    owner: invite.owner,
+    recipient: invite.recipient,
+    dueAt: invite.dueAt,
+    status,
+    expiresAt: invite.expiresAt,
+  };
+}
+
 class HttpError extends Error {
   readonly status: number;
 
@@ -263,6 +293,48 @@ export function createApp(options: AppOptions): RequestListener {
       }
       store.deleteAccount(username, householdId);
       send(res, 200, { ok: true });
+      return;
+    }
+
+    // Share a task as a link. The recipient needs no account: the link itself is the access.
+    if (url.pathname === "/v1/invites" && method === "POST") {
+      const { householdId } = authenticate(req);
+      if (!createLimiter.allow(address)) {
+        throw new HttpError(429, "Too many links created from this address. Try later.");
+      }
+      const { taskId, recipient } = parseInvite(await readJson(req));
+      const token = randomBytes(18).toString("base64url");
+      if (!store.createInvite(token, householdId, taskId, recipient, now(), now() + INVITE_LIFETIME_MS)) {
+        throw new HttpError(404, "That task is not on the server yet. Sync, then try again.");
+      }
+      send(res, 201, { token });
+      return;
+    }
+
+    const inviteMatch = /^\/v1\/invites\/([A-Za-z0-9_-]{20,40})(\/complete)?$/.exec(url.pathname);
+    if (inviteMatch) {
+      const [, token, complete] = inviteMatch;
+      const invite = store.findInvite(token);
+      if (invite === null) {
+        throw new HttpError(404, "This link is not valid.");
+      }
+      if (complete === undefined) {
+        if (method !== "GET") {
+          throw new HttpError(405, "Method not allowed");
+        }
+        send(res, 200, inviteView(invite, now()));
+        return;
+      }
+      if (method !== "POST") {
+        throw new HttpError(405, "Method not allowed");
+      }
+      if (now() >= invite.expiresAt) {
+        throw new HttpError(410, "This link has expired.");
+      }
+      if (invite.doneAt === null) {
+        store.completeTask(invite.householdId, invite.taskId, now());
+      }
+      send(res, 200, { status: "done" });
       return;
     }
 

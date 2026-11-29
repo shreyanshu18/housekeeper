@@ -89,15 +89,21 @@ npm test          # 26 tests: the HTTP API, sign-in, limits, account deletion
 npm run typecheck
 ```
 
+## Sharing a task
+
+Open a task, tap **Send … a link**, then copy it. The person who opens it needs no account. They can see the task and mark it done. The link works for 14 days. The "Mine / Everyone" switch on the board shows the tasks of the person chosen on the account page.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request: web checks (types, lint, tests, build) and server checks (types, tests).
+
 ## Known limits
 
 See `docs/REVIEW.md` for the full review. The main open items:
 
-- The "Mine / Everyone" switch on the board does nothing yet.
-- Invitation and receiving screens show the design but do not send or receive anything.
 - Some design-only screens (family, settings, week, reminders, summary) show sample content.
 - Speech input works in Chrome, Edge and Safari, in English only.
-- No linter or CI pipeline yet.
+- No password reset.
 
 ## Licence
 

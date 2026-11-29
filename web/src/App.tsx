@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { generatedScreens } from "./design/generated";
 import AccountScreen from "./screens/AccountScreen";
+import InvitePage from "./screens/InvitePage";
 import SignInScreen from "./screens/SignInScreen";
 import SignUpScreen from "./screens/SignUpScreen";
 import { overrides } from "./screens/overrides";
@@ -31,6 +32,7 @@ export default function App() {
             const page = Override ? <Override /> : <Component />;
             return <Route key={path} path={path} element={isPublic(path) ? page : <RequireAuth>{page}</RequireAuth>} />;
           })}
+          <Route path="/i/:token" element={<ErrorBoundary><InvitePage /></ErrorBoundary>} />
           <Route path="/account/sign-up" element={<SignUpScreen />} />
           <Route path="/account/sign-in" element={<SignInScreen />} />
           <Route path="/account" element={<RequireAuth><AccountScreen /></RequireAuth>} />

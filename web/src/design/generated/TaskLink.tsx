@@ -1,8 +1,19 @@
 // Generated from design-source/TaskLink.dc.html by scripts/generate-screens.mjs.
 // Do not edit by hand: change the design or scripts/screens.json and regenerate.
 import { Link } from "react-router-dom";
+import type { ReactNode, MouseEvent } from "react";
 
-export default function TaskLinkScreen() {
+export interface TaskLinkSlots {
+  readonly "invite-greeting"?: ReactNode;
+  readonly "invite-title"?: ReactNode;
+  readonly "invite-chips"?: ReactNode;
+}
+
+export interface TaskLinkActions {
+  readonly "invite-done"?: (event: MouseEvent<HTMLElement>) => void;
+}
+
+export default function TaskLinkScreen({ slots, actions }: { readonly slots?: TaskLinkSlots; readonly actions?: TaskLinkActions }) {
   return (
     <div
       style={{
@@ -115,7 +126,11 @@ export default function TaskLinkScreen() {
                 lineHeight: "24px",
               }}
             >
-              {"Hi Rohan, you have a task"}
+              {slots?.["invite-greeting"] ?? (
+                <>
+                {"Hi Rohan, you have a task"}
+                </>
+              )}
             </div>
           </div>
           <div
@@ -127,7 +142,11 @@ export default function TaskLinkScreen() {
               marginTop: "20px",
             }}
           >
-            {"Buy milk"}
+            {slots?.["invite-title"] ?? (
+              <>
+              {"Buy milk"}
+              </>
+            )}
           </div>
           <div
             style={{
@@ -136,82 +155,86 @@ export default function TaskLinkScreen() {
               marginTop: "14px",
             }}
           >
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "4px",
-                height: "28px",
-                padding: "0 8px",
-                borderRadius: "14px",
-                background: "#EEF2FA",
-                color: "#25488A",
-                border: "1px solid #EEF2FA",
-                fontSize: "12px",
-                fontWeight: "700",
-                lineHeight: "16px",
-              }}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#25488A"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+            {slots?.["invite-chips"] ?? (
+              <>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "4px",
+                  height: "28px",
+                  padding: "0 8px",
+                  borderRadius: "14px",
+                  background: "#EEF2FA",
+                  color: "#25488A",
+                  border: "1px solid #EEF2FA",
+                  fontSize: "12px",
+                  fontWeight: "700",
+                  lineHeight: "16px",
+                }}
               >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="9"
-                />
-                <path
-                  d="M12 7v5l3 2"
-                />
-              </svg>
-              {"Today, evening"}
-            </span>
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "4px",
-                height: "28px",
-                padding: "0 8px",
-                borderRadius: "14px",
-                background: "#EEF2FA",
-                color: "#25488A",
-                border: "1px solid #EEF2FA",
-                fontSize: "12px",
-                fontWeight: "700",
-                lineHeight: "16px",
-              }}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#25488A"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#25488A"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="9"
+                  />
+                  <path
+                    d="M12 7v5l3 2"
+                  />
+                </svg>
+                {"Today, evening"}
+              </span>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "4px",
+                  height: "28px",
+                  padding: "0 8px",
+                  borderRadius: "14px",
+                  background: "#EEF2FA",
+                  color: "#25488A",
+                  border: "1px solid #EEF2FA",
+                  fontSize: "12px",
+                  fontWeight: "700",
+                  lineHeight: "16px",
+                }}
               >
-                <circle
-                  cx="12"
-                  cy="8"
-                  r="4"
-                />
-                <path
-                  d="M4 21c0-4 3.500-6 8-6s8 2 8 6"
-                />
-              </svg>
-              {"Papa said it"}
-            </span>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#25488A"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="12"
+                    cy="8"
+                    r="4"
+                  />
+                  <path
+                    d="M4 21c0-4 3.500-6 8-6s8 2 8 6"
+                  />
+                </svg>
+                {"Papa said it"}
+              </span>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -245,6 +268,7 @@ export default function TaskLinkScreen() {
             textDecoration: "none",
           }}
           to="/invite/done"
+          onClick={actions?.["invite-done"]}
         >
           <svg
             width="20"

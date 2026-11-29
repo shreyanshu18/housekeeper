@@ -21,18 +21,17 @@ const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children, api: injectedApi }: { readonly children: ReactNode; readonly api?: ApiClient }) {
   const api = useMemo(() => injectedApi ?? createApi(), [injectedApi]);
-  const [session, setSession] = useState<Session | null>(null);
-  const [ready, setReady] = useState(false);
+  // The saved session is read once, when the app first renders. With no saved session, the app is ready at once.
+  const [saved] = useState<Session | null>(() => loadSession());
+  const [session, setSession] = useState<Session | null>(saved);
+  const [ready, setReady] = useState(saved === null);
 
   // Check a saved session once. Only a clear "no" signs the device out; being offline keeps it.
   useEffect(() => {
     let active = true;
-    const saved = loadSession();
     if (saved === null) {
-      setReady(true);
       return undefined;
     }
-    setSession(saved);
     api
       .checkKey(saved.key)
       .catch((error: unknown) => {
@@ -51,7 +50,7 @@ export function AuthProvider({ children, api: injectedApi }: { readonly children
     return () => {
       active = false;
     };
-  }, [api]);
+  }, [api, saved]);
 
   const signUp = useCallback(
     async (username: string, password: string) => {

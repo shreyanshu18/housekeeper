@@ -53,6 +53,24 @@ describe("accounts", () => {
   });
 });
 
+describe("sharing a task by link", () => {
+  it("a receiver with no account opens the link, marks the task done, and the sender sees it", async () => {
+    const session = await api.createAccount("sender_links", "secret123");
+    const local = await runSync(api, session.key, addTasks(emptyState(), [{ title: "Water plants", owner: "Mum", dueAt: null }], Date.now()));
+    const task = local.tasks[0];
+
+    const token = await api.createInvite(session.key, task.id, "Mum");
+    const view = await api.getInvite(token);
+    expect(view).toMatchObject({ title: "Water plants", recipient: "Mum", status: "open" });
+
+    await api.completeInvite(token);
+    expect((await api.getInvite(token)).status).toBe("done");
+
+    const after = await runSync(api, session.key, local);
+    expect(after.tasks.find((t) => t.id === task.id)?.doneAt).not.toBeNull();
+  });
+});
+
 describe("two devices sharing one account", () => {
   let deviceA: LocalState;
   let deviceB: LocalState;
@@ -77,25 +95,28 @@ describe("two devices sharing one account", () => {
   });
 
   it("a change on B reaches A on the next sync", async () => {
-    const buyMilk = deviceB.tasks.find((task) => task.title === "Buy milk")!;
-    deviceB = await runSync(api, keyB, toggleDoneLocal(deviceB, buyMilk.id, Date.now()));
+    const buyMilk = deviceB.tasks.find((task) => task.title === "Buy milk");
+    expect(buyMilk).toBeDefined();
+    deviceB = await runSync(api, keyB, toggleDoneLocal(deviceB, buyMilk?.id ?? "", Date.now()));
     deviceA = await runSync(api, keyA, deviceA);
-    const onA = deviceA.tasks.find((task) => task.id === buyMilk.id);
+    const onA = deviceA.tasks.find((task) => task.id === buyMilk?.id);
     expect(onA?.doneAt).not.toBeNull();
   });
 
   it("a deletion on A removes the task on B", async () => {
-    const meds = deviceA.tasks.find((task) => task.title === "Dadi's medicine")!;
-    deviceA = await runSync(api, keyA, deleteLocal(deviceA, meds.id, Date.now()));
+    const meds = deviceA.tasks.find((task) => task.title === "Dadi's medicine");
+    expect(meds).toBeDefined();
+    deviceA = await runSync(api, keyA, deleteLocal(deviceA, meds?.id ?? "", Date.now()));
     deviceB = await runSync(api, keyB, deviceB);
-    expect(visibleTasks(deviceB).some((task) => task.id === meds.id)).toBe(false);
+    expect(visibleTasks(deviceB).some((task) => task.id === meds?.id)).toBe(false);
   });
 
   it("the repeat setting travels between devices", async () => {
-    const meeting = deviceB.tasks.find((task) => task.title === "Rohan's parent meeting")!;
-    deviceB = await runSync(api, keyB, setRepeatLocal(deviceB, meeting.id, "weekly", Date.now()));
+    const meeting = deviceB.tasks.find((task) => task.title === "Rohan's parent meeting");
+    expect(meeting).toBeDefined();
+    deviceB = await runSync(api, keyB, setRepeatLocal(deviceB, meeting?.id ?? "", "weekly", Date.now()));
     deviceA = await runSync(api, keyA, deviceA);
-    expect(visibleTasks(deviceA).find((task) => task.id === meeting.id)?.repeat).toBe("weekly");
+    expect(visibleTasks(deviceA).find((task) => task.id === meeting?.id)?.repeat).toBe("weekly");
   });
 
   it("an offline edit made on A is kept, then sent once A is back", async () => {

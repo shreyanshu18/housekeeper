@@ -1,4 +1,5 @@
-﻿import { Link } from "react-router-dom";
+﻿import { useState } from "react";
+import { Link } from "react-router-dom";
 import GeneratedBoard from "../design/generated/Board";
 import { colors, shadows } from "../design/tokens";
 import { CheckIcon, ClockIcon } from "../components/icons";
@@ -133,14 +134,56 @@ function TaskCard({ task, now, onToggle }: { readonly task: Task; readonly now: 
   );
 }
 
+type Scope = "everyone" | "mine";
+
+const emptyNote = { fontSize: "16px", lineHeight: "24px", color: colors.muted, padding: "24px 4px" } as const;
+
+/** The Everyone / Mine switch from the design, now working. */
+function ScopeSwitch({ value, onChange }: { readonly value: Scope; readonly onChange: (next: Scope) => void }) {
+  const option = (scope: Scope, label: string) => {
+    const active = value === scope;
+    return (
+      <button
+        type="button"
+        aria-pressed={active}
+        onClick={() => onChange(scope)}
+        style={{
+          height: "38px",
+          padding: "0 16px",
+          borderRadius: "19px",
+          border: 0,
+          background: active ? "#fff" : "transparent",
+          color: active ? colors.ink : colors.muted,
+          fontSize: "14px",
+          fontWeight: active ? 800 : 700,
+          lineHeight: "20px",
+          boxShadow: active ? shadows.card : "none",
+          cursor: "pointer",
+          fontFamily: "inherit",
+        }}
+      >
+        {label}
+      </button>
+    );
+  };
+  return (
+    <>
+      {option("everyone", "Everyone")}
+      {option("mine", "Mine")}
+    </>
+  );
+}
+
 /** The design's Board, with live tasks, progress and greeting. */
 export default function BoardScreen() {
-  const { tasks, toggleDone } = useTasks();
+  const { tasks, toggleDone, me } = useTasks();
   const { session } = useAuth();
+  const [scope, setScope] = useState<Scope>("everyone");
   const unassigned = tasks.filter((task) => task.doneAt === null && task.owner === null).length;
   const householdName = session ? displayName(session.username) : "";
   const now = new Date();
   const sorted = sortForBoard(tasks);
+  const shown = scope === "mine" && me !== null ? sorted.filter((task) => task.owner === me) : sorted;
   const total = tasks.length;
   const doneCount = tasks.filter((task) => task.doneAt !== null).length;
   const percent = total === 0 ? 0 : Math.round((doneCount / total) * 100);
@@ -148,6 +191,7 @@ export default function BoardScreen() {
   return (
     <GeneratedBoard
       slots={{
+        scope: <ScopeSwitch value={scope} onChange={setScope} />,
         greeting: greeting(now),
         "family-name": (
           <Link to="/account" style={{ color: "inherit", textDecoration: "none" }}>
@@ -180,16 +224,24 @@ export default function BoardScreen() {
             }}
           />
         ),
-        "task-list":
-          sorted.length === 0 ? (
-            <div style={{ fontSize: "16px", lineHeight: "24px", color: colors.muted, padding: "24px 4px" }}>
-              Nothing to do. Tap the microphone to add a task.
-            </div>
-          ) : (
-            sorted.map((task) => (
-              <TaskCard key={task.id} task={task} now={now} onToggle={() => toggleDone(task.id)} />
-            ))
-          ),
+        "task-list": (
+          <>
+            {scope === "mine" && me === null ? (
+              <div style={emptyNote}>
+                Choose who you are on the <Link to="/account" style={{ color: colors.blue, fontWeight: 700 }}>account page</Link> to see
+                your tasks here.
+              </div>
+            ) : shown.length === 0 ? (
+              <div style={emptyNote}>
+                {scope === "mine" ? `Nothing assigned to ${me} right now.` : "Nothing to do. Tap the microphone to add a task."}
+              </div>
+            ) : (
+              shown.map((task) => (
+                <TaskCard key={task.id} task={task} now={now} onToggle={() => toggleDone(task.id)} />
+              ))
+            )}
+          </>
+        ),
       }}
     />
   );

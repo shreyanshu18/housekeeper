@@ -60,6 +60,10 @@
       {
         "name": "hero-note",
         "match": "font-size:14px;opacity:.8;text-align:right"
+      },
+      {
+        "name": "scope",
+        "match": "background:#EEF2FA;border-radius:24px;padding:4px"
       }
     ]
   },
@@ -257,7 +261,27 @@
   {
     "file": "TaskLink",
     "path": "/invite/task",
-    "title": "Task link"
+    "title": "Task link",
+    "slots": [
+      {
+        "name": "invite-greeting",
+        "match": "font-size:16px;font-weight:700;line-height:24px"
+      },
+      {
+        "name": "invite-title",
+        "match": "font-size:32px;line-height:38px;font-weight:800;letter-spacing:-.8px;margin-top:20px"
+      },
+      {
+        "name": "invite-chips",
+        "match": "display:flex;gap:8px;margin-top:14px"
+      }
+    ],
+    "actions": [
+      {
+        "name": "invite-done",
+        "match": "height:64px;border-radius:16px;background:#14284B"
+      }
+    ]
   },
   {
     "file": "Reassigned",
@@ -267,7 +291,13 @@
   {
     "file": "Done",
     "path": "/invite/done",
-    "title": "Done"
+    "title": "Done",
+    "slots": [
+      {
+        "name": "done-message",
+        "match": "font-size:16px;line-height:24px;color:#5B6579;margin-top:8px"
+      }
+    ]
   },
   {
     "file": "Expired",

@@ -33,7 +33,19 @@ export interface Session {
   readonly username: string;
 }
 
+/** What a receiver sees when they open a task link. It reveals nothing else about the account. */
+export interface InviteView {
+  readonly title: string;
+  readonly owner: string | null;
+  readonly recipient: string;
+  readonly dueAt: number | null;
+  readonly status: "open" | "done" | "expired";
+  readonly expiresAt: number;
+}
+
 export type ApiErrorKind =
+  | "not-found"
+  | "expired"
   | "wrong-credentials"
   | "username-taken"
   | "unauthorized"
@@ -64,6 +76,12 @@ export interface ApiClient {
   checkKey(key: string): Promise<void>;
   pushTasks(key: string, tasks: readonly WireTask[]): Promise<number>;
   pullTasks(key: string, since: number, limit?: number): Promise<PullPage>;
+  /** Creates a link for a task already on the server. Returns the link's token. */
+  createInvite(key: string, taskId: string, recipient: string): Promise<string>;
+  /** Public: the task behind a link. No account needed. */
+  getInvite(token: string): Promise<InviteView>;
+  /** Public: marks the linked task done. */
+  completeInvite(token: string): Promise<void>;
 }
 
 const TIMEOUT_MS = 15_000;
@@ -93,7 +111,7 @@ export function createApi(baseUrl: string = API_BASE_URL, fetcher: typeof fetch 
         body,
         signal: controller.signal,
       });
-    } catch (cause) {
+    } catch {
       if (controller.signal.aborted) {
         throw new ApiError("timeout", "The server took too long to answer. Try again.");
       }
@@ -108,6 +126,12 @@ export function createApi(baseUrl: string = API_BASE_URL, fetcher: typeof fetch 
         ? String((payload as { error: unknown }).error)
         : null;
 
+    if (response.status === 404) {
+      throw new ApiError("not-found", message ?? "Not found.", 404);
+    }
+    if (response.status === 410) {
+      throw new ApiError("expired", message ?? "This link has expired.", 410);
+    }
     if (response.status === 401) {
       if (init.key === undefined) {
         throw new ApiError("wrong-credentials", message ?? "Wrong username or password.", 401);
@@ -156,6 +180,19 @@ export function createApi(baseUrl: string = API_BASE_URL, fetcher: typeof fetch 
     async pushTasks(key, tasks) {
       const payload = (await request("/v1/tasks", { method: "PUT", key, body: { tasks } })) as { accepted?: unknown };
       return typeof payload?.accepted === "number" ? payload.accepted : 0;
+    },
+    async createInvite(key, taskId, recipient) {
+      const payload = (await request("/v1/invites", { method: "POST", key, body: { taskId, recipient } })) as { token?: unknown };
+      if (typeof payload?.token !== "string") {
+        throw new ApiError("server", "Housekeeper sent an unexpected reply.");
+      }
+      return payload.token;
+    },
+    async getInvite(token) {
+      return (await request(`/v1/invites/${token}`)) as InviteView;
+    },
+    async completeInvite(token) {
+      await request(`/v1/invites/${token}/complete`, { method: "POST", expect: "none" });
     },
     async pullTasks(key, since, limit = 500) {
       const payload = (await request(`/v1/tasks?since=${since}&limit=${limit}`, { key })) as Partial<PullPage>;

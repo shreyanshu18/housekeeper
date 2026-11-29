@@ -7,6 +7,7 @@ import { ClockIcon, SparkIcon } from "../components/icons";
 import { formatDue } from "../domain/format";
 import { ownerInitial, ownerTone } from "../domain/owners";
 import { useTasks } from "../store/tasks";
+import { ShareLink } from "./ShareLink";
 
 const iconTile = {
   width: "36px",
@@ -153,6 +154,7 @@ export default function TaskScreen() {
                 </div>
               </div>
             ) : null}
+            {task.doneAt === null ? <ShareLink taskId={taskId} recipient={task.owner ?? "there"} /> : null}
           </>
         ),
       }}

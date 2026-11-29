@@ -19,6 +19,7 @@ interface SpeechRecognitionLike {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
+  onstart: (() => void) | null;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onerror: ((event: SpeechRecognitionErrorLike) => void) | null;
   onend: (() => void) | null;
@@ -90,6 +91,7 @@ export function useSpeech(autoStart: boolean): SpeechState {
       }
       setTranscript(`${finalRef.current} ${interim}`.trim());
     };
+    recognition.onstart = () => setListening(true);
     recognition.onerror = (event) => {
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
         setError("not-allowed");
@@ -111,12 +113,14 @@ export function useSpeech(autoStart: boolean): SpeechState {
       }
     };
 
-    try {
-      recognition.start();
-      setListening(true);
-    } catch {
-      setError("other");
-    }
+    // Start once the effect has returned, so any state change happens outside the effect body.
+    queueMicrotask(() => {
+      try {
+        recognition.start();
+      } catch {
+        setError("other");
+      }
+    });
 
     return () => {
       stoppedByUserRef.current = true;

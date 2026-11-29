@@ -1,8 +1,13 @@
 // Generated from design-source/Done.dc.html by scripts/generate-screens.mjs.
 // Do not edit by hand: change the design or scripts/screens.json and regenerate.
 import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
 
-export default function DoneScreen() {
+export interface DoneSlots {
+  readonly "done-message"?: ReactNode;
+}
+
+export default function DoneScreen({ slots }: { readonly slots?: DoneSlots }) {
   return (
     <div
       style={{
@@ -87,7 +92,11 @@ export default function DoneScreen() {
             marginTop: "8px",
           }}
         >
-          {"Papa has been told that milk is sorted."}
+          {slots?.["done-message"] ?? (
+            <>
+            {"Papa has been told that milk is sorted."}
+            </>
+          )}
         </div>
       </div>
       <div

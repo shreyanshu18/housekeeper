@@ -61,6 +61,30 @@ export function saveData(username: string, state: LocalState): void {
 
 export function clearData(username: string): void {
   safely(() => window.localStorage.removeItem(dataKey(username)));
+  safely(() => window.localStorage.removeItem(meKey(username)));
+}
+
+function meKey(username: string): string {
+  return `housekeeper.me.${username}`;
+}
+
+/** Which family member this account is ("Mine" on the board). Kept on this phone only. */
+export function loadMe(username: string): string | null {
+  try {
+    return window.localStorage.getItem(meKey(username));
+  } catch {
+    return null;
+  }
+}
+
+export function saveMe(username: string, name: string | null): void {
+  safely(() => {
+    if (name === null) {
+      window.localStorage.removeItem(meKey(username));
+    } else {
+      window.localStorage.setItem(meKey(username), name);
+    }
+  });
 }
 
 /** Marks a new account so the sample tasks are added the first time its board opens. */

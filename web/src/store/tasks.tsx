@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "../api/client";
-import { loadData, saveData, takeNewAccountFlag } from "../data/cache";
+import { loadData, loadMe, saveData, saveMe, takeNewAccountFlag } from "../data/cache";
 import {
   addTasks,
   deleteLocal,
@@ -30,6 +30,9 @@ export interface TasksValue {
   readonly tasks: readonly Task[];
   readonly members: readonly string[];
   readonly lastSavedIds: readonly string[];
+  /** The family member this account is, or null if not chosen yet. */
+  readonly me: string | null;
+  readonly setMe: (name: string | null) => void;
   getTask: (id: string) => Task | undefined;
   /** Parses a spoken or typed sentence into tasks, saves them and returns what was saved. */
   captureSentence: (sentence: string, now?: Date) => Task[];
@@ -52,12 +55,14 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
   const [local, setLocal] = useState<LocalState | null>(null);
   const [status, setStatus] = useState<SyncStatus>("local");
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  const [me, setMeState] = useState<string | null>(null);
 
   // Refs hold the latest values for callbacks and timers, so they never act on a stale copy.
   const localRef = useRef<LocalState | null>(null);
   const sessionRef = useRef(session);
   const inFlightRef = useRef<Promise<void> | null>(null);
   const queuedRef = useRef(false);
+  const syncAgainRef = useRef<() => Promise<void>>(async () => undefined);
 
   const commit = useCallback((next: LocalState | null) => {
     localRef.current = next;
@@ -111,9 +116,14 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
     }
     if (queuedRef.current) {
       queuedRef.current = false;
-      await syncNow();
+      await syncAgainRef.current();
     }
   }, [api, commit, expire]);
+
+  // Points the queue at the latest sync function, without the function naming itself.
+  useEffect(() => {
+    syncAgainRef.current = syncNow;
+  }, [syncNow]);
 
   // Load this account's saved tasks when it signs in, and sign out cleanly when it leaves.
   const sessionKey = session?.key ?? null;
@@ -123,8 +133,10 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       commit(null);
       setStatus("local");
       setLastSyncedAt(null);
+      setMeState(null);
       return;
     }
+    setMeState(loadMe(active.username));
     let state = loadData(active.username) ?? emptyState();
     if (takeNewAccountFlag(active.username) && state.tasks.length === 0) {
       state = addTasks(state, sampleTasks(Date.now()), Date.now());
@@ -216,6 +228,17 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
     [commit, members],
   );
 
+  const setMe = useCallback(
+    (name: string | null) => {
+      const current = sessionRef.current;
+      if (current !== null) {
+        saveMe(current.username, name);
+      }
+      setMeState(name);
+    },
+    [],
+  );
+
   const toggleDone = useCallback((id: string) => mutate((state, now) => toggleDoneLocal(state, id, now)), [mutate]);
   const updateRepeat = useCallback(
     (id: string, repeat: Repeat) => mutate((state, now) => setRepeatLocal(state, id, repeat, now)),
@@ -232,6 +255,8 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       tasks,
       members,
       lastSavedIds: local?.lastSavedIds ?? [],
+      me,
+      setMe,
       getTask,
       captureSentence,
       toggleDone,
@@ -240,7 +265,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       undoLastSaved,
       syncNow,
     }),
-    [local, session, status, lastSyncedAt, tasks, members, getTask, captureSentence, toggleDone, updateRepeat, removeTask, undoLastSaved, syncNow],
+    [local, session, status, lastSyncedAt, tasks, members, me, setMe, getTask, captureSentence, toggleDone, updateRepeat, removeTask, undoLastSaved, syncNow],
   );
 
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;
