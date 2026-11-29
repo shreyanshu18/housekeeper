@@ -1,22 +1,29 @@
-import type { ComponentType } from "react";
+import { lazy, type ComponentType } from "react";
 import { Navigate } from "react-router-dom";
-import BoardScreen from "./BoardScreen";
-import ClarifyScreen from "./ClarifyScreen";
-import DeleteScreen from "./DeleteScreen";
-import FamilyScreen from "./FamilyScreen";
-import { FamilyConfirmScreen, FamilyIntroScreen, InviteAutoScreen } from "./OnboardingScreens";
-import ReminderScreen from "./ReminderScreen";
-import RepeatScreen from "./RepeatScreen";
-import SavedScreen from "./SavedScreen";
-import SettingsScreen from "./SettingsScreen";
-import LanguageScreen from "./LanguageScreen";
-import SpeakScreen from "./SpeakScreen";
-import SuggestionScreen from "./SuggestionScreen";
-import SummaryScreen from "./SummaryScreen";
-import TaskScreen from "./TaskScreen";
-import TypeScreen from "./TypeScreen";
-import WeekScreen from "./WeekScreen";
-import WorkingScreen from "./WorkingScreen";
+
+/**
+ * Each live screen loads the first time it is opened, with the design screen it is built
+ * on, so the first download holds only the app shell.
+ */
+const BoardScreen = lazy(() => import("./BoardScreen"));
+const ClarifyScreen = lazy(() => import("./ClarifyScreen"));
+const DeleteScreen = lazy(() => import("./DeleteScreen"));
+const FamilyScreen = lazy(() => import("./FamilyScreen"));
+const FamilyIntroScreen = lazy(() => import("./OnboardingScreens").then((module) => ({ default: module.FamilyIntroScreen })));
+const FamilyConfirmScreen = lazy(() => import("./OnboardingScreens").then((module) => ({ default: module.FamilyConfirmScreen })));
+const InviteAutoScreen = lazy(() => import("./OnboardingScreens").then((module) => ({ default: module.InviteAutoScreen })));
+const LanguageScreen = lazy(() => import("./LanguageScreen"));
+const ReminderScreen = lazy(() => import("./ReminderScreen"));
+const RepeatScreen = lazy(() => import("./RepeatScreen"));
+const SavedScreen = lazy(() => import("./SavedScreen"));
+const SettingsScreen = lazy(() => import("./SettingsScreen"));
+const SpeakScreen = lazy(() => import("./SpeakScreen"));
+const SuggestionScreen = lazy(() => import("./SuggestionScreen"));
+const SummaryScreen = lazy(() => import("./SummaryScreen"));
+const TaskScreen = lazy(() => import("./TaskScreen"));
+const TypeScreen = lazy(() => import("./TypeScreen"));
+const WeekScreen = lazy(() => import("./WeekScreen"));
+const WorkingScreen = lazy(() => import("./WorkingScreen"));
 
 /** Sends a screen that has no place in the app to the start, so no sample content is ever shown. */
 const toStart: ComponentType = () => <Navigate to="/" replace />;

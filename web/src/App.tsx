@@ -1,14 +1,16 @@
-import { Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { generatedScreens } from "./design/generated";
-import AccountScreen from "./screens/AccountScreen";
-import InvitePage from "./screens/InvitePage";
-import JoinPage from "./screens/JoinPage";
-import NotFoundScreen from "./screens/NotFoundScreen";
-import SignInScreen from "./screens/SignInScreen";
-import SignUpScreen from "./screens/SignUpScreen";
 import { overrides } from "./screens/overrides";
+
+// Pages outside the design load the first time they are opened.
+const AccountScreen = lazy(() => import("./screens/AccountScreen"));
+const InvitePage = lazy(() => import("./screens/InvitePage"));
+const JoinPage = lazy(() => import("./screens/JoinPage"));
+const NotFoundScreen = lazy(() => import("./screens/NotFoundScreen"));
+const SignInScreen = lazy(() => import("./screens/SignInScreen"));
+const SignUpScreen = lazy(() => import("./screens/SignUpScreen"));
 import { AppFrame } from "./shell/AppFrame";
 import { RequireAuth } from "./shell/RequireAuth";
 
