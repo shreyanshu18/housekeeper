@@ -93,6 +93,39 @@ describe("parseCommand", () => {
     expect(parseCommand("assign the milk to Dadi's", TASKS, ["Dadi"], null)).toMatchObject({ owner: "Dadi" });
   });
 
+  it("moves a task to another day and keeps its time", () => {
+    const now = new Date(2026, 10, 30, 10, 0);
+    const timed = { ...TASKS[1], dueAt: new Date(2026, 10, 30, 19, 0).getTime() };
+    const command = parseCommand("Move the milk to tomorrow", [timed], [], null, { now });
+    expect(command).toEqual({ kind: "move", task: timed, dueAt: new Date(2026, 11, 1, 19, 0).getTime() });
+  });
+
+  it("changes the time of the task just saved and keeps its day", () => {
+    const now = new Date(2026, 10, 30, 10, 0);
+    const timed = { ...TASKS[1], dueAt: new Date(2026, 11, 1, 9, 0).getTime() };
+    const command = parseCommand("Make it 7pm.", [timed], [], null, { now, recentTaskIds: ["milk"] });
+    expect(command).toEqual({ kind: "move", task: timed, dueAt: new Date(2026, 11, 1, 19, 0).getTime() });
+  });
+
+  it("sets how often a task repeats", () => {
+    expect(parseCommand("Make it monthly", TASKS, [], null, { recentTaskIds: ["bill"] })).toEqual({ kind: "unclear" });
+    expect(parseCommand("Make it monthly", TASKS, [], null, { recentTaskIds: ["medicine"] })).toEqual({
+      kind: "repeat",
+      task: TASKS[2],
+      repeat: "monthly",
+    });
+    expect(parseCommand("repeat the milk every week", TASKS)).toMatchObject({ kind: "repeat", repeat: "weekly" });
+  });
+
+  it("deletes or finishes the task on screen when told 'it'", () => {
+    expect(parseCommand("Delete it", TASKS, [], null, { currentTaskId: "milk" })).toEqual({ kind: "delete", task: TASKS[1] });
+    expect(parseCommand("Mark it done", TASKS, [], null, { currentTaskId: "milk" })).toEqual({ kind: "done", task: TASKS[1] });
+  });
+
+  it("does not take a sentence with no time for a move", () => {
+    expect(parseCommand("Change the bulb to LED", TASKS)).toEqual({ kind: "none" });
+  });
+
   it("treats other sentences as new tasks", () => {
     expect(parseCommand("Buy eggs tomorrow", TASKS)).toEqual({ kind: "none" });
   });

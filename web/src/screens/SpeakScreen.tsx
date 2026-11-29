@@ -5,6 +5,7 @@ import GeneratedSpeak from "../design/generated/Speak";
 import { needsMoreWords } from "../domain/fragments";
 import { formatDue } from "../domain/format";
 import { DEFAULT_MEMBERS } from "../domain/owners";
+import type { Repeat } from "../domain/task";
 import { useTasks } from "../store/tasks";
 import { useSpeech } from "../voice/useSpeech";
 import { routeFor, useCapture, type Outcome } from "./useCapture";
@@ -24,8 +25,23 @@ const SILENCE_MS = 8000;
 
 interface Feedback {
   readonly text: string;
-  readonly undoable: boolean;
+  /** Puts things back as they were, when the sentence can be undone. */
+  readonly undo: (() => void) | null;
 }
+
+/** What the feedback line can undo with. */
+interface UndoActions {
+  readonly undoLastSaved: () => void;
+  readonly setDue: (id: string, dueAt: number) => void;
+  readonly updateRepeat: (id: string, repeat: Repeat) => void;
+}
+
+const REPEAT_TEXT: Readonly<Record<Repeat, string>> = {
+  none: "no longer repeats",
+  daily: "repeats every day",
+  weekly: "repeats every week",
+  monthly: "repeats every month",
+};
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -63,32 +79,43 @@ function Transcript({ text, names }: { readonly text: string; readonly names: re
   );
 }
 
-/** One short line describing what a sentence did. */
-function describe(outcome: Outcome, now: Date): Feedback {
+/** One short line describing what a sentence did, with Undo where it can be undone. */
+function describe(outcome: Outcome, now: Date, actions: UndoActions): Feedback {
   switch (outcome.kind) {
     case "saved": {
       if (outcome.tasks.length > 1) {
-        return { text: `Saved ${outcome.tasks.length} tasks`, undoable: true };
+        return { text: `Saved ${outcome.tasks.length} tasks`, undo: actions.undoLastSaved };
       }
       const task = outcome.tasks[0];
       const parts = [task.title, task.owner, task.dueAt !== null ? formatDue(task.dueAt, now) : null].filter(Boolean);
-      return { text: `Saved: ${parts.join(" · ")}`, undoable: true };
+      return { text: `Saved: ${parts.join(" · ")}`, undo: actions.undoLastSaved };
     }
     case "done":
-      return { text: `Marked done: ${outcome.task.title}`, undoable: false };
+      return { text: `Marked done: ${outcome.task.title}`, undo: null };
     case "assigned":
-      return { text: `${outcome.task.title} is now with ${outcome.owner}`, undoable: false };
+      return { text: `${outcome.task.title} is now with ${outcome.owner}`, undo: null };
+    case "moved": {
+      const { task, previous } = outcome;
+      return {
+        text: `Moved: ${task.title} · ${formatDue(outcome.dueAt, now)}`,
+        undo: previous !== null ? () => actions.setDue(task.id, previous) : null,
+      };
+    }
+    case "repeated": {
+      const { task, previous } = outcome;
+      return { text: `${task.title} ${REPEAT_TEXT[outcome.repeat]}`, undo: () => actions.updateRepeat(task.id, previous) };
+    }
     case "delete":
-      return { text: "Are you sure?", undoable: false };
+      return { text: "Are you sure?", undo: null };
     case "unclear":
-      return { text: "Didn't catch that. Try again.", undoable: false };
+      return { text: "Didn't catch that. Try again.", undo: null };
   }
 }
 
 /** The design's Speak screen. Each sentence is saved as soon as it is heard. */
 export default function SpeakScreen() {
   const navigate = useNavigate();
-  const { members, undoLastSaved } = useTasks();
+  const { members, undoLastSaved, setDue, updateRepeat } = useTasks();
   const capture = useCapture();
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const mountedRef = useRef(true);
@@ -113,18 +140,20 @@ export default function SpeakScreen() {
         }
         return;
       }
-      setFeedback(describe(outcome, new Date()));
+      setFeedback(describe(outcome, new Date(), { undoLastSaved, setDue, updateRepeat }));
       // Something was acted on: once the person goes quiet, the task is done and we leave.
+      // A task nobody could be picked for goes to the design's one question first.
       if (outcome.kind !== "unclear") {
+        const next = outcome.kind === "saved" && outcome.needsOwner !== null ? routeFor(outcome) : "/board";
         finishTimerRef.current = window.setTimeout(() => {
           finishTimerRef.current = null;
           if (mountedRef.current) {
-            navigate("/board", { replace: true });
+            navigate(next, { replace: true });
           }
         }, FINISH_AFTER_QUIET_MS);
       }
     },
-    [capture, navigate, cancelFinish],
+    [capture, navigate, cancelFinish, undoLastSaved, setDue, updateRepeat],
   );
 
   // A fragment that ends mid-sentence waits briefly; the next result joins it.
@@ -195,7 +224,7 @@ export default function SpeakScreen() {
     }
     const timer = window.setTimeout(() => {
       stopListening();
-      setFeedback({ text: "I didn't hear anything. Tap the mic to try again.", undoable: false });
+      setFeedback({ text: "I didn't hear anything. Tap the mic to try again.", undo: null });
     }, SILENCE_MS);
     return () => window.clearTimeout(timer);
   }, [speech.listening, speech.transcript, feedback, stopListening]);
@@ -222,8 +251,9 @@ export default function SpeakScreen() {
   }
 
   function handleUndo() {
-    undoLastSaved();
-    setFeedback({ text: "Undone", undoable: false });
+    cancelFinish();
+    feedback?.undo?.();
+    setFeedback({ text: "Undone", undo: null });
   }
 
   const transcriptNode = (
@@ -257,7 +287,7 @@ export default function SpeakScreen() {
           }}
         >
           <span style={{ flex: 1 }}>{feedback.text}</span>
-          {feedback.undoable ? (
+          {feedback.undo !== null ? (
             <button
               type="button"
               onClick={handleUndo}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dayKey, dayLabel, tasksForDay } from "./day";
+import { addDays, dayKey, dayLabel, monthLabel, tasksForDay, weekDays } from "./day";
 import type { Task } from "./task";
 
 const NOW = new Date(2026, 10, 29, 10, 0);
@@ -29,6 +29,27 @@ describe("dayLabel", () => {
 
   it("gives other days a short date", () => {
     expect(dayLabel("2026-12-03", NOW)).toBe("Thu 3 Dec");
+  });
+});
+
+describe("weekDays and monthLabel", () => {
+  it("gives Monday to Sunday of the week holding a day", () => {
+    expect(weekDays("2026-12-02")).toEqual([
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-05",
+      "2026-12-06",
+    ]);
+    expect(weekDays("2026-12-06")[0]).toBe("2026-11-30");
+  });
+
+  it("names one month, two months, or two years", () => {
+    expect(monthLabel(weekDays("2026-12-09"))).toBe("December 2026");
+    expect(monthLabel(weekDays("2026-11-30"))).toBe("November – December 2026");
+    expect(monthLabel(weekDays("2026-12-31"))).toBe("December 2026 – January 2027");
   });
 });
 

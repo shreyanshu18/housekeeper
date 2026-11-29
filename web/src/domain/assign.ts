@@ -18,6 +18,45 @@ export function openCounts(tasks: readonly Task[], members: readonly string[]): 
   return counts;
 }
 
+const COMMON_WORDS = new Set(["the", "a", "an", "to", "for", "of", "and", "my", "our", "at", "in", "on", "with"]);
+
+function meaningfulWords(text: string): Set<string> {
+  return new Set(
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((word) => word.length >= 3 && !COMMON_WORDS.has(word)),
+  );
+}
+
+/**
+ * Who usually does a task like this one, by the design's rule "who usually does it":
+ * the owner of the earlier task whose title shares the most words with it. Ties go to
+ * the most recent. Returns null when nothing like it has an owner yet.
+ */
+export function usualOwner(title: string, tasks: readonly Task[], excludeId?: string): string | null {
+  const wanted = meaningfulWords(title);
+  if (wanted.size === 0) {
+    return null;
+  }
+  let best: { owner: string; score: number; createdAt: number } | null = null;
+  for (const task of tasks) {
+    if (task.id === excludeId || task.owner === null) {
+      continue;
+    }
+    const titleWords = meaningfulWords(task.title);
+    const score = [...wanted].filter((word) => titleWords.has(word)).length;
+    if (score === 0) {
+      continue;
+    }
+    if (best === null || score > best.score || (score === best.score && task.createdAt > best.createdAt)) {
+      best = { owner: task.owner, score, createdAt: task.createdAt };
+    }
+  }
+  return best?.owner ?? null;
+}
+
 /**
  * Who should take a task, by the design's rule: the person with the lightest load.
  * Ties go to whoever is listed first. Returns null when there are no members.

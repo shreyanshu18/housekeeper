@@ -37,6 +37,46 @@ export function dayLabel(key: string, now: Date): string {
   return `${WEEKDAYS[date.getDay()]} ${day} ${MONTHS[month - 1]}`;
 }
 
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** The seven days, Monday to Sunday, of the week that holds `key`. */
+export function weekDays(key: string): string[] {
+  const [year, month, day] = key.split("-").map(Number);
+  const offset = (new Date(year, month - 1, day).getDay() + 6) % 7;
+  const monday = addDays(key, -offset);
+  return Array.from({ length: 7 }, (_, index) => addDays(monday, index));
+}
+
+/** "December 2026", or "November – December 2026" for a week across two months. */
+export function monthLabel(keys: readonly string[]): string {
+  const parts = (key: string) => {
+    const [year, month] = key.split("-").map(Number);
+    return { year, month: MONTH_NAMES[month - 1] };
+  };
+  const first = parts(keys[0]);
+  const last = parts(keys[keys.length - 1]);
+  if (first.year !== last.year) {
+    return `${first.month} ${first.year} – ${last.month} ${last.year}`;
+  }
+  if (first.month !== last.month) {
+    return `${first.month} – ${last.month} ${last.year}`;
+  }
+  return `${last.month} ${last.year}`;
+}
+
 /**
  * The tasks on a day. A task with a time shows on its day. A task with no time shows
  * on today. Open tasks from earlier days stay on today until they are done.

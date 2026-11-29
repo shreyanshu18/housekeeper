@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leastBusyMember, openCounts, unassignedOpen } from "./assign";
+import { leastBusyMember, openCounts, unassignedOpen, usualOwner } from "./assign";
 import type { Task } from "./task";
 
 function task(id: string, owner: string | null, doneAt: number | null = null, createdAt = 0): Task {
@@ -27,6 +27,21 @@ describe("assignment", () => {
 
   it("suggests nobody when there are no members", () => {
     expect(leastBusyMember([], [])).toBeNull();
+  });
+
+  it("finds who usually does a task like this one", () => {
+    const history: Task[] = [
+      { id: "1", title: "Pay the gas bill", owner: "Mum", dueAt: null, doneAt: 5, createdAt: 1, repeat: "none" },
+      { id: "2", title: "Buy milk", owner: "Rohan", dueAt: null, doneAt: null, createdAt: 2, repeat: "none" },
+    ];
+    expect(usualOwner("Pay the electricity bill", history)).toBe("Mum");
+    expect(usualOwner("Buy milk and bread", history)).toBe("Rohan");
+  });
+
+  it("knows nobody for a task never done before", () => {
+    const history: Task[] = [{ id: "1", title: "Buy milk", owner: "Rohan", dueAt: null, doneAt: null, createdAt: 1, repeat: "none" }];
+    expect(usualOwner("Fix the fan", history)).toBeNull();
+    expect(usualOwner("Buy milk", history, "1")).toBeNull();
   });
 
   it("lists unassigned open tasks, newest first", () => {

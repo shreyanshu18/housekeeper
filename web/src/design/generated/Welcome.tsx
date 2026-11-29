@@ -285,7 +285,7 @@ export default function WelcomeScreen() {
           padding: "0 24px 32px",
           display: "flex",
           flexDirection: "column",
-          gap: "4px",
+          gap: "8px",
           position: "relative",
         }}
       >

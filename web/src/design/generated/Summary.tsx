@@ -47,7 +47,7 @@ export default function SummaryScreen() {
       </div>
       <div
         style={{
-          margin: "20px 20px 0",
+          margin: "20px 24px 0",
           borderRadius: "24px",
           padding: "20px",
           background: "linear-gradient(135deg,#14284B,#25488A)",
@@ -113,7 +113,7 @@ export default function SummaryScreen() {
       <div
         style={{
           flex: "1",
-          padding: "20px 20px 0",
+          padding: "20px 24px 0",
         }}
       >
         <div
@@ -349,7 +349,7 @@ export default function SummaryScreen() {
           padding: "0 20px 32px",
           display: "flex",
           flexDirection: "column",
-          gap: "4px",
+          gap: "8px",
         }}
       >
         <Link

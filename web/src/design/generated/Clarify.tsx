@@ -1,8 +1,20 @@
 // Generated from design-source/Clarify.dc.html by scripts/generate-screens.mjs.
 // Do not edit by hand: change the design or scripts/screens.json and regenerate.
 import { Link } from "react-router-dom";
+import type { ReactNode, MouseEvent } from "react";
 
-export default function ClarifyScreen() {
+export interface ClarifySlots {
+  readonly "said"?: ReactNode;
+  readonly "question"?: ReactNode;
+  readonly "reason"?: ReactNode;
+  readonly "members"?: ReactNode;
+}
+
+export interface ClarifyActions {
+  readonly "say-name"?: (event: MouseEvent<HTMLElement>) => void;
+}
+
+export default function ClarifyScreen({ slots, actions }: { readonly slots?: ClarifySlots; readonly actions?: ClarifyActions }) {
   return (
     <div
       style={{
@@ -47,14 +59,18 @@ export default function ClarifyScreen() {
             boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
           }}
         >
-          {"You said "}
-          <b
-            style={{
-              color: "#0F1B33",
-            }}
-          >
-            {"\"Pay the electricity bill by Friday\""}
-          </b>
+          {slots?.["said"] ?? (
+            <>
+            {"You said "}
+            <b
+              style={{
+                color: "#0F1B33",
+              }}
+            >
+              {"\"Pay the electricity bill by Friday\""}
+            </b>
+            </>
+          )}
         </div>
         <div
           style={{
@@ -65,7 +81,11 @@ export default function ClarifyScreen() {
             marginTop: "28px",
           }}
         >
-          {"Who should pay the electricity bill?"}
+          {slots?.["question"] ?? (
+            <>
+            {"Who should pay the electricity bill?"}
+            </>
+          )}
         </div>
         <div
           style={{
@@ -75,7 +95,11 @@ export default function ClarifyScreen() {
             lineHeight: "20px",
           }}
         >
-          {"Nobody has done this before, so I can't tell."}
+          {slots?.["reason"] ?? (
+            <>
+            {"Nobody has done this before, so I can't tell."}
+            </>
+          )}
         </div>
       </div>
       <div
@@ -88,178 +112,182 @@ export default function ClarifyScreen() {
           alignContent: "center",
         }}
       >
-        <Link
-          style={{
-            height: "88px",
-            borderRadius: "24px",
-            border: "0",
-            background: "#fff",
-            color: "#0F1B33",
-            fontSize: "16px",
-            fontWeight: "800",
-            fontFamily: "inherit",
-            cursor: "pointer",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-            lineHeight: "24px",
-            boxSizing: "border-box",
-            textDecoration: "none",
-          }}
-          to="/board/saved"
-        >
-          <div
+        {slots?.["members"] ?? (
+          <>
+          <Link
             style={{
-              width: "40px",
-              height: "40px",
-              borderRadius: "20px",
-              background: "#D6E4FA",
-              color: "#1D4E9E",
-              fontSize: "14px",
+              height: "88px",
+              borderRadius: "24px",
+              border: "0",
+              background: "#fff",
+              color: "#0F1B33",
+              fontSize: "16px",
               fontWeight: "800",
+              fontFamily: "inherit",
+              cursor: "pointer",
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              flex: "none",
-              lineHeight: "20px",
+              gap: "8px",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+              lineHeight: "24px",
+              boxSizing: "border-box",
+              textDecoration: "none",
             }}
+            to="/board/saved"
           >
-            {"P"}
-          </div>
-          {"Papa"}
-        </Link>
-        <Link
-          style={{
-            height: "88px",
-            borderRadius: "24px",
-            border: "0",
-            background: "#fff",
-            color: "#0F1B33",
-            fontSize: "16px",
-            fontWeight: "800",
-            fontFamily: "inherit",
-            cursor: "pointer",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-            lineHeight: "24px",
-            boxSizing: "border-box",
-            textDecoration: "none",
-          }}
-          to="/board/saved"
-        >
-          <div
+            <div
+              style={{
+                width: "40px",
+                height: "40px",
+                borderRadius: "20px",
+                background: "#D6E4FA",
+                color: "#1D4E9E",
+                fontSize: "14px",
+                fontWeight: "800",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flex: "none",
+                lineHeight: "20px",
+              }}
+            >
+              {"P"}
+            </div>
+            {"Papa"}
+          </Link>
+          <Link
             style={{
-              width: "40px",
-              height: "40px",
-              borderRadius: "20px",
-              background: "#FAD9D5",
-              color: "#8A2E26",
-              fontSize: "14px",
+              height: "88px",
+              borderRadius: "24px",
+              border: "0",
+              background: "#fff",
+              color: "#0F1B33",
+              fontSize: "16px",
               fontWeight: "800",
+              fontFamily: "inherit",
+              cursor: "pointer",
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              flex: "none",
-              lineHeight: "20px",
+              gap: "8px",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+              lineHeight: "24px",
+              boxSizing: "border-box",
+              textDecoration: "none",
             }}
+            to="/board/saved"
           >
-            {"M"}
-          </div>
-          {"Mum"}
-        </Link>
-        <Link
-          style={{
-            height: "88px",
-            borderRadius: "24px",
-            border: "0",
-            background: "#fff",
-            color: "#0F1B33",
-            fontSize: "16px",
-            fontWeight: "800",
-            fontFamily: "inherit",
-            cursor: "pointer",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-            lineHeight: "24px",
-            boxSizing: "border-box",
-            textDecoration: "none",
-          }}
-          to="/board/saved"
-        >
-          <div
+            <div
+              style={{
+                width: "40px",
+                height: "40px",
+                borderRadius: "20px",
+                background: "#FAD9D5",
+                color: "#8A2E26",
+                fontSize: "14px",
+                fontWeight: "800",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flex: "none",
+                lineHeight: "20px",
+              }}
+            >
+              {"M"}
+            </div>
+            {"Mum"}
+          </Link>
+          <Link
             style={{
-              width: "40px",
-              height: "40px",
-              borderRadius: "20px",
-              background: "#D3EDDB",
-              color: "#1F6B3A",
-              fontSize: "14px",
+              height: "88px",
+              borderRadius: "24px",
+              border: "0",
+              background: "#fff",
+              color: "#0F1B33",
+              fontSize: "16px",
               fontWeight: "800",
+              fontFamily: "inherit",
+              cursor: "pointer",
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              flex: "none",
-              lineHeight: "20px",
+              gap: "8px",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+              lineHeight: "24px",
+              boxSizing: "border-box",
+              textDecoration: "none",
             }}
+            to="/board/saved"
           >
-            {"R"}
-          </div>
-          {"Rohan"}
-        </Link>
-        <Link
-          style={{
-            height: "88px",
-            borderRadius: "24px",
-            border: "0",
-            background: "#fff",
-            color: "#0F1B33",
-            fontSize: "16px",
-            fontWeight: "800",
-            fontFamily: "inherit",
-            cursor: "pointer",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-            lineHeight: "24px",
-            boxSizing: "border-box",
-            textDecoration: "none",
-          }}
-          to="/board/saved"
-        >
-          <div
+            <div
+              style={{
+                width: "40px",
+                height: "40px",
+                borderRadius: "20px",
+                background: "#D3EDDB",
+                color: "#1F6B3A",
+                fontSize: "14px",
+                fontWeight: "800",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flex: "none",
+                lineHeight: "20px",
+              }}
+            >
+              {"R"}
+            </div>
+            {"Rohan"}
+          </Link>
+          <Link
             style={{
-              width: "40px",
-              height: "40px",
-              borderRadius: "20px",
-              background: "#F8E6BF",
-              color: "#7A5200",
-              fontSize: "14px",
+              height: "88px",
+              borderRadius: "24px",
+              border: "0",
+              background: "#fff",
+              color: "#0F1B33",
+              fontSize: "16px",
               fontWeight: "800",
+              fontFamily: "inherit",
+              cursor: "pointer",
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              flex: "none",
-              lineHeight: "20px",
+              gap: "8px",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+              lineHeight: "24px",
+              boxSizing: "border-box",
+              textDecoration: "none",
             }}
+            to="/board/saved"
           >
-            {"D"}
-          </div>
-          {"Dadi"}
-        </Link>
+            <div
+              style={{
+                width: "40px",
+                height: "40px",
+                borderRadius: "20px",
+                background: "#F8E6BF",
+                color: "#7A5200",
+                fontSize: "14px",
+                fontWeight: "800",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flex: "none",
+                lineHeight: "20px",
+              }}
+            >
+              {"D"}
+            </div>
+            {"Dadi"}
+          </Link>
+          </>
+        )}
       </div>
       <div
         style={{
@@ -287,6 +315,7 @@ export default function ClarifyScreen() {
             textDecoration: "none",
           }}
           to="/board/saved"
+          onClick={actions?.["say-name"]}
         >
           <svg
             width="20"

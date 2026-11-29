@@ -1,12 +1,12 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import GeneratedBoard from "../design/generated/Board";
 import { colors, shadows } from "../design/tokens";
 import { CheckIcon, ClockIcon } from "../components/icons";
-import { addDays, dayKey, dayLabel, tasksForDay } from "../domain/day";
+import { addDays, dayKey, dayLabel, monthLabel, tasksForDay, weekDays } from "../domain/day";
 import { formatClock, formatDue } from "../domain/format";
 import type { Task } from "../domain/task";
-import { ownerInitial, ownerTone } from "../domain/owners";
+import { listNames, ownerInitial, ownerTone } from "../domain/owners";
 import { useAuth } from "../store/auth";
 import { useTasks } from "../store/tasks";
 
@@ -175,49 +175,138 @@ function ScopeSwitch({ value, onChange }: { readonly value: Scope; readonly onCh
   );
 }
 
-/** How long the Undo bar stays on the board after a save. */
-const UNDO_ON_BOARD_MS = 10_000;
+/** How long, in seconds, the saved bar offers Undo on the board after a save. */
+const UNDO_SECONDS = 10;
 
-const dayControl = {
-  height: "40px",
-  minWidth: "40px",
-  borderRadius: "20px",
-  border: `1px solid ${colors.hairline}`,
-  background: "#fff",
-  color: colors.ink,
+const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** The design's round arrow buttons in the week calendar. */
+const weekArrow = {
+  width: "32px",
+  height: "32px",
+  borderRadius: "16px",
+  border: 0,
+  padding: 0,
+  background: "#EEF2FA",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  color: "#0F1B33",
   fontSize: "18px",
   fontWeight: 700,
+  lineHeight: 1,
   fontFamily: "inherit",
   cursor: "pointer",
 } as const;
 
-/** Moves between days, and jumps to any date with the calendar. */
-function DayBar({ day, today, onChange }: { readonly day: string; readonly today: string; readonly onChange: (key: string) => void }) {
+/**
+ * The design's week calendar under the day's summary. Arrows move a week, a tap on a day
+ * selects it, and a tap on the month opens a date picker to jump anywhere.
+ */
+function WeekStrip({
+  day,
+  today,
+  hasTasks,
+  onChange,
+}: {
+  readonly day: string;
+  readonly today: string;
+  readonly hasTasks: (key: string) => boolean;
+  readonly onChange: (key: string) => void;
+}) {
+  const pickerRef = useRef<HTMLInputElement>(null);
+  const days = weekDays(day);
+
+  function openPicker() {
+    const input = pickerRef.current;
+    if (input === null) {
+      return;
+    }
+    try {
+      input.showPicker();
+    } catch {
+      input.focus();
+    }
+  }
+
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
-      <button type="button" aria-label="Previous day" onClick={() => onChange(addDays(day, -1))} style={dayControl}>
-        ‹
-      </button>
-      <input
-        type="date"
-        aria-label="Choose a date"
-        value={day}
-        onChange={(event) => {
-          if (event.target.value) {
-            onChange(event.target.value);
-          }
-        }}
-        style={{ flex: 1, minWidth: 0, height: "40px", borderRadius: "20px", border: `1px solid ${colors.hairline}`, padding: "0 12px", fontSize: "15px", fontFamily: "inherit", background: "#fff", color: colors.ink }}
-      />
-      <button type="button" aria-label="Next day" onClick={() => onChange(addDays(day, 1))} style={dayControl}>
-        ›
-      </button>
-      {day !== today ? (
-        <button type="button" onClick={() => onChange(today)} style={{ ...dayControl, width: "auto", padding: "0 12px", fontSize: "14px" }}>
-          Today
+    <>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
+        <button type="button" aria-label="Previous week" onClick={() => onChange(addDays(day, -7))} style={weekArrow}>
+          ‹
         </button>
-      ) : null}
-    </div>
+        <div style={{ position: "relative" }}>
+          <button
+            type="button"
+            onClick={openPicker}
+            aria-label={`${monthLabel(days)}. Choose a date`}
+            style={{ border: 0, background: "transparent", padding: 0, fontSize: "14px", fontWeight: 800, lineHeight: "20px", color: "#0F1B33", fontFamily: "inherit", cursor: "pointer" }}
+          >
+            {monthLabel(days)}
+          </button>
+          <input
+            ref={pickerRef}
+            type="date"
+            tabIndex={-1}
+            aria-hidden="true"
+            value={day}
+            onChange={(event) => {
+              if (event.target.value) {
+                onChange(event.target.value);
+              }
+            }}
+            style={{ position: "absolute", left: 0, bottom: 0, width: "1px", height: "1px", opacity: 0, pointerEvents: "none", border: 0, padding: 0 }}
+          />
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+          {days.includes(today) ? null : (
+            <button type="button" onClick={() => onChange(today)} style={{ ...weekArrow, width: "auto", padding: "0 10px", fontSize: "12px", fontWeight: 800 }}>
+              Today
+            </button>
+          )}
+          <button type="button" aria-label="Next week" onClick={() => onChange(addDays(day, 7))} style={weekArrow}>
+            ›
+          </button>
+        </div>
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between" }}>
+        {days.map((key, index) => {
+          const selected = key === day;
+          const isToday = key === today;
+          const dayNumber = Number(key.slice(8));
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => onChange(key)}
+              aria-pressed={selected}
+              aria-current={isToday ? "date" : undefined}
+              aria-label={`${WEEKDAY_SHORT[index]} ${dayNumber}${isToday ? ", today" : ""}${hasTasks(key) ? ", has tasks" : ""}`}
+              style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", border: 0, background: "transparent", padding: 0, fontFamily: "inherit", cursor: "pointer" }}
+            >
+              <span style={{ fontSize: "12px", lineHeight: "16px", color: "#5B6579", fontWeight: 600 }}>{WEEKDAY_SHORT[index]}</span>
+              <span
+                style={{
+                  width: "36px",
+                  height: "36px",
+                  borderRadius: "18px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "15px",
+                  fontWeight: selected || isToday ? 800 : 700,
+                  background: selected ? "#14284B" : "transparent",
+                  color: selected ? "#fff" : isToday ? "#25488A" : "#0F1B33",
+                }}
+              >
+                {dayNumber}
+              </span>
+              <span style={{ width: "6px", height: "6px", borderRadius: "3px", background: hasTasks(key) ? "#F0B94D" : "transparent" }} />
+            </button>
+          );
+        })}
+      </div>
+    </>
   );
 }
 
@@ -226,14 +315,23 @@ export default function BoardScreen() {
   const { tasks, toggleDone, me, setMe, members, lastSavedIds, undoLastSaved } = useTasks();
   const { session } = useAuth();
   // A save from the voice or typing screen can be undone here for a short time.
-  const [undoOpen, setUndoOpen] = useState(lastSavedIds.length > 0);
+  const [secondsLeft, setSecondsLeft] = useState(lastSavedIds.length > 0 ? UNDO_SECONDS : 0);
   useEffect(() => {
-    if (!undoOpen) {
+    if (secondsLeft <= 0) {
       return undefined;
     }
-    const timer = window.setTimeout(() => setUndoOpen(false), UNDO_ON_BOARD_MS);
+    const timer = window.setTimeout(() => setSecondsLeft((left) => left - 1), 1000);
     return () => window.clearTimeout(timer);
-  }, [undoOpen]);
+  }, [secondsLeft]);
+  const undoOpen = secondsLeft > 0;
+  const savedOwners = [
+    ...new Set(
+      tasks
+        .filter((task) => lastSavedIds.includes(task.id))
+        .map((task) => task.owner)
+        .filter((owner): owner is string => owner !== null),
+    ),
+  ];
   // Until the person picks a scope, show their own tasks once they have chosen who they are.
   const [chosenScope, setScope] = useState<Scope | null>(null);
   const scope: Scope = chosenScope ?? (me !== null ? "mine" : "everyone");
@@ -246,6 +344,8 @@ export default function BoardScreen() {
   const day = chosenDay ?? today;
   const dayTasks = sortForBoard(tasksForDay(tasks, day, now));
   const shown = scope === "mine" && me !== null ? dayTasks.filter((task) => task.owner === me) : dayTasks;
+  // The calendar's dots follow the Everyone / Mine choice.
+  const scopedTasks = scope === "mine" && me !== null ? tasks.filter((task) => task.owner === me) : tasks;
   const total = dayTasks.length;
   const doneCount = dayTasks.filter((task) => task.doneAt !== null).length;
   const percent = total === 0 ? 0 : Math.round((doneCount / total) * 100);
@@ -262,6 +362,14 @@ export default function BoardScreen() {
           </Link>
         ),
         "day-label": dayLabel(day, now),
+        "week-strip": (
+          <WeekStrip
+            day={day}
+            today={today}
+            hasTasks={(key) => tasksForDay(scopedTasks, key, now).some((task) => task.doneAt === null)}
+            onChange={setChosenDay}
+          />
+        ),
         "progress-title": total === 0 ? "Nothing planned" : `${doneCount} of ${total} done`,
         "hero-note":
           unassigned === 0 ? (
@@ -290,7 +398,6 @@ export default function BoardScreen() {
         ),
         "task-list": (
           <>
-            <DayBar day={day} today={today} onChange={setChosenDay} />
             {me === null && members.length > 0 ? (
               <div style={{ background: "#fff", borderRadius: "24px", boxShadow: shadows.card, padding: "16px", marginBottom: "12px" }}>
                 <div style={{ fontSize: "16px", fontWeight: 800, lineHeight: "24px" }}>Who are you?</div>
@@ -337,28 +444,35 @@ export default function BoardScreen() {
           position: "fixed",
           left: "50%",
           transform: "translateX(-50%)",
-          bottom: "96px",
-          width: "min(92vw, 360px)",
+          bottom: "104px",
+          width: "min(calc(100vw - 40px), 350px)",
+          boxSizing: "border-box",
           display: "flex",
           alignItems: "center",
           gap: "12px",
-          padding: "12px 14px",
-          borderRadius: "16px",
-          background: colors.navy,
+          padding: "8px 12px 8px 16px",
+          borderRadius: "24px",
+          background: "#0F1B33",
           color: "#fff",
-          boxShadow: shadows.card,
-          fontSize: "15px",
+          boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
           zIndex: 10,
         }}
       >
-        <span style={{ flex: 1 }}>{lastSavedIds.length === 1 ? "Saved a task." : `Saved ${lastSavedIds.length} tasks.`}</span>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: "14px", lineHeight: "20px", fontWeight: 800 }}>
+            {lastSavedIds.length === 1 ? "Saved 1 task" : `Saved ${lastSavedIds.length} tasks`}
+          </div>
+          <div style={{ fontSize: "14px", lineHeight: "20px", opacity: 0.8 }}>
+            {savedOwners.length > 0 ? `For ${listNames(savedOwners)} · undo in ${secondsLeft} s` : `Undo in ${secondsLeft} s`}
+          </div>
+        </div>
         <button
           type="button"
           onClick={() => {
             undoLastSaved();
-            setUndoOpen(false);
+            setSecondsLeft(0);
           }}
-          style={{ border: 0, background: "transparent", color: colors.gold, fontSize: "15px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}
+          style={{ height: "44px", padding: "0 16px", borderRadius: "22px", border: 0, background: "#F0B94D", color: "#0F1B33", fontSize: "14px", fontWeight: 800, fontFamily: "inherit", cursor: "pointer", lineHeight: "20px" }}
         >
           Undo
         </button>

@@ -10,6 +10,7 @@ export interface BoardSlots {
   readonly "progress-title"?: ReactNode;
   readonly "hero-note"?: ReactNode;
   readonly "progress-track"?: ReactNode;
+  readonly "week-strip"?: ReactNode;
   readonly "scope"?: ReactNode;
   readonly "task-list"?: ReactNode;
 }
@@ -32,7 +33,7 @@ export default function BoardScreen({ slots }: { readonly slots?: BoardSlots }) 
     >
       <div
         style={{
-          padding: "56px 20px 0",
+          padding: "56px 24px 0",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -147,9 +148,9 @@ export default function BoardScreen({ slots }: { readonly slots?: BoardSlots }) 
       </div>
       <div
         style={{
-          margin: "16px 20px 0",
+          margin: "24px 24px 0",
           borderRadius: "24px",
-          padding: "16px 20px",
+          padding: "16px 24px",
           background: "linear-gradient(135deg,#14284B,#25488A)",
           color: "#fff",
         }}
@@ -232,7 +233,374 @@ export default function BoardScreen({ slots }: { readonly slots?: BoardSlots }) 
       </div>
       <div
         style={{
-          padding: "12px 20px 0",
+          margin: "16px 24px 0",
+          background: "#fff",
+          borderRadius: "24px",
+          padding: "12px 14px",
+          boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+        }}
+      >
+        {slots?.["week-strip"] ?? (
+          <>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: "10px",
+            }}
+          >
+            <a
+              aria-label="Previous week"
+              style={{
+                width: "32px",
+                height: "32px",
+                borderRadius: "16px",
+                background: "#EEF2FA",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#0F1B33",
+                fontSize: "18px",
+                fontWeight: "700",
+                lineHeight: "1",
+                textDecoration: "none",
+              }}
+              href="#"
+            >
+              {"‹"}
+            </a>
+            <div
+              style={{
+                fontSize: "14px",
+                fontWeight: "800",
+                lineHeight: "20px",
+              }}
+            >
+              {"November – December 2026"}
+            </div>
+            <a
+              aria-label="Next week"
+              style={{
+                width: "32px",
+                height: "32px",
+                borderRadius: "16px",
+                background: "#EEF2FA",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#0F1B33",
+                fontSize: "18px",
+                fontWeight: "700",
+                lineHeight: "1",
+                textDecoration: "none",
+              }}
+              href="#"
+            >
+              {"›"}
+            </a>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+            }}
+          >
+            <div
+              style={{
+                flex: "1",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "4px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "12px",
+                  lineHeight: "16px",
+                  color: "#5B6579",
+                  fontWeight: "600",
+                }}
+              >
+                {"Mon"}
+              </span>
+              <span
+                aria-current="date"
+                aria-label="Monday 30 November, today"
+                style={{
+                  width: "36px",
+                  height: "36px",
+                  borderRadius: "18px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "15px",
+                  fontWeight: "800",
+                  background: "#14284B",
+                  color: "#fff",
+                }}
+              >
+                {"30"}
+              </span>
+              <span
+                style={{
+                  width: "6px",
+                  height: "6px",
+                  borderRadius: "3px",
+                  background: "#F0B94D",
+                }}
+              />
+            </div>
+            <div
+              style={{
+                flex: "1",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "4px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "12px",
+                  lineHeight: "16px",
+                  color: "#5B6579",
+                  fontWeight: "600",
+                }}
+              >
+                {"Tue"}
+              </span>
+              <span
+                style={{
+                  width: "36px",
+                  height: "36px",
+                  borderRadius: "18px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "15px",
+                  fontWeight: "700",
+                }}
+              >
+                {"1"}
+              </span>
+              <span
+                style={{
+                  width: "6px",
+                  height: "6px",
+                }}
+              />
+            </div>
+            <div
+              style={{
+                flex: "1",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "4px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "12px",
+                  lineHeight: "16px",
+                  color: "#5B6579",
+                  fontWeight: "600",
+                }}
+              >
+                {"Wed"}
+              </span>
+              <span
+                style={{
+                  width: "36px",
+                  height: "36px",
+                  borderRadius: "18px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "15px",
+                  fontWeight: "700",
+                }}
+              >
+                {"2"}
+              </span>
+              <span
+                style={{
+                  width: "6px",
+                  height: "6px",
+                  borderRadius: "3px",
+                  background: "#F0B94D",
+                }}
+              />
+            </div>
+            <div
+              style={{
+                flex: "1",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "4px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "12px",
+                  lineHeight: "16px",
+                  color: "#5B6579",
+                  fontWeight: "600",
+                }}
+              >
+                {"Thu"}
+              </span>
+              <span
+                style={{
+                  width: "36px",
+                  height: "36px",
+                  borderRadius: "18px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "15px",
+                  fontWeight: "700",
+                }}
+              >
+                {"3"}
+              </span>
+              <span
+                style={{
+                  width: "6px",
+                  height: "6px",
+                }}
+              />
+            </div>
+            <div
+              style={{
+                flex: "1",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "4px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "12px",
+                  lineHeight: "16px",
+                  color: "#5B6579",
+                  fontWeight: "600",
+                }}
+              >
+                {"Fri"}
+              </span>
+              <span
+                style={{
+                  width: "36px",
+                  height: "36px",
+                  borderRadius: "18px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "15px",
+                  fontWeight: "700",
+                }}
+              >
+                {"4"}
+              </span>
+              <span
+                style={{
+                  width: "6px",
+                  height: "6px",
+                }}
+              />
+            </div>
+            <div
+              style={{
+                flex: "1",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "4px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "12px",
+                  lineHeight: "16px",
+                  color: "#5B6579",
+                  fontWeight: "600",
+                }}
+              >
+                {"Sat"}
+              </span>
+              <span
+                style={{
+                  width: "36px",
+                  height: "36px",
+                  borderRadius: "18px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "15px",
+                  fontWeight: "700",
+                }}
+              >
+                {"5"}
+              </span>
+              <span
+                style={{
+                  width: "6px",
+                  height: "6px",
+                }}
+              />
+            </div>
+            <div
+              style={{
+                flex: "1",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "4px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "12px",
+                  lineHeight: "16px",
+                  color: "#5B6579",
+                  fontWeight: "600",
+                }}
+              >
+                {"Sun"}
+              </span>
+              <span
+                style={{
+                  width: "36px",
+                  height: "36px",
+                  borderRadius: "18px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "15px",
+                  fontWeight: "700",
+                }}
+              >
+                {"6"}
+              </span>
+              <span
+                style={{
+                  width: "6px",
+                  height: "6px",
+                }}
+              />
+            </div>
+          </div>
+          </>
+        )}
+      </div>
+      <div
+        style={{
+          padding: "12px 24px 0",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -349,7 +717,7 @@ export default function BoardScreen({ slots }: { readonly slots?: BoardSlots }) 
       <div
         style={{
           flex: "1",
-          padding: "12px 20px 0",
+          padding: "12px 24px 0",
           overflow: "hidden",
         }}
       >
@@ -360,7 +728,7 @@ export default function BoardScreen({ slots }: { readonly slots?: BoardSlots }) 
               background: "#FFF1D2",
               borderRadius: "24px",
               padding: "12px",
-              marginBottom: "12px",
+              marginBottom: "16px",
             }}
           >
             <div
@@ -809,7 +1177,7 @@ export default function BoardScreen({ slots }: { readonly slots?: BoardSlots }) 
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            gap: "4px",
+            gap: "8px",
             color: "#14284B",
             fontSize: "12px",
             fontWeight: "700",
@@ -892,7 +1260,7 @@ export default function BoardScreen({ slots }: { readonly slots?: BoardSlots }) 
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            gap: "4px",
+            gap: "8px",
             color: "#5B6579",
             fontSize: "12px",
             fontWeight: "700",
