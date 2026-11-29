@@ -34,9 +34,18 @@ Reviewed before and after this round of work. Scores are out of 10, from a revie
 - **Tests:** 55 web tests (including the share-link round trip) and 28 server tests (including expiry and unknown links).
 - **Bugs found while fixing:** a rule that matched every folder called `data` (it would have hidden the source code) and a local database file that nearly got committed. Both fixed.
 
+## Round 4: real screens instead of sample content
+
+- **Week, Family, Settings, Languages, Summary, Reminder, Suggestion and Clarify** now show and change the family's real tasks. Each one replaces a design view that showed sample names and tasks.
+- **Settings** do what they say: reminders, the morning summary, and quiet hours (the Reminder screen waits until quiet hours end). Sign-out works from there.
+- **Summary** reads the day aloud with the browser's speech.
+- **Suggestion** offers the open task nobody has, given to the person with the lightest load. The rule is tested.
+- **Onboarding** takes the real family names. Invite-only design views redirect to the start, so no sample content is shown.
+- **Task detail** shows "Due soon" only when it is true.
+
 ## Still open (in priority order)
 
-1. Design-only screens (family, settings, week, reminders, summary, suggestion, language) show sample content, and their buttons do not act. They are design views, kept as they were drawn.
+1. The welcome screen's illustration shows example tasks. It is marketing art, not app data. The "How I assign tasks" page is explanation text.
 2. The receiver page's header still reads "Sharma family" (fixed design text).
 3. Speech input works in Chrome, Edge and Safari only. English only.
 4. No password reset. A forgotten password means the account cannot be recovered from this app.
