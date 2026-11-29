@@ -308,9 +308,10 @@ export default function BoardScreen() {
   const navigate = useNavigate();
   const username = session?.username ?? null;
   // A save from the voice or typing screen can be undone here for a short time.
-  // Only a save made moments ago can be undone here; older saves do not bring the bar back.
+  // A save from the last minute (answering the one question can take a while) gets the
+  // full countdown here; older saves, and anything before a reload, do not bring the bar back.
   const [secondsLeft, setSecondsLeft] = useState(() =>
-    lastSavedAt !== null && lastSavedIds.length > 0 ? Math.max(0, UNDO_SECONDS - Math.floor((Date.now() - lastSavedAt) / 1000)) : 0,
+    lastSavedAt !== null && lastSavedIds.length > 0 && Date.now() - lastSavedAt < 60_000 ? UNDO_SECONDS : 0,
   );
   useEffect(() => {
     if (secondsLeft <= 0) {

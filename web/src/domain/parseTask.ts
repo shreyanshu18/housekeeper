@@ -156,7 +156,8 @@ function cleanTitle(raw: string): string {
     .replace(/\s+/g, " ")
     .trim();
   // Drop prepositions left dangling after removing a date or name.
-  title = title.replace(/\s+(on|by|at|for|to|the|this|next|in)$/i, "").trim();
+  // "Water the plants on [Wednesday] at [6pm]" leaves "on at": drop every one.
+  title = title.replace(/(?:\s+(?:on|by|at|for|to|the|this|next|in))+$/i, "").trim();
   title = title.replace(/[.,;:!]+$/, "").trim();
   if (title.length === 0) {
     return "";

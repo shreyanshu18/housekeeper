@@ -10,6 +10,12 @@ function at(day: number, hour: number, minute = 0): number {
 }
 
 describe("parseTask", () => {
+  it("drops every word left dangling after the day and time are taken out", () => {
+    const parsed = parseTask("Water the plants on Wednesday at 6pm", { now: NOW });
+    expect(parsed?.title).toBe("Water the plants");
+    expect(parsed?.dueAt).toBe(new Date(2026, 11, 2, 18, 0).getTime());
+  });
+
   it("returns null for empty or title-less input", () => {
     expect(parseTask("   ", { now: NOW })).toBeNull();
     expect(parseTask("tomorrow", { now: NOW })).toBeNull();
