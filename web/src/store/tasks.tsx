@@ -14,6 +14,7 @@ import {
 import {
   addTasks,
   deleteLocal,
+  restoreLocal,
   emptyState,
   rebase,
   sampleTasks,
@@ -62,6 +63,10 @@ export interface TasksValue {
   toggleDone: (id: string) => void;
   updateRepeat: (id: string, repeat: Repeat) => void;
   removeTask: (id: string) => void;
+  /** The task deleted last in this session, for the board's Undo. Null once undone. */
+  readonly lastDeleted: { readonly id: string; readonly title: string; readonly at: number } | null;
+  /** Brings back the task deleted last. */
+  readonly undoDelete: () => void;
   undoLastSaved: () => void;
   syncNow: () => Promise<void>;
 }
@@ -79,6 +84,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
   const [status, setStatus] = useState<SyncStatus>("local");
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
+  const [lastDeleted, setLastDeleted] = useState<TasksValue["lastDeleted"]>(null);
   const [me, setMeState] = useState<string | null>(null);
   const [prefs, setPrefsState] = useState<Preferences>(DEFAULT_PREFERENCES);
 
@@ -377,7 +383,21 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
     (id: string, repeat: Repeat) => mutate((state, now) => setRepeatLocal(state, id, repeat, now)),
     [mutate],
   );
-  const removeTask = useCallback((id: string) => mutate((state, now) => deleteLocal(state, id, now)), [mutate]);
+  const removeTask = useCallback(
+    (id: string) => {
+      const title = localRef.current?.tasks.find((task) => task.id === id)?.title ?? "";
+      mutate((state, now) => deleteLocal(state, id, now));
+      setLastDeleted({ id, title, at: Date.now() });
+    },
+    [mutate],
+  );
+  const undoDelete = useCallback(() => {
+    const deleted = lastDeleted;
+    if (deleted !== null) {
+      mutate((state, now) => restoreLocal(state, deleted.id, now));
+      setLastDeleted(null);
+    }
+  }, [lastDeleted, mutate]);
   const undoLastSaved = useCallback(() => mutate((state, now) => undoLastSave(state, now)), [mutate]);
 
   const value = useMemo<TasksValue>(
@@ -402,10 +422,12 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       toggleDone,
       updateRepeat,
       removeTask,
+      lastDeleted,
+      undoDelete,
       undoLastSaved,
       syncNow,
     }),
-    [local, session, status, lastSyncedAt, lastSavedAt, tasks, members, me, setMe, prefs, updatePrefs, addMember, removeMember, setOwner, setDue, getTask, captureSentence, toggleDone, updateRepeat, removeTask, undoLastSaved, syncNow],
+    [local, session, status, lastSyncedAt, lastSavedAt, tasks, members, me, setMe, prefs, updatePrefs, addMember, removeMember, setOwner, setDue, getTask, captureSentence, toggleDone, updateRepeat, removeTask, lastDeleted, undoDelete, undoLastSaved, syncNow],
   );
 
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;

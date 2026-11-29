@@ -9,6 +9,7 @@ import {
   mergeRemote,
   nextTimestamp,
   rebase,
+  restoreLocal,
   setRepeatLocal,
   toggleDoneLocal,
   undoLastSave,
@@ -57,6 +58,15 @@ describe("local changes", () => {
     expect(visibleTasks(deleted)).toHaveLength(0);
     expect(deleted.tasks[0].deletedAt).toBe(T0 + 5);
     expect(deleted.tasks[0].dirty).toBe(true);
+  });
+
+  it("brings a deleted task back with a newer stamp, so the undo reaches other phones", () => {
+    const { state, id } = oneTask();
+    const restored = restoreLocal(deleteLocal(state, id, T0 + 5), id, T0 + 6);
+    expect(visibleTasks(restored).map((task) => task.title)).toEqual(["Buy milk"]);
+    expect(restored.tasks[0].deletedAt).toBeNull();
+    expect(restored.tasks[0].updatedAt).toBe(T0 + 6);
+    expect(restored.tasks[0].dirty).toBe(true);
   });
 
   it("sets the repeat setting", () => {

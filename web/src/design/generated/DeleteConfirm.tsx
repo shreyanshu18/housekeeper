@@ -6,6 +6,8 @@ import type { ReactNode, MouseEvent } from "react";
 export interface DeleteConfirmSlots {
   readonly "task-said"?: ReactNode;
   readonly "task-title"?: ReactNode;
+  readonly "delete-note"?: ReactNode;
+  readonly "voice-hint"?: ReactNode;
 }
 
 export interface DeleteConfirmActions {
@@ -140,7 +142,11 @@ export default function DeleteConfirmScreen({ slots, actions }: { readonly slots
                 marginTop: "12px",
               }}
             >
-              {"Rohan will be told it is cancelled. You can undo for 10 seconds."}
+              {slots?.["delete-note"] ?? (
+                <>
+                {"Rohan will be told it is cancelled. You can undo for 10 seconds."}
+                </>
+              )}
             </div>
             <div
               style={{
@@ -206,7 +212,11 @@ export default function DeleteConfirmScreen({ slots, actions }: { readonly slots
                   lineHeight: "20px",
                 }}
               >
-                {"Or say \"yes, delete\" or \"keep it\""}
+                {slots?.["voice-hint"] ?? (
+                  <>
+                  {"Or say \"yes, delete\" or \"keep it\""}
+                  </>
+                )}
               </div>
             </div>
           </div>

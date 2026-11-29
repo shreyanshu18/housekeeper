@@ -123,6 +123,15 @@ export function setOwnerLocal(state: LocalState, id: string, owner: string | nul
 }
 
 /** Deletion keeps a tombstone so the removal syncs to other devices. */
+/** Brings back a deleted task (Undo). The newer stamp wins over the deletion on every phone. */
+export function restoreLocal(state: LocalState, id: string, now: number): LocalState {
+  const timestamp = nextTimestamp(state, now);
+  return withFloor(
+    replaceTask(state, id, (task) => ({ ...task, deletedAt: null, updatedAt: timestamp, dirty: true })),
+    timestamp,
+  );
+}
+
 export function deleteLocal(state: LocalState, id: string, now: number): LocalState {
   const timestamp = nextTimestamp(state, now);
   return withFloor(

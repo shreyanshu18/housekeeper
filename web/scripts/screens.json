@@ -265,6 +265,14 @@
       {
         "name": "task-title",
         "match": "font-size:24px;line-height:30px;font-weight:800;letter-spacing:-.5px"
+      },
+      {
+        "name": "delete-note",
+        "match": "font-size:14px;line-height:20px;color:#5B6579;margin-top:12px"
+      },
+      {
+        "name": "voice-hint",
+        "match": "text-align:center;font-size:14px;color:#5B6579;line-height:20px"
       }
     ],
     "actions": [

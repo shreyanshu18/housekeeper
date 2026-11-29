@@ -1,6 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import GeneratedSuggestion from "../design/generated/Suggestion";
+import { classifyAnswer } from "../domain/answers";
 import { leastBusyMember, unassignedOpen } from "../domain/assign";
+import { useVoiceAnswer } from "../voice/useVoiceAnswer";
 import { useTasks } from "../store/tasks";
 import { MemberAvatar, SparkleIcon } from "./designBits";
 
@@ -33,6 +35,21 @@ export default function SuggestionScreen() {
   const { tasks, members, setOwner } = useTasks();
   const task = unassignedOpen(tasks)[0];
   const suggested = task !== undefined ? leastBusyMember(tasks, members) : null;
+
+  // "Yes" gives it to the suggested person, a name gives it to that person, "no" leaves it.
+  function onAnswer(said: string) {
+    if (task === undefined || suggested === null) {
+      return;
+    }
+    const answer = classifyAnswer(said, members);
+    if (answer.kind === "yes" || answer.kind === "name") {
+      setOwner(task.id, answer.kind === "name" ? answer.name : suggested);
+      navigate("/board");
+    } else if (answer.kind === "no") {
+      navigate("/board");
+    }
+  }
+  const speech = useVoiceAnswer(onAnswer, task !== undefined);
 
   const heading = (title: string) => (
     <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -76,12 +93,17 @@ export default function SuggestionScreen() {
               <MemberAvatar name={suggested} size={40} />
               {`I'll give it to ${suggested}, who has the lightest day.`}
             </div>
-            <button type="button" style={{ ...primary, marginTop: "20px" }} onClick={() => navigate(`/speak?task=${encodeURIComponent(task.id)}`)}>
+            <button
+              type="button"
+              style={{ ...primary, marginTop: "20px" }}
+              onClick={() => (speech.listening ? speech.stop() : speech.start())}
+              aria-pressed={speech.listening}
+            >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="9" y="3" width="6" height="11" rx="3" />
                 <path d="M5 11a7 7 0 0014 0M12 18v3" />
               </svg>
-              Or say a name
+              {speech.listening ? "Listening… say \"yes\" or \"no\"" : "Say \"yes\" or \"no\""}
             </button>
             <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
               <button
