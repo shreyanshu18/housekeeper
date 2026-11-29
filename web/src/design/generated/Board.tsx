@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 export interface BoardSlots {
   readonly "greeting"?: ReactNode;
   readonly "family-name"?: ReactNode;
+  readonly "day-label"?: ReactNode;
   readonly "progress-title"?: ReactNode;
   readonly "hero-note"?: ReactNode;
   readonly "progress-track"?: ReactNode;
@@ -169,7 +170,11 @@ export default function BoardScreen({ slots }: { readonly slots?: BoardSlots }) 
                 lineHeight: "20px",
               }}
             >
-              {"Today"}
+              {slots?.["day-label"] ?? (
+                <>
+                {"Today"}
+                </>
+              )}
             </div>
             <div
               style={{

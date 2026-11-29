@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import GeneratedBoard from "../design/generated/Board";
 import { colors, shadows } from "../design/tokens";
 import { CheckIcon, ClockIcon } from "../components/icons";
+import { addDays, dayKey, dayLabel, tasksForDay } from "../domain/day";
 import { formatClock, formatDue } from "../domain/format";
 import type { Task } from "../domain/task";
 import { ownerInitial, ownerTone } from "../domain/owners";
@@ -177,6 +178,49 @@ function ScopeSwitch({ value, onChange }: { readonly value: Scope; readonly onCh
 /** How long the Undo bar stays on the board after a save. */
 const UNDO_ON_BOARD_MS = 10_000;
 
+const dayControl = {
+  height: "40px",
+  minWidth: "40px",
+  borderRadius: "20px",
+  border: `1px solid ${colors.hairline}`,
+  background: "#fff",
+  color: colors.ink,
+  fontSize: "18px",
+  fontWeight: 700,
+  fontFamily: "inherit",
+  cursor: "pointer",
+} as const;
+
+/** Moves between days, and jumps to any date with the calendar. */
+function DayBar({ day, today, onChange }: { readonly day: string; readonly today: string; readonly onChange: (key: string) => void }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
+      <button type="button" aria-label="Previous day" onClick={() => onChange(addDays(day, -1))} style={dayControl}>
+        ‹
+      </button>
+      <input
+        type="date"
+        aria-label="Choose a date"
+        value={day}
+        onChange={(event) => {
+          if (event.target.value) {
+            onChange(event.target.value);
+          }
+        }}
+        style={{ flex: 1, minWidth: 0, height: "40px", borderRadius: "20px", border: `1px solid ${colors.hairline}`, padding: "0 12px", fontSize: "15px", fontFamily: "inherit", background: "#fff", color: colors.ink }}
+      />
+      <button type="button" aria-label="Next day" onClick={() => onChange(addDays(day, 1))} style={dayControl}>
+        ›
+      </button>
+      {day !== today ? (
+        <button type="button" onClick={() => onChange(today)} style={{ ...dayControl, width: "auto", padding: "0 12px", fontSize: "14px" }}>
+          Today
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 /** The design's Board, with live tasks, progress and greeting. */
 export default function BoardScreen() {
   const { tasks, toggleDone, me, setMe, members, lastSavedIds, undoLastSaved } = useTasks();
@@ -193,13 +237,17 @@ export default function BoardScreen() {
   // Until the person picks a scope, show their own tasks once they have chosen who they are.
   const [chosenScope, setScope] = useState<Scope | null>(null);
   const scope: Scope = chosenScope ?? (me !== null ? "mine" : "everyone");
+  // The day shown on the board. Starts on today; the day bar moves it.
+  const [chosenDay, setChosenDay] = useState<string | null>(null);
   const unassigned = tasks.filter((task) => task.doneAt === null && task.owner === null).length;
   const householdName = session ? displayName(session.username) : "";
   const now = new Date();
-  const sorted = sortForBoard(tasks);
-  const shown = scope === "mine" && me !== null ? sorted.filter((task) => task.owner === me) : sorted;
-  const total = tasks.length;
-  const doneCount = tasks.filter((task) => task.doneAt !== null).length;
+  const today = dayKey(now);
+  const day = chosenDay ?? today;
+  const dayTasks = sortForBoard(tasksForDay(tasks, day, now));
+  const shown = scope === "mine" && me !== null ? dayTasks.filter((task) => task.owner === me) : dayTasks;
+  const total = dayTasks.length;
+  const doneCount = dayTasks.filter((task) => task.doneAt !== null).length;
   const percent = total === 0 ? 0 : Math.round((doneCount / total) * 100);
 
   return (
@@ -213,7 +261,8 @@ export default function BoardScreen() {
             {householdName}
           </Link>
         ),
-        "progress-title": `${doneCount} of ${total} done`,
+        "day-label": dayLabel(day, now),
+        "progress-title": total === 0 ? "Nothing planned" : `${doneCount} of ${total} done`,
         "hero-note":
           unassigned === 0 ? (
             <>
@@ -241,6 +290,7 @@ export default function BoardScreen() {
         ),
         "task-list": (
           <>
+            <DayBar day={day} today={today} onChange={setChosenDay} />
             {me === null && members.length > 0 ? (
               <div style={{ background: "#fff", borderRadius: "24px", boxShadow: shadows.card, padding: "16px", marginBottom: "12px" }}>
                 <div style={{ fontSize: "16px", fontWeight: 800, lineHeight: "24px" }}>Who are you?</div>
@@ -265,7 +315,11 @@ export default function BoardScreen() {
               <div style={emptyNote}>Pick your name above to see your tasks.</div>
             ) : shown.length === 0 ? (
               <div style={emptyNote}>
-                {scope === "mine" ? `Nothing assigned to ${me} right now.` : "Nothing to do. Tap the microphone to add a task."}
+                {scope === "mine"
+                  ? `Nothing assigned to ${me} on this day.`
+                  : day === today
+                    ? "Nothing to do. Tap the microphone to add a task."
+                    : "Nothing planned for this day."}
               </div>
             ) : (
               shown.map((task) => (
