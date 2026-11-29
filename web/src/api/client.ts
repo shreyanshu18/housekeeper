@@ -82,6 +82,12 @@ export interface ApiClient {
   getInvite(token: string): Promise<InviteView>;
   /** Public: marks the linked task done. */
   completeInvite(token: string): Promise<void>;
+  /** Creates a link that lets one family member join with their own account. */
+  createFamilyInvite(key: string): Promise<string>;
+  /** Public: whether a family invitation can still be used, and who sent it. */
+  getFamilyInvite(token: string): Promise<{ invitedBy: string; status: "open" | "used" | "expired"; expiresAt: number }>;
+  /** Public: creates the member's own account in the family and signs this device in. */
+  joinFamily(token: string, username: string, password: string): Promise<Session>;
 }
 
 const TIMEOUT_MS = 15_000;
@@ -190,6 +196,19 @@ export function createApi(baseUrl: string = API_BASE_URL, fetcher: typeof fetch 
     },
     async getInvite(token) {
       return (await request(`/v1/invites/${token}`)) as InviteView;
+    },
+    async createFamilyInvite(key) {
+      const payload = (await request("/v1/family-invites", { method: "POST", key, body: {} })) as { token?: unknown };
+      if (typeof payload?.token !== "string") {
+        throw new ApiError("server", "Housekeeper sent an unexpected reply.");
+      }
+      return payload.token;
+    },
+    async getFamilyInvite(token) {
+      return (await request(`/v1/family-invites/${token}`)) as { invitedBy: string; status: "open" | "used" | "expired"; expiresAt: number };
+    },
+    async joinFamily(token, username, password) {
+      return readSession(await request(`/v1/family-invites/${token}/join`, { method: "POST", body: { username, password } }));
     },
     async completeInvite(token) {
       await request(`/v1/invites/${token}/complete`, { method: "POST", expect: "none" });

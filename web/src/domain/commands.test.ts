@@ -57,6 +57,24 @@ describe("parseCommand", () => {
     expect(parseCommand("delete the electricity bill", TASKS)).toEqual({ kind: "none" });
   });
 
+  it("gives a task to a named family member", () => {
+    const command = parseCommand("give the milk to Mum", TASKS, ["Papa", "Mum"], "Papa");
+    expect(command).toEqual({ kind: "assign", task: TASKS[1], owner: "Mum" });
+  });
+
+  it("gives a task to the speaker when they say me or myself", () => {
+    expect(parseCommand("assign the milk to me", TASKS, ["Papa", "Mum"], "Rohan")).toEqual({
+      kind: "assign",
+      task: TASKS[1],
+      owner: "Rohan",
+    });
+    expect(parseCommand("give the milk to myself", TASKS, ["Papa"], "Rohan")).toMatchObject({ owner: "Rohan" });
+  });
+
+  it("does nothing when the person named is not in the family", () => {
+    expect(parseCommand("give the milk to Stranger", TASKS, ["Papa"], "Rohan")).toEqual({ kind: "none" });
+  });
+
   it("treats other sentences as new tasks", () => {
     expect(parseCommand("Buy eggs tomorrow", TASKS)).toEqual({ kind: "none" });
   });

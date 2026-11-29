@@ -240,7 +240,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       }
       const knownNames = [...members];
       const inputs = splitSentence(sentence)
-        .map((part) => parseTask(part, { now, knownNames }))
+        .map((part) => parseTask(part, { now, knownNames, me }))
         .filter((parsed): parsed is NonNullable<typeof parsed> => parsed !== null)
         .map((parsed) => ({ title: parsed.title, owner: parsed.owner, dueAt: parsed.dueAt }));
       if (inputs.length === 0) {
@@ -250,7 +250,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       commit(next);
       return visibleTasks(next).filter((task) => next.lastSavedIds.includes(task.id));
     },
-    [commit, members],
+    [commit, members, me],
   );
 
   const setMe = useCallback(

@@ -88,6 +88,19 @@ describe("parseTask", () => {
     });
   });
 
+  it("assigns 'remind me to' tasks to the person speaking", () => {
+    expect(parseTask("Remind me to call the plumber tomorrow", { now: NOW, me: "Papa" })).toEqual({
+      title: "Call the plumber",
+      owner: "Papa",
+      dueAt: at(27, 9),
+    });
+  });
+
+  it("assigns 'for me' to the person speaking, and leaves the owner empty without a name", () => {
+    expect(parseTask("Buy milk for me", { now: NOW, me: "Rohan" })?.owner).toBe("Rohan");
+    expect(parseTask("Buy milk for me", { now: NOW, me: null })?.owner).toBeNull();
+  });
+
   it("removes filler words from the title", () => {
     expect(parseTask("Please remind me to call the plumber", { now: NOW })?.title).toBe("Call the plumber");
   });

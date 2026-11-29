@@ -4,6 +4,7 @@ import { Avatar, Card, Label, Lead, Page, TabBar, Title } from "../components/Ui
 import { colors } from "../design/tokens";
 import { openCounts } from "../domain/assign";
 import { DEFAULT_MEMBERS } from "../domain/owners";
+import { useAuth } from "../store/auth";
 import { useTasks } from "../store/tasks";
 
 const NAV_LINKS = [
@@ -20,6 +21,38 @@ export default function FamilyScreen() {
   const [name, setName] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const counts = openCounts(tasks, members);
+  const { session, api } = useAuth();
+  const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const [inviteBusy, setInviteBusy] = useState(false);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+
+  async function createInvite() {
+    if (session === null) {
+      return;
+    }
+    setInviteBusy(true);
+    setInviteError(null);
+    try {
+      const token = await api.createFamilyInvite(session.key);
+      setInviteLink(`${window.location.origin}/join/${token}`);
+    } catch (error) {
+      setInviteError(error instanceof Error ? error.message : "Could not make an invite link. Try again.");
+    } finally {
+      setInviteBusy(false);
+    }
+  }
+
+  async function copyInvite() {
+    if (inviteLink === null) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(inviteLink);
+      setNote("Link copied. Send it to the person you are inviting.");
+    } catch {
+      setNote("Copy did not work. Select the link and copy it by hand.");
+    }
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -101,6 +134,50 @@ export default function FamilyScreen() {
         </div>
         {note ? <span role="status" style={{ fontSize: "13px", color: colors.muted }}>{note}</span> : null}
       </form>
+
+      <div style={{ padding: "8px 20px 12px", display: "flex", flexDirection: "column", gap: "10px" }}>
+        <Label>Invite a family member</Label>
+        <span style={{ fontSize: "13px", lineHeight: "18px", color: colors.muted }}>
+          Make a link and send it to them. They choose their own name and password, and join from their own phone.
+        </span>
+        {inviteLink === null ? (
+          <button
+            type="button"
+            onClick={() => void createInvite()}
+            disabled={inviteBusy || session === null}
+            style={{ height: "48px", borderRadius: "16px", border: 0, background: colors.navy, color: "#fff", fontSize: "15px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer", opacity: inviteBusy ? 0.5 : 1 }}
+          >
+            {inviteBusy ? "Making link…" : "Make an invite link"}
+          </button>
+        ) : (
+          <Card style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px" }}>
+            <input
+              readOnly
+              value={inviteLink}
+              aria-label="Invite link"
+              onFocus={(event) => event.currentTarget.select()}
+              style={{ height: "44px", borderRadius: "14px", border: `1px solid ${colors.hairline}`, padding: "0 12px", fontSize: "14px", fontFamily: "inherit", background: "#fff" }}
+            />
+            <div style={{ display: "flex", gap: "8px" }}>
+              <button
+                type="button"
+                onClick={() => void copyInvite()}
+                style={{ height: "44px", flex: 1, borderRadius: "14px", border: 0, background: colors.navy, color: "#fff", fontSize: "15px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}
+              >
+                Copy link
+              </button>
+              <button
+                type="button"
+                onClick={() => setInviteLink(null)}
+                style={{ height: "44px", flex: 1, borderRadius: "14px", border: `1px solid ${colors.hairline}`, background: "#fff", fontSize: "15px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}
+              >
+                Make another
+              </button>
+            </div>
+          </Card>
+        )}
+        {inviteError ? <span role="alert" style={{ fontSize: "13px", color: colors.danger }}>{inviteError}</span> : null}
+      </div>
 
       <div style={{ padding: "8px 20px 16px", display: "flex", flexDirection: "column", gap: "8px" }}>
         <Label>Tools</Label>

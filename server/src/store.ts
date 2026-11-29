@@ -79,6 +79,14 @@ export class SyncStore {
         PRIMARY KEY (household_id, id)
       );
       CREATE INDEX IF NOT EXISTS tasks_by_rev ON tasks (household_id, rev);
+      CREATE TABLE IF NOT EXISTS family_invites (
+        token        TEXT PRIMARY KEY NOT NULL,
+        household_id TEXT NOT NULL REFERENCES households(id),
+        invited_by   TEXT NOT NULL,
+        created_at   INTEGER NOT NULL,
+        expires_at   INTEGER NOT NULL,
+        used_at      INTEGER
+      );
       CREATE TABLE IF NOT EXISTS invites (
         token        TEXT PRIMARY KEY NOT NULL,
         household_id TEXT NOT NULL REFERENCES households(id),
@@ -93,18 +101,70 @@ export class SyncStore {
     if (!columns.some((column) => column.name === "repeat")) {
       this.db.exec(`ALTER TABLE tasks ADD COLUMN repeat TEXT NOT NULL DEFAULT 'none'`);
     }
+    // Keys remember which account they belong to, so one member can sign out without the others.
+    const keyColumns = this.db.prepare(`PRAGMA table_info(access_keys)`).all() as Array<{ name: string }>;
+    if (!keyColumns.some((column) => column.name === "account")) {
+      this.db.exec(`ALTER TABLE access_keys ADD COLUMN account TEXT`);
+    }
   }
 
   /** Creates a household and its first access key in one transaction. */
-  createHousehold(householdId: string, keyHash: string, now: number): void {
+  createHousehold(householdId: string, keyHash: string, now: number, account: string | null = null): void {
     this.transaction(() => {
       this.db
         .prepare(`INSERT INTO households (id, created_at) VALUES (?, ?)`)
         .run(householdId, now);
-      this.db
-        .prepare(`INSERT INTO access_keys (key_hash, household_id, created_at) VALUES (?, ?, ?)`)
-        .run(keyHash, householdId, now);
+      this.addAccessKey(keyHash, householdId, now, account);
     });
+  }
+
+  /** The account a key was issued to, or null for a key that is not tied to an account. */
+  accountForKey(keyHash: string): string | null {
+    const row = this.db
+      .prepare(`SELECT account FROM access_keys WHERE key_hash = ?`)
+      .get(keyHash) as { account: string | null } | undefined;
+    return row?.account ?? null;
+  }
+
+  /** Accounts in a household, oldest first. A family can have several members. */
+  accountsInHousehold(householdId: string): string[] {
+    return (
+      this.db.prepare(`SELECT username FROM accounts WHERE household_id = ? ORDER BY created_at`).all(householdId) as Array<{
+        username: string;
+      }>
+    ).map((row) => row.username);
+  }
+
+  createFamilyInvite(token: string, householdId: string, invitedBy: string, now: number, expiresAt: number): void {
+    this.db
+      .prepare(`INSERT INTO family_invites (token, household_id, invited_by, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`)
+      .run(token, householdId, invitedBy, now, expiresAt);
+  }
+
+  findFamilyInvite(token: string): { householdId: string; invitedBy: string; expiresAt: number; usedAt: number | null } | null {
+    const row = this.db
+      .prepare(`SELECT household_id, invited_by, expires_at, used_at FROM family_invites WHERE token = ?`)
+      .get(token) as { household_id: string; invited_by: string; expires_at: number; used_at: number | null } | undefined;
+    if (row === undefined) {
+      return null;
+    }
+    return { householdId: row.household_id, invitedBy: row.invited_by, expiresAt: row.expires_at, usedAt: row.used_at };
+  }
+
+  /** Creates a member's account in an existing family and signs them in, in one step. */
+  joinFamily(token: string, username: string, passwordHash: string, keyHash: string, now: number): boolean {
+    const invite = this.findFamilyInvite(token);
+    if (invite === null || invite.usedAt !== null || this.findAccount(username) !== null) {
+      return false;
+    }
+    this.transaction(() => {
+      this.db.prepare(`UPDATE family_invites SET used_at = ? WHERE token = ?`).run(now, token);
+      this.db
+        .prepare(`INSERT INTO accounts (username, password_hash, household_id, created_at) VALUES (?, ?, ?, ?)`)
+        .run(username, passwordHash, invite.householdId, now);
+      this.addAccessKey(keyHash, invite.householdId, now, username);
+    });
+    return true;
   }
 
   /** Returns the household a key belongs to, or null for an unknown or revoked key. */
@@ -115,10 +175,10 @@ export class SyncStore {
     return row?.household_id ?? null;
   }
 
-  addAccessKey(keyHash: string, householdId: string, now: number): void {
+  addAccessKey(keyHash: string, householdId: string, now: number, account: string | null = null): void {
     this.db
-      .prepare(`INSERT INTO access_keys (key_hash, household_id, created_at) VALUES (?, ?, ?)`)
-      .run(keyHash, householdId, now);
+      .prepare(`INSERT INTO access_keys (key_hash, household_id, created_at, account) VALUES (?, ?, ?, ?)`)
+      .run(keyHash, householdId, now, account);
   }
 
   revokeAccessKey(keyHash: string): void {
@@ -212,14 +272,24 @@ export class SyncStore {
     });
   }
 
-  /** Removes an account and everything it owns: its tasks, sign-in keys and household. */
+  /**
+   * Removes one member's account and its sign-in keys. The family's tasks stay for the
+   * other members. When the last account goes, the whole family space is removed too.
+   */
   deleteAccount(username: string, householdId: string): void {
     this.transaction(() => {
-      this.db.prepare(`DELETE FROM invites WHERE household_id = ?`).run(householdId);
-      this.db.prepare(`DELETE FROM tasks WHERE household_id = ?`).run(householdId);
-      this.db.prepare(`DELETE FROM access_keys WHERE household_id = ?`).run(householdId);
+      this.db.prepare(`DELETE FROM access_keys WHERE account = ?`).run(username);
       this.db.prepare(`DELETE FROM accounts WHERE username = ?`).run(username);
-      this.db.prepare(`DELETE FROM households WHERE id = ?`).run(householdId);
+      const remaining = this.db.prepare(`SELECT COUNT(*) AS count FROM accounts WHERE household_id = ?`).get(householdId) as {
+        count: number;
+      };
+      if (remaining.count === 0) {
+        this.db.prepare(`DELETE FROM invites WHERE household_id = ?`).run(householdId);
+        this.db.prepare(`DELETE FROM family_invites WHERE household_id = ?`).run(householdId);
+        this.db.prepare(`DELETE FROM tasks WHERE household_id = ?`).run(householdId);
+        this.db.prepare(`DELETE FROM access_keys WHERE household_id = ?`).run(householdId);
+        this.db.prepare(`DELETE FROM households WHERE id = ?`).run(householdId);
+      }
     });
   }
 

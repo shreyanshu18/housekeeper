@@ -176,9 +176,11 @@ function ScopeSwitch({ value, onChange }: { readonly value: Scope; readonly onCh
 
 /** The design's Board, with live tasks, progress and greeting. */
 export default function BoardScreen() {
-  const { tasks, toggleDone, me } = useTasks();
+  const { tasks, toggleDone, me, setMe, members } = useTasks();
   const { session } = useAuth();
-  const [scope, setScope] = useState<Scope>("everyone");
+  // Until the person picks a scope, show their own tasks once they have chosen who they are.
+  const [chosenScope, setScope] = useState<Scope | null>(null);
+  const scope: Scope = chosenScope ?? (me !== null ? "mine" : "everyone");
   const unassigned = tasks.filter((task) => task.doneAt === null && task.owner === null).length;
   const householdName = session ? displayName(session.username) : "";
   const now = new Date();
@@ -226,11 +228,28 @@ export default function BoardScreen() {
         ),
         "task-list": (
           <>
-            {scope === "mine" && me === null ? (
-              <div style={emptyNote}>
-                Choose who you are on the <Link to="/account" style={{ color: colors.blue, fontWeight: 700 }}>account page</Link> to see
-                your tasks here.
+            {me === null && members.length > 0 ? (
+              <div style={{ background: "#fff", borderRadius: "24px", boxShadow: shadows.card, padding: "16px", marginBottom: "12px" }}>
+                <div style={{ fontSize: "16px", fontWeight: 800, lineHeight: "24px" }}>Who are you?</div>
+                <div style={{ fontSize: "14px", lineHeight: "20px", color: colors.muted, marginBottom: "12px" }}>
+                  Pick your name. Mine will then show only your tasks.
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                  {members.map((member) => (
+                    <button
+                      key={member}
+                      type="button"
+                      onClick={() => setMe(member)}
+                      style={{ height: "38px", padding: "0 14px", borderRadius: "19px", border: `1px solid ${colors.hairline}`, background: "#fff", color: colors.ink, fontSize: "14px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}
+                    >
+                      {member}
+                    </button>
+                  ))}
+                </div>
               </div>
+            ) : null}
+            {scope === "mine" && me === null ? (
+              <div style={emptyNote}>Pick your name above to see your tasks.</div>
             ) : shown.length === 0 ? (
               <div style={emptyNote}>
                 {scope === "mine" ? `Nothing assigned to ${me} right now.` : "Nothing to do. Tap the microphone to add a task."}

@@ -34,7 +34,7 @@ export default function TaskScreen() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const id = params.get("id");
-  const { getTask, toggleDone } = useTasks();
+  const { getTask, toggleDone, setOwner, members, me } = useTasks();
   const task = id === null ? undefined : getTask(id);
   const now = new Date();
 
@@ -103,7 +103,19 @@ export default function TaskScreen() {
               <div style={{ flex: "1", fontSize: "14px", color: colors.muted, fontWeight: "500", lineHeight: "20px" }}>
                 Who
               </div>
-              <div style={{ fontSize: "16px", fontWeight: "700", lineHeight: "24px" }}>{task.owner ?? "Anyone"}</div>
+              <select
+                aria-label="Assign this task to"
+                value={task.owner ?? ""}
+                onChange={(event) => setOwner(taskId, event.target.value === "" ? null : event.target.value)}
+                style={{ maxWidth: "55%", border: 0, background: "transparent", color: colors.ink, fontSize: "16px", fontWeight: 700, lineHeight: "24px", fontFamily: "inherit", textAlign: "right", cursor: "pointer" }}
+              >
+                <option value="">Anyone</option>
+                {members.map((member) => (
+                  <option key={member} value={member}>
+                    {member === me ? `${member} (me)` : member}
+                  </option>
+                ))}
+              </select>
             </div>
             <div
               style={{

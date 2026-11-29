@@ -178,9 +178,9 @@ export function createApp(options: AppOptions): RequestListener {
   const requestLimiter = new RateLimiter(options.requestsPerMinute ?? 600, 60 * 1000, now);
 
   /** Issues a new access key for a household and returns the plain key once. */
-  function issueKey(householdId: string): string {
+  function issueKey(householdId: string, account: string | null): string {
     const key = generateKey();
-    store.addAccessKey(hashKey(key.replace(/-/g, "")), householdId, now());
+    store.addAccessKey(hashKey(key.replace(/-/g, "")), householdId, now(), account);
     return key;
   }
 
@@ -244,7 +244,7 @@ export function createApp(options: AppOptions): RequestListener {
       }
       const householdId = randomBytes(16).toString("hex");
       const key = generateKey();
-      store.createHousehold(householdId, hashKey(key.replace(/-/g, "")), now());
+      store.createHousehold(householdId, hashKey(key.replace(/-/g, "")), now(), username);
       store.createAccount(username, passwordHash, householdId, now());
       send(res, 201, { key, username });
       return;
@@ -266,7 +266,7 @@ export function createApp(options: AppOptions): RequestListener {
       if (account === null || !passwordOk) {
         throw new HttpError(401, "Wrong username or password");
       }
-      const key = issueKey(account.householdId);
+      const key = issueKey(account.householdId, username);
       send(res, 200, { key, username });
       return;
     }
@@ -286,13 +286,62 @@ export function createApp(options: AppOptions): RequestListener {
       if (method !== "DELETE") {
         throw new HttpError(405, "Method not allowed");
       }
-      const { householdId } = authenticate(req);
-      const username = store.accountNameForHousehold(householdId);
+      const { householdId, keyHash } = authenticate(req);
+      const username = store.accountForKey(keyHash);
       if (username === null) {
         throw new HttpError(404, "This key does not belong to an account");
       }
       store.deleteAccount(username, householdId);
       send(res, 200, { ok: true });
+      return;
+    }
+
+    // Invite a family member. The link lets them create their own account in this family, once.
+    if (url.pathname === "/v1/family-invites" && method === "POST") {
+      const { householdId, keyHash } = authenticate(req);
+      if (!createLimiter.allow(address)) {
+        throw new HttpError(429, "Too many invitations from this address. Try later.");
+      }
+      const token = randomBytes(18).toString("base64url");
+      const invitedBy = store.accountForKey(keyHash) ?? "a family member";
+      store.createFamilyInvite(token, householdId, invitedBy, now(), now() + INVITE_LIFETIME_MS);
+      send(res, 201, { token });
+      return;
+    }
+
+    const familyMatch = /^\/v1\/family-invites\/([A-Za-z0-9_-]{20,40})(\/join)?$/.exec(url.pathname);
+    if (familyMatch) {
+      const [, token, join] = familyMatch;
+      const invite = store.findFamilyInvite(token);
+      if (invite === null) {
+        throw new HttpError(404, "This invitation is not valid.");
+      }
+      const expired = now() >= invite.expiresAt;
+      const status = invite.usedAt !== null ? "used" : expired ? "expired" : "open";
+      if (join === undefined) {
+        if (method !== "GET") {
+          throw new HttpError(405, "Method not allowed");
+        }
+        send(res, 200, { invitedBy: invite.invitedBy, status, expiresAt: invite.expiresAt });
+        return;
+      }
+      if (method !== "POST") {
+        throw new HttpError(405, "Method not allowed");
+      }
+      if (status === "used") {
+        throw new HttpError(410, "This invitation has already been used.");
+      }
+      if (expired) {
+        throw new HttpError(410, "This invitation has expired. Ask for a new one.");
+      }
+      const { username, password } = parseCredentials(await readJson(req), true);
+      const passwordHash = await hashPassword(password);
+      const key = generateKey();
+      const joined = store.joinFamily(token, username, passwordHash, hashKey(key.replace(/-/g, "")), now());
+      if (!joined) {
+        throw new HttpError(409, "That username is taken. Try another one.");
+      }
+      send(res, 201, { key, username });
       return;
     }
 

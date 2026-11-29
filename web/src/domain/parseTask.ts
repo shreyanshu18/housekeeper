@@ -17,7 +17,15 @@ export interface ParseOptions {
   readonly now: Date;
   /** Names the household already uses, e.g. earlier task owners. */
   readonly knownNames?: readonly string[];
+  /** The person speaking, so "remind me to" and "for me" assign the task to them. */
+  readonly me?: string | null;
 }
+
+/** "remind me to", "for me", "to me", "myself": the speaker is the owner. */
+const SELF_PATTERNS: readonly RegExp[] = [
+  /^\s*(?:please\s+)?(?:remind|tell|ask)\s+me\s+to\s+/i,
+  /\b(?:for|to)\s+(?:me|myself)\b/i,
+];
 
 const DEFAULT_HOUR_WHEN_ONLY_DAY = 9;
 
@@ -170,10 +178,25 @@ export function parseTask(input: string, options: ParseOptions): ParsedTask | nu
     return null;
   }
 
+  // The speaker, when they say so: "remind me to", "for me", "myself".
+  let owner: string | null = null;
+  if (options.me) {
+    for (const pattern of SELF_PATTERNS) {
+      const found = take(text, pattern);
+      if (found.match) {
+        owner = options.me;
+        text = found.rest;
+        break;
+      }
+    }
+  }
+
   // Owner, only for names the household already uses. "Remind Papa to pay the bill"
   // assigns Papa and drops "Remind Papa to"; "for Papa" and "to Mum" also assign.
-  let owner: string | null = null;
   for (const name of knownNames) {
+    if (owner !== null) {
+      break;
+    }
     const named = take(
       text,
       new RegExp(`^\\s*(?:please\\s+)?(?:remind|tell|ask|give)\\s+${escapeRegExp(name)}\\s+to\\s+`, "i"),

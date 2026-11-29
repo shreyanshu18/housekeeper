@@ -395,6 +395,80 @@ describe("invite links", () => {
   });
 });
 
+describe("family members", () => {
+  test("a member joins through an invitation and shares the family's tasks", async () => {
+    const harness = await start({ createsPerHour: 1000, signInsPerMinute: 1000 });
+    try {
+      const owner = (await (await post(harness.base, "/v1/accounts", { username: "owner_fam", password: "secret123" })).json()) as { key: string };
+      await put(harness.base, owner.key, [task("shared-task", { title: "Shared task" })]);
+
+      const invite = (await (await post(harness.base, "/v1/family-invites", {}, owner.key)).json()) as { token: string };
+      const preview = (await (await fetch(`${harness.base}/v1/family-invites/${invite.token}`)).json()) as { status: string; invitedBy: string };
+      assert.deepEqual([preview.status, preview.invitedBy], ["open", "owner_fam"]);
+
+      const joined = await post(harness.base, `/v1/family-invites/${invite.token}/join`, { username: "member_two", password: "secret456" });
+      assert.equal(joined.status, 201);
+      const member = (await joined.json()) as { key: string; username: string };
+      assert.equal(member.username, "member_two");
+
+      const seen = await pull(harness.base, member.key);
+      assert.deepEqual(seen.tasks.map((t) => t.id), ["shared-task"]);
+
+      // Each invitation works once.
+      assert.equal((await post(harness.base, `/v1/family-invites/${invite.token}/join`, { username: "third_one", password: "secret789" })).status, 410);
+      const used = (await (await fetch(`${harness.base}/v1/family-invites/${invite.token}`)).json()) as { status: string };
+      assert.equal(used.status, "used");
+
+      // Signing in later with their own name works.
+      assert.equal((await post(harness.base, "/v1/sessions", { username: "member_two", password: "secret456" })).status, 200);
+    } finally {
+      await stop(harness);
+    }
+  });
+
+  test("an invitation expires, and a taken name is refused", async () => {
+    let clock = 5_000_000;
+    const store = new SyncStore(":memory:");
+    const server = createServer(createApp({ store, now: () => clock, createsPerHour: 1000, requestsPerMinute: 10000 }));
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      const owner = (await (await post(base, "/v1/accounts", { username: "owner_two", password: "secret123" })).json()) as { key: string };
+      await post(base, "/v1/accounts", { username: "taken_one", password: "secret123" });
+      const { token } = (await (await post(base, "/v1/family-invites", {}, owner.key)).json()) as { token: string };
+
+      const taken = await post(base, `/v1/family-invites/${token}/join`, { username: "taken_one", password: "secret456" });
+      assert.equal(taken.status, 409);
+
+      clock += 15 * 24 * 60 * 60 * 1000;
+      assert.equal((await post(base, `/v1/family-invites/${token}/join`, { username: "late_one", password: "secret456" })).status, 410);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+      store.close();
+    }
+  });
+
+  test("removing one member keeps the family and its tasks for everyone else", async () => {
+    const harness = await start({ createsPerHour: 1000, signInsPerMinute: 1000 });
+    try {
+      const owner = (await (await post(harness.base, "/v1/accounts", { username: "keeper_one", password: "secret123" })).json()) as { key: string };
+      await put(harness.base, owner.key, [task("kept", { title: "Keep me" })]);
+      const { token } = (await (await post(harness.base, "/v1/family-invites", {}, owner.key)).json()) as { token: string };
+      await post(harness.base, `/v1/family-invites/${token}/join`, { username: "leaver_one", password: "secret456" });
+      const leaver = (await (await post(harness.base, "/v1/sessions", { username: "leaver_one", password: "secret456" })).json()) as { key: string };
+
+      const removed = await fetch(`${harness.base}/v1/account`, { method: "DELETE", headers: { authorization: `Bearer ${leaver.key}` } });
+      assert.equal(removed.status, 200);
+
+      assert.equal((await fetch(`${harness.base}/v1/tasks`, { headers: { authorization: `Bearer ${leaver.key}` } })).status, 401);
+      const stillThere = await pull(harness.base, owner.key);
+      assert.deepEqual(stillThere.tasks.map((t) => t.id), ["kept"]);
+    } finally {
+      await stop(harness);
+    }
+  });
+});
+
 describe("deleting an account", () => {
   test("removes the account, its tasks and every key, so it can no longer sign in", async () => {
     const harness = await start({ signInsPerMinute: 1000, createsPerHour: 1000 });

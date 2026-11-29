@@ -10,7 +10,7 @@ import { useTasks } from "../store/tasks";
  * unclear goes to the "not understood" state.
  */
 export function useCapture(): (sentence: string) => void {
-  const { tasks, captureSentence, toggleDone } = useTasks();
+  const { tasks, members, me, captureSentence, toggleDone, setOwner } = useTasks();
   const navigate = useNavigate();
 
   return useCallback(
@@ -21,7 +21,7 @@ export function useCapture(): (sentence: string) => void {
         return;
       }
 
-      const command = parseCommand(text, tasks);
+      const command = parseCommand(text, tasks, members, me);
       if (command.kind === "delete") {
         navigate(`/task/delete?id=${encodeURIComponent(command.task.id)}`);
         return;
@@ -31,11 +31,16 @@ export function useCapture(): (sentence: string) => void {
         navigate("/board");
         return;
       }
+      if (command.kind === "assign") {
+        setOwner(command.task.id, command.owner);
+        navigate("/board");
+        return;
+      }
 
       const saved = captureSentence(text);
-      navigate(saved.length > 0 ? "/speak/working" : "/states/not-understood");
+      navigate(saved.length > 0 ? "/speak/saved" : "/states/not-understood");
     },
-    [tasks, captureSentence, toggleDone, navigate],
+    [tasks, members, me, captureSentence, toggleDone, setOwner, navigate],
   );
 }
 

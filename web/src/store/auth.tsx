@@ -9,6 +9,8 @@ export interface AuthValue {
   /** Creates an account and signs this device in. Throws ApiError with a message to show. */
   readonly signUp: (username: string, password: string) => Promise<void>;
   readonly signIn: (username: string, password: string) => Promise<void>;
+  /** Joins the family from an invitation link, with a new name and password. */
+  readonly joinFamily: (token: string, username: string, password: string) => Promise<void>;
   readonly signOut: () => Promise<void>;
   /** Permanently deletes the account and signs this device out. Throws ApiError if the server refuses. */
   readonly deleteAccount: () => Promise<void>;
@@ -71,6 +73,15 @@ export function AuthProvider({ children, api: injectedApi }: { readonly children
     [api],
   );
 
+  const joinFamily = useCallback(
+    async (token: string, username: string, password: string) => {
+      const joined = await api.joinFamily(token, username, password);
+      saveSession(joined);
+      setSession(joined);
+    },
+    [api],
+  );
+
   const signOut = useCallback(async () => {
     const current = session;
     clearSession();
@@ -103,8 +114,8 @@ export function AuthProvider({ children, api: injectedApi }: { readonly children
   }, []);
 
   const value = useMemo<AuthValue>(
-    () => ({ ready, session, signUp, signIn, signOut, deleteAccount, expire, api }),
-    [ready, session, signUp, signIn, signOut, deleteAccount, expire, api],
+    () => ({ ready, session, signUp, signIn, joinFamily, signOut, deleteAccount, expire, api }),
+    [ready, session, signUp, signIn, joinFamily, signOut, deleteAccount, expire, api],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
