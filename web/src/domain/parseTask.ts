@@ -7,6 +7,8 @@
  * parsed into a non-empty title returns null.
  */
 
+import { spokenForms } from "./owners";
+
 export interface ParsedTask {
   readonly title: string;
   readonly owner: string | null;
@@ -192,26 +194,29 @@ export function parseTask(input: string, options: ParseOptions): ParsedTask | nu
     }
   }
 
-  // Owner, only for names the household already uses. "Remind Papa to pay the bill"
-  // assigns Papa and drops "Remind Papa to"; "for Papa" and "to Mum" also assign.
-  for (const name of knownNames) {
+  // Owner, only for names the household already uses, or an everyday word for them
+  // ("dad" for Papa). "Remind Papa to pay the bill" assigns Papa and drops "Remind Papa
+  // to"; "for Papa" and "to Mum" also assign.
+  search: for (const name of knownNames) {
     if (owner !== null) {
       break;
     }
-    const named = take(
-      text,
-      new RegExp(`^\\s*(?:please\\s+)?(?:remind|tell|ask|give)\\s+${escapeRegExp(name)}\\s+to\\s+`, "i"),
-    );
-    if (named.match) {
-      owner = name;
-      text = named.rest;
-      break;
-    }
-    const found = take(text, new RegExp(`\\b(?:for|to)\\s+${escapeRegExp(name)}\\b`, "i"));
-    if (found.match) {
-      owner = name;
-      text = found.rest;
-      break;
+    for (const form of spokenForms(name)) {
+      const named = take(
+        text,
+        new RegExp(`^\\s*(?:please\\s+)?(?:remind|tell|ask|give)\\s+(?:my\\s+)?${escapeRegExp(form)}\\s+to\\s+`, "i"),
+      );
+      if (named.match) {
+        owner = name;
+        text = named.rest;
+        break search;
+      }
+      const found = take(text, new RegExp(`\\b(?:for|to)\\s+(?:my\\s+)?${escapeRegExp(form)}\\b`, "i"));
+      if (found.match) {
+        owner = name;
+        text = found.rest;
+        break search;
+      }
     }
   }
 

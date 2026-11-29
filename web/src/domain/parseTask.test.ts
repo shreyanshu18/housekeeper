@@ -10,6 +10,17 @@ function at(day: number, hour: number, minute = 0): number {
 }
 
 describe("parseTask", () => {
+  it("understands everyday words for family members, such as dad and mummy", () => {
+    const family = ["Papa", "Mum", "Rohan", "Dadi"];
+    expect(parseTask("Tell dad to bring milk", { now: NOW, knownNames: family })).toMatchObject({ title: "Bring milk", owner: "Papa" });
+    expect(parseTask("Remind my mom to call the plumber", { now: NOW, knownNames: family })).toMatchObject({ title: "Call the plumber", owner: "Mum" });
+    expect(parseTask("Buy medicine for grandma", { now: NOW, knownNames: family })).toMatchObject({ title: "Buy medicine", owner: "Dadi" });
+  });
+
+  it("does not take a relation word for someone who is not in the family", () => {
+    expect(parseTask("Tell dad to bring milk", { now: NOW, knownNames: ["Rohan"] })?.owner).toBeNull();
+  });
+
   it("drops every word left dangling after the day and time are taken out", () => {
     const parsed = parseTask("Water the plants on Wednesday at 6pm", { now: NOW });
     expect(parsed?.title).toBe("Water the plants");

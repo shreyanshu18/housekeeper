@@ -1,4 +1,5 @@
 import type { Repeat, Task } from "./task";
+import { memberFor } from "./owners";
 import { resolveWhen } from "./when";
 
 export type Command =
@@ -87,7 +88,7 @@ export function resolveOwner(spoken: string, members: readonly string[], me: str
   if (name === "me" || name === "myself" || name === "i") {
     return me;
   }
-  return members.find((member) => member.toLowerCase() === name) ?? null;
+  return memberFor(name, members);
 }
 
 /**

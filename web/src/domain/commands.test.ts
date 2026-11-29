@@ -89,6 +89,10 @@ describe("parseCommand", () => {
     expect(parseCommand("Assign this to Dadi", TASKS, ["Dadi"], null)).toEqual({ kind: "unclear" });
   });
 
+  it("gives a task to Papa when told 'give it to dad'", () => {
+    expect(parseCommand("Give it to dad", TASKS, ["Papa", "Mum"], null, { recentTaskIds: ["milk"] })).toEqual({ kind: "assign", task: TASKS[1], owner: "Papa" });
+  });
+
   it("accepts a possessive name such as Dadi's", () => {
     expect(parseCommand("assign the milk to Dadi's", TASKS, ["Dadi"], null)).toMatchObject({ owner: "Dadi" });
   });

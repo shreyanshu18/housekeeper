@@ -33,6 +33,30 @@ export function listNames(names: readonly string[]): string {
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
+/**
+ * Everyday words people say for a family member whose name is itself a relation, so
+ * "tell dad to …" or "give it to mummy" reaches Papa or Mum. A member named something
+ * else (Rohan) is only reached by their name.
+ */
+const SPOKEN_FORMS: Readonly<Record<string, readonly string[]>> = {
+  papa: ["dad", "daddy", "father", "papa ji", "pitaji", "pappa"],
+  mum: ["mom", "mommy", "mummy", "mother", "mama", "maa", "ma", "mumma"],
+  dadi: ["grandma", "grandmother", "granny", "dadi ma", "daadi"],
+  dada: ["grandpa", "grandfather", "dadaji", "dada ji"],
+  nani: ["nana ji"],
+};
+
+/** The name and every everyday word for it ("Papa": papa, dad, daddy, father, …). */
+export function spokenForms(name: string): string[] {
+  return [name, ...(SPOKEN_FORMS[name.toLowerCase()] ?? [])];
+}
+
+/** The family member a spoken word means: their name, or an everyday word for it. */
+export function memberFor(spoken: string, members: readonly string[]): string | null {
+  const word = spoken.trim().toLowerCase();
+  return members.find((member) => spokenForms(member).some((form) => form.toLowerCase() === word)) ?? null;
+}
+
 /** Family members the design uses. Anyone else can be named too. */
 export const DEFAULT_MEMBERS = ["Papa", "Mum", "Rohan", "Dadi"] as const;
 
