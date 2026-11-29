@@ -96,6 +96,10 @@ npm run typecheck
 - Fillers such as "um" are removed, and "7 p.m." is read as 7pm.
 - A fragment that ends mid-sentence ("tell Dadi to") waits briefly for the rest.
 - English, Hinglish and Devanagari instructions for a named family member become tasks for that person. For example, "Rohan को 8 बजे खेलने जाना है" becomes "Go to play for Rohan", due at 8pm.
+- Fix by voice: "move the milk to tomorrow", "make it 7pm", "make it monthly", "give it to Mum", "mark it done", "delete it". Each change can be undone.
+- Ask by voice: "What's on Thursday?" opens that day in the Week view.
+- Owners, as the design's "How I assign tasks" says: the name you say, else who usually does a similar task, else one question. The Board suggests the person with the lightest day for anything left without an owner.
+- The app speaks first: a reminder opens when a task is due within 15 minutes (not in quiet hours), and the morning summary opens the first time the Board is opened each morning.
 - Speech recognition is English (India). Chrome, Edge and Safari support it; other browsers get the typing screen.
 
 ## Sharing a task

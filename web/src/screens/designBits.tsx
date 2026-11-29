@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { ownerInitial, ownerTone } from "../domain/owners";
 
 /**
@@ -120,6 +121,67 @@ export function SettingsRow({ icon, label, last = false, children }: { readonly 
       <div style={{ flex: 1, fontSize: "16px", fontWeight: 700, lineHeight: "24px" }}>{label}</div>
       {children}
     </div>
+  );
+}
+
+/** A task row as the Board and Week view draw it: owner, title, time and a done button. */
+export function DesignTaskCard({
+  task,
+  when,
+  onToggle,
+}: {
+  readonly task: { readonly id: string; readonly title: string; readonly owner: string | null; readonly doneAt: number | null };
+  readonly when: string;
+  readonly onToggle: () => void;
+}) {
+  const done = task.doneAt !== null;
+  return (
+    <div style={designCard}>
+      <MemberAvatar name={task.owner} size={40} />
+      <Link to={`/task?id=${encodeURIComponent(task.id)}`} style={{ flex: 1, minWidth: 0, textDecoration: "none", color: "inherit" }}>
+        <div style={{ fontSize: "16px", lineHeight: "24px", fontWeight: 700, color: done ? "#5B6579" : "#0F1B33", textDecoration: done ? "line-through" : "none" }}>{task.title}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "4px", fontSize: "14px", color: "#5B6579", fontWeight: 500, lineHeight: "20px" }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6579" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          {when}
+        </div>
+      </Link>
+      <button
+        type="button"
+        aria-label={`Mark ${task.title} ${done ? "not done" : "done"}`}
+        aria-pressed={done}
+        onClick={onToggle}
+        style={{ width: "44px", height: "44px", borderRadius: "22px", border: `2px solid ${done ? "#1F7A4D" : "#E3E7F0"}`, background: done ? "#DFF3E7" : "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flex: "none" }}
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={done ? "#1F7A4D" : "#5B6579"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5 12l5 5 9-10" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+/** The design's gold note card with an icon ("Gas is due in 2 days", clashes). */
+export function GoldNote({ icon, title, line }: { readonly icon: ReactNode; readonly title: string; readonly line: string }) {
+  return (
+    <div style={{ background: "#FFF1D2", borderRadius: "24px", padding: "12px", marginBottom: "16px", display: "flex", gap: "12px", alignItems: "center" }}>
+      <div style={{ width: "40px", height: "40px", borderRadius: "20px", background: "#F0B94D", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>{icon}</div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: "14px", lineHeight: "20px", fontWeight: 800, color: "#6B4500" }}>{title}</div>
+        <div style={{ fontSize: "14px", lineHeight: "20px", color: "#6B4500", opacity: 0.8 }}>{line}</div>
+      </div>
+    </div>
+  );
+}
+
+/** The design's sparkle icon, used for suggestions. */
+export function SparkleIcon({ color = "#0F1B33", size = 20 }: { readonly color?: string; readonly size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z" />
+    </svg>
   );
 }
 

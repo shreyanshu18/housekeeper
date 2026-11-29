@@ -1,60 +1,106 @@
 import { useNavigate } from "react-router-dom";
-import { Avatar, Button, Card, Header, Lead, Page } from "../components/Ui";
-import { colors } from "../design/tokens";
+import GeneratedSuggestion from "../design/generated/Suggestion";
 import { leastBusyMember, unassignedOpen } from "../domain/assign";
 import { useTasks } from "../store/tasks";
+import { MemberAvatar, SparkleIcon } from "./designBits";
+
+const primary = {
+  width: "100%",
+  height: "56px",
+  borderRadius: "16px",
+  border: 0,
+  background: "#14284B",
+  color: "#fff",
+  fontSize: "16px",
+  fontWeight: 700,
+  fontFamily: "inherit",
+  cursor: "pointer",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: "8px",
+  lineHeight: "24px",
+} as const;
+const secondary = { ...primary, background: "#fff", color: "#0F1B33", border: "1px solid #E3E7F0" } as const;
 
 /**
- * A suggestion for a task nobody has taken yet. It suggests the person with the
- * lightest load, as the design's "How I assign tasks" describes.
+ * The design's suggestion sheet (C8). For a task nobody has, it suggests the person with
+ * the lightest day, as "How I assign tasks" describes. Yes gives it to them; saying a name
+ * gives it to someone else.
  */
 export default function SuggestionScreen() {
   const navigate = useNavigate();
   const { tasks, members, setOwner } = useTasks();
-  const waiting = unassignedOpen(tasks);
-  const task = waiting[0];
+  const task = unassignedOpen(tasks)[0];
   const suggested = task !== undefined ? leastBusyMember(tasks, members) : null;
+
+  const heading = (title: string) => (
+    <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+      <div style={{ width: "56px", height: "56px", borderRadius: "16px", background: "#F0B94D", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
+        <SparkleIcon size={24} />
+      </div>
+      <div style={{ fontSize: "24px", lineHeight: "30px", fontWeight: 800, letterSpacing: "-.5px" }}>{title}</div>
+    </div>
+  );
 
   if (task === undefined || suggested === null) {
     return (
-      <Page>
-        <Header title="Suggestion" backTo="/board" />
-        <div style={{ padding: "16px 24px", display: "flex", flexDirection: "column", gap: "16px" }}>
-          <div style={{ fontSize: "24px", lineHeight: "30px", fontWeight: 800 }}>Everything has an owner</div>
-          <Lead>There is nothing for me to suggest right now.</Lead>
-          <Button to="/board">Back to the board</Button>
-        </div>
-      </Page>
+      <GeneratedSuggestion
+        slots={{
+          "suggestion-sheet": (
+            <>
+              {heading("Everything has an owner")}
+              <div style={{ marginTop: "16px", background: "#FFF1D2", borderRadius: "16px", padding: "12px", fontSize: "14px", lineHeight: "20px", color: "#6B4500", fontWeight: 500 }}>
+                There is nothing for me to suggest right now.
+              </div>
+              <button type="button" style={{ ...primary, marginTop: "20px" }} onClick={() => navigate("/board")}>
+                Back to the board
+              </button>
+            </>
+          ),
+        }}
+      />
     );
   }
 
   return (
-    <Page>
-      <Header title="Suggestion" backTo="/board" />
-      <div style={{ padding: "8px 20px 32px", display: "flex", flexDirection: "column", gap: "14px" }}>
-        <div style={{ fontSize: "26px", lineHeight: "32px", fontWeight: 800, letterSpacing: "-0.5px" }}>Who should do "{task.title}"?</div>
-        <Card style={{ display: "flex", alignItems: "center", gap: "12px", padding: "16px" }}>
-          <Avatar name={suggested} size={44} />
-          <div>
-            <div style={{ fontSize: "16px", fontWeight: 800 }}>I suggest {suggested}</div>
-            <div style={{ fontSize: "14px", color: colors.muted }}>They have the lightest day right now.</div>
-          </div>
-        </Card>
-        <Button
-          onClick={() => {
-            setOwner(task.id, suggested);
-            navigate("/board");
-          }}
-        >
-          Yes, give it to {suggested}
-        </Button>
-        <Button variant="secondary" to={`/speak/clarify?id=${encodeURIComponent(task.id)}`}>
-          Someone else
-        </Button>
-        <Button variant="secondary" to="/board">
-          Not now
-        </Button>
-      </div>
-    </Page>
+    <GeneratedSuggestion
+      slots={{
+        "suggestion-sheet": (
+          <>
+            {heading(`Give "${task.title}" to ${suggested}?`)}
+            <div style={{ marginTop: "16px", background: "#FFF1D2", borderRadius: "16px", padding: "12px", fontSize: "14px", lineHeight: "20px", color: "#6B4500", fontWeight: 500 }}>
+              Nobody was named for this, and nobody has done it before.
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "14px", fontSize: "14px", color: "#5B6579", fontWeight: 500, lineHeight: "20px" }}>
+              <MemberAvatar name={suggested} size={40} />
+              {`I'll give it to ${suggested}, who has the lightest day.`}
+            </div>
+            <button type="button" style={{ ...primary, marginTop: "20px" }} onClick={() => navigate(`/speak?task=${encodeURIComponent(task.id)}`)}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 11a7 7 0 0014 0M12 18v3" />
+              </svg>
+              Or say a name
+            </button>
+            <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
+              <button
+                type="button"
+                style={secondary}
+                onClick={() => {
+                  setOwner(task.id, suggested);
+                  navigate("/board");
+                }}
+              >
+                {`Yes, give it`}
+              </button>
+              <button type="button" style={secondary} onClick={() => navigate("/board")}>
+                Not now
+              </button>
+            </div>
+          </>
+        ),
+      }}
+    />
   );
 }

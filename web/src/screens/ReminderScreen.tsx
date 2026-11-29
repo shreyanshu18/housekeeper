@@ -1,120 +1,131 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Avatar, Button, Card, Header, Lead, Page } from "../components/Ui";
-import { colors } from "../design/tokens";
+import type { MouseEvent } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import GeneratedReminder from "../design/generated/Reminder";
 import { formatClock } from "../domain/format";
-import type { Task } from "../domain/task";
+import { inQuietHours, nextReminder, timingLine } from "../domain/reminders";
+import { hourLabel } from "./SettingsScreen";
 import { useTasks } from "../store/tasks";
 
+export { inQuietHours, nextReminder } from "../domain/reminders";
+
+const WEEKDAY_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTH_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const HOUR_MS = 60 * 60 * 1000;
 
-/** The task that most needs a reminder now: the soonest open one, counting up to an hour late. */
-export function nextReminder(tasks: readonly Task[], now: number): Task | undefined {
-  return tasks
-    .filter((task) => task.doneAt === null && task.dueAt !== null && task.dueAt >= now - HOUR_MS)
-    .sort((a, b) => (a.dueAt ?? 0) - (b.dueAt ?? 0))[0];
+/** "3:45", the clock on the design's lock screen. */
+function lockClock(date: Date): string {
+  const hour = date.getHours() % 12 === 0 ? 12 : date.getHours() % 12;
+  return `${hour}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
-function timingLine(dueAt: number, now: number): string {
-  const minutes = Math.round((dueAt - now) / 60_000);
-  if (minutes > 1) {
-    return `Starts in ${minutes} minutes`;
-  }
-  if (minutes >= -1) {
-    return "Due now";
-  }
-  return `${Math.abs(minutes)} minutes late`;
-}
+/** Notification buttons sit above the design's full-screen tap area. */
+const raised = { position: "relative", zIndex: 1 } as const;
+const chip = { height: "32px", padding: "0 12px", borderRadius: "16px", border: 0, background: "#EEF2FA", color: "#0F1B33", fontSize: "14px", fontWeight: 700, lineHeight: "20px", fontFamily: "inherit", cursor: "pointer" } as const;
 
-/** "22:00" -> minutes since midnight. */
-function minutesOf(time: string): number {
-  const [hour, minute] = time.split(":").map(Number);
-  return hour * 60 + minute;
-}
-
-/** True when `date` falls in the quiet hours, which may run past midnight (22:00 to 07:00). */
-export function inQuietHours(date: Date, from: string, until: string): boolean {
-  const current = date.getHours() * 60 + date.getMinutes();
-  const start = minutesOf(from);
-  const end = minutesOf(until);
-  return start <= end ? current >= start && current < end : current >= start || current < end;
-}
-
-/** A reminder for the next task, with real Done, Later and Reply actions. */
+/**
+ * The design's reminder (C10), shown as a notification on the lock screen. It opens by
+ * itself when a task is due within 15 minutes; Done, Later and Reply by voice all work,
+ * and "Reply by voice" applies what is said ("make it 7pm") to this task.
+ */
 export default function ReminderScreen() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const { tasks, prefs, toggleDone, setDue } = useTasks();
   // The time is read once when the screen opens, so the screen stays steady while it is shown.
   const [now] = useState(() => Date.now());
-  const next = nextReminder(tasks, now);
+  const requested = params.get("id");
+  const task = (requested !== null ? tasks.find((item) => item.id === requested && item.doneAt === null) : undefined) ?? nextReminder(tasks, now);
+  const date = new Date(now);
+  const quiet = inQuietHours(date, prefs.quietFrom, prefs.quietTo);
 
-  if (prefs.remindersOn && inQuietHours(new Date(now), prefs.quietFrom, prefs.quietTo)) {
-    return (
-      <Page>
-        <Header title="Reminder" backTo="/board" />
-        <div style={{ padding: "16px 24px", display: "flex", flexDirection: "column", gap: "16px" }}>
-          <Lead>It is quiet hours until {prefs.quietTo}. Reminders start again then.</Lead>
-          <Button to="/board">Back to the board</Button>
-        </div>
-      </Page>
-    );
+  function open(event: MouseEvent<HTMLElement>) {
+    event.preventDefault();
+    navigate(task !== undefined ? `/task?id=${encodeURIComponent(task.id)}` : "/board");
   }
 
-  if (!prefs.remindersOn) {
-    return (
-      <Page>
-        <Header title="Reminder" backTo="/board" />
-        <div style={{ padding: "16px 24px" }}>
-          <Lead>Reminders are turned off. You can turn them on in Settings.</Lead>
-          <div style={{ marginTop: "16px" }}>
-            <Button to="/settings">Open settings</Button>
-          </div>
+  let body;
+  if (!prefs.remindersOn || quiet || task === undefined || task.dueAt === null) {
+    const message = !prefs.remindersOn
+      ? "Reminders are off. Turn them on in Settings."
+      : quiet
+        ? `Quiet hours until ${hourLabel(prefs.quietTo)}. Reminders wait until then.`
+        : "Nothing is due soon. You're all set.";
+    body = (
+      <div style={{ ...raised, flex: 1 }}>
+        <div style={{ fontSize: "16px", lineHeight: "24px", fontWeight: 800 }}>{message}</div>
+        <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+          <button type="button" style={{ ...chip, background: "#14284B", color: "#fff" }} onClick={() => navigate(prefs.remindersOn ? "/board" : "/settings")}>
+            {prefs.remindersOn ? "Open the board" : "Open settings"}
+          </button>
         </div>
-      </Page>
-    );
-  }
-
-  if (next === undefined || next.dueAt === null) {
-    return (
-      <Page>
-        <Header title="Reminder" backTo="/board" />
-        <div style={{ padding: "16px 24px", display: "flex", flexDirection: "column", gap: "16px" }}>
-          <Lead>Nothing is due soon. You are all set.</Lead>
-          <Button to="/board">Back to the board</Button>
-        </div>
-      </Page>
-    );
-  }
-
-  const due = next.dueAt;
-  return (
-    <Page>
-      <Header title="Reminder" backTo="/board" />
-      <div style={{ padding: "8px 20px 32px", display: "flex", flexDirection: "column", gap: "14px" }}>
-        <Lead>{new Date(now).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</Lead>
-        <Card style={{ padding: "22px", display: "flex", flexDirection: "column", gap: "12px" }}>
-          <div style={{ fontSize: "13px", fontWeight: 800, color: colors.blue }}>{timingLine(due, now)}</div>
-          <div style={{ fontSize: "26px", lineHeight: "32px", fontWeight: 800, letterSpacing: "-0.5px" }}>{next.title}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "15px", color: colors.muted }}>
-            <Avatar name={next.owner} size={32} />
-            {next.owner ? `${next.owner}, this one is yours` : "Nobody has this yet"} · {formatClock(new Date(due))}
-          </div>
-        </Card>
-        <Button
-          onClick={() => {
-            toggleDone(next.id);
-            navigate("/board");
-          }}
-        >
-          Done
-        </Button>
-        <Button variant="secondary" onClick={() => setDue(next.id, due + HOUR_MS)}>
-          Later (one hour)
-        </Button>
-        <Button variant="secondary" to="/speak">
-          Reply by voice
-        </Button>
       </div>
-    </Page>
+    );
+  } else {
+    const due = task.dueAt;
+    body = (
+      <div style={{ ...raised, flex: 1 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px", fontWeight: 700, lineHeight: "20px" }}>
+          <span>Housekeeper</span>
+          <span style={{ color: "#5B6579", fontWeight: 500 }}>now</span>
+        </div>
+        <div style={{ fontSize: "16px", lineHeight: "24px", fontWeight: 800, marginTop: "2px" }}>{`${task.title} at ${formatClock(new Date(due))}`}</div>
+        <div style={{ fontSize: "14px", lineHeight: "20px", color: "#5B6579" }}>
+          {`${task.owner ? `${task.owner}, this is yours.` : "Nobody has this yet."} ${timingLine(due, now)}`}
+        </div>
+        <div style={{ display: "flex", gap: "8px", marginTop: "10px", flexWrap: "wrap" }}>
+          <button
+            type="button"
+            style={{ ...chip, background: "#14284B", color: "#fff" }}
+            onClick={() => {
+              toggleDone(task.id);
+              navigate("/board");
+            }}
+          >
+            Done
+          </button>
+          <button
+            type="button"
+            style={chip}
+            onClick={() => {
+              setDue(task.id, due + HOUR_MS);
+              navigate("/board");
+            }}
+          >
+            Later
+          </button>
+          <button type="button" style={chip} onClick={() => navigate(`/speak?task=${encodeURIComponent(task.id)}`)}>
+            Reply by voice
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <GeneratedReminder
+      slots={{
+        "reminder-clock": (
+          <>
+            <div style={{ fontSize: "16px", fontWeight: 700, opacity: 0.8, lineHeight: "24px" }}>
+              {`${WEEKDAY_LONG[date.getDay()]}, ${date.getDate()} ${MONTH_LONG[date.getMonth()]}`}
+            </div>
+            <div style={{ fontSize: "84px", lineHeight: "92px", fontWeight: 800, letterSpacing: "-3px" }}>{lockClock(date)}</div>
+          </>
+        ),
+        notification: (
+          <>
+            <div style={{ ...raised, width: "44px", height: "44px", borderRadius: "12px", background: "#14284B", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F0B94D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 11a7 7 0 0014 0M12 18v3" />
+              </svg>
+            </div>
+            {body}
+          </>
+        ),
+      }}
+      actions={{ open }}
+    />
   );
 }

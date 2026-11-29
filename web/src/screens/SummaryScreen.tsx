@@ -1,19 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Avatar, Button, Card, Header, Label, Lead, Page } from "../components/Ui";
-import { colors } from "../design/tokens";
+import GeneratedSummary from "../design/generated/Summary";
+import { unassignedOpen } from "../domain/assign";
+import { dayKey, tasksForDay } from "../domain/day";
 import { formatClock } from "../domain/format";
 import type { Task } from "../domain/task";
 import { useAuth } from "../store/auth";
 import { useTasks } from "../store/tasks";
+import { MemberAvatar } from "./designBits";
+
+const WEEKDAY_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTH_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 function greeting(now: Date): string {
   const hour = now.getHours();
   return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-}
-
-function sameDay(a: Date, b: Date): boolean {
-  return a.toDateString() === b.toDateString();
 }
 
 /** The sentences the summary reads aloud, built from what is really open today. */
@@ -34,9 +35,20 @@ export function summarySentences(todays: readonly Task[], undated: number, name:
   return lines;
 }
 
-/** Your day at a glance, with the option to hear it read aloud. */
+/** About how long reading the sentences aloud takes, rounded to 5 seconds. */
+function readingSeconds(sentences: readonly string[]): number {
+  const words = sentences.join(" ").split(/\s+/).length;
+  return Math.max(5, Math.round(words / 2.5 / 5) * 5);
+}
+
+const rowStyle = { display: "flex", alignItems: "center", gap: "12px", minHeight: "60px", borderBottom: "1px solid #E3E7F0", textDecoration: "none", color: "#0F1B33" } as const;
+
+/**
+ * The design's morning summary (C9): today's things with who has each, read aloud on
+ * request. It opens by itself the first time the Board is opened each morning.
+ */
 export default function SummaryScreen() {
-  const { tasks, prefs, me } = useTasks();
+  const { tasks, me } = useTasks();
   const { session } = useAuth();
   const [speaking, setSpeaking] = useState(false);
   const [now] = useState(() => new Date());
@@ -45,16 +57,22 @@ export default function SummaryScreen() {
   // Stop reading aloud when the person leaves the screen.
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
-  const open = tasks.filter((task) => task.doneAt === null);
-  const todays = open
-    .filter((task) => task.dueAt !== null && sameDay(new Date(task.dueAt), now))
-    .sort((a, b) => (a.dueAt ?? 0) - (b.dueAt ?? 0));
-  const undated = open.filter((task) => task.dueAt === null).length;
+  const todays = tasksForDay(tasks, dayKey(now), now)
+    .filter((task) => task.doneAt === null)
+    .sort((a, b) => (a.dueAt ?? Infinity) - (b.dueAt ?? Infinity));
+  const undated = todays.filter((task) => task.dueAt === null).length;
+  const timed = todays.filter((task) => task.dueAt !== null);
   const name = me ?? (session ? session.username.replace(/_/g, " ") : "");
-  const sentences = summarySentences(todays, undated, name, now);
+  const sentences = summarySentences(timed, undated, name, now);
+  const waiting = unassignedOpen(tasks);
 
   function listen() {
     if (!speechAvailable) {
+      return;
+    }
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
       return;
     }
     window.speechSynthesis.cancel();
@@ -67,67 +85,80 @@ export default function SummaryScreen() {
   }
 
   return (
-    <Page>
-      <Header title="Your day" backTo="/board" />
-      <div style={{ padding: "8px 20px 32px", display: "flex", flexDirection: "column", gap: "14px" }}>
-        <Lead>
-          {now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}
-        </Lead>
-        <div style={{ fontSize: "28px", lineHeight: "34px", fontWeight: 800, letterSpacing: "-0.6px" }}>
-          {greeting(now)}
-          {name ? `, ${name}` : ""}
-        </div>
-
-        <div style={{ borderRadius: "24px", padding: "20px", background: `linear-gradient(135deg, ${colors.navy}, ${colors.blue})`, color: "#fff", display: "flex", alignItems: "center", gap: "16px" }}>
-          <button
-            type="button"
-            onClick={listen}
-            disabled={!speechAvailable}
-            aria-label="Listen to your day"
-            style={{ width: "56px", height: "56px", borderRadius: "28px", border: 0, background: colors.gold, color: colors.ink, fontSize: "20px", fontWeight: 800, cursor: speechAvailable ? "pointer" : "not-allowed", flex: "none" }}
-          >
-            {speaking ? "■" : "▶"}
-          </button>
-          <div>
-            <div style={{ fontSize: "18px", fontWeight: 800, lineHeight: "24px" }}>
-              {speechAvailable ? (speaking ? "Reading your day…" : "Listen to your day") : "Reading aloud is not available here"}
+    <GeneratedSummary
+      slots={{
+        "summary-head": (
+          <>
+            <div style={{ fontSize: "14px", color: "#5B6579", fontWeight: 500, lineHeight: "20px" }}>
+              {`${WEEKDAY_LONG[now.getDay()]}, ${now.getDate()} ${MONTH_LONG[now.getMonth()]}`}
             </div>
-            <div style={{ fontSize: "14px", opacity: 0.8 }}>
-              {todays.length} today · {undated} with no time
+            <div style={{ fontSize: "32px", lineHeight: "38px", fontWeight: 800, letterSpacing: "-.8px", marginTop: "4px" }}>
+              {`${greeting(now)}${name ? `, ${name}` : ""}`}
             </div>
-          </div>
-        </div>
-
-        {!prefs.morningSummaryOn ? (
-          <div style={{ fontSize: "14px", color: colors.muted }}>
-            The morning summary is turned off in <Link to="/settings" style={{ color: colors.blue, fontWeight: 700 }}>Settings</Link>.
-          </div>
-        ) : null}
-
-        <Label>Today</Label>
-        <Card style={{ padding: "4px 16px" }}>
-          {todays.length === 0 ? (
-            <div style={{ padding: "16px 0", fontSize: "15px", color: colors.muted }}>Nothing is due today.</div>
-          ) : (
-            todays.map((task) => (
-              <Link key={task.id} to={`/task?id=${encodeURIComponent(task.id)}`} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "12px 0", textDecoration: "none", color: colors.ink, borderBottom: `1px solid ${colors.hairline}` }}>
-                <Avatar name={task.owner} size={36} />
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: "15px", fontWeight: 700 }}>{task.title}</div>
-                  <div style={{ fontSize: "13px", color: colors.muted }}>{task.owner ?? "Anyone"}</div>
+          </>
+        ),
+        listen: (
+          <>
+            <button
+              type="button"
+              onClick={listen}
+              disabled={!speechAvailable}
+              aria-label={speaking ? "Stop reading" : "Listen to summary"}
+              style={{ width: "56px", height: "56px", borderRadius: "28px", border: 0, background: "#F0B94D", display: "flex", alignItems: "center", justifyContent: "center", flex: "none", cursor: speechAvailable ? "pointer" : "not-allowed" }}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F1B33" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {speaking ? <path d="M7 6h3v12H7zM14 6h3v12h-3z" /> : <path d="M8 5l11 7-11 7z" />}
+              </svg>
+            </button>
+            <div>
+              <div style={{ fontSize: "20px", lineHeight: "26px", fontWeight: 800 }}>
+                {speechAvailable ? (speaking ? "Reading your day…" : "Listen to your day") : "Reading aloud isn't available here"}
+              </div>
+              <div style={{ fontSize: "14px", opacity: 0.8, lineHeight: "20px" }}>{`${readingSeconds(sentences)} seconds`}</div>
+            </div>
+          </>
+        ),
+        "summary-body": (
+          <>
+            <div style={{ background: "#fff", borderRadius: "24px", padding: "4px 16px", boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)" }}>
+              <div style={{ fontSize: "12px", fontWeight: 800, color: "#5B6579", letterSpacing: "1px", textTransform: "uppercase", padding: "12px 0 4px", lineHeight: "16px" }}>
+                {`Today, ${todays.length} ${todays.length === 1 ? "thing" : "things"}`}
+              </div>
+              {todays.length === 0 ? (
+                <div style={{ ...rowStyle, borderBottom: "none", color: "#5B6579", fontSize: "16px" }}>Nothing is due today.</div>
+              ) : (
+                todays.map((task, index) => (
+                  <Link key={task.id} to={`/task?id=${encodeURIComponent(task.id)}`} style={{ ...rowStyle, borderBottom: index === todays.length - 1 ? "none" : rowStyle.borderBottom }}>
+                    <MemberAvatar name={task.owner} size={40} />
+                    <div style={{ flex: 1, fontSize: "16px", fontWeight: 700, lineHeight: "24px" }}>{task.title}</div>
+                    <div style={{ fontSize: "14px", color: "#5B6579", fontWeight: 500, lineHeight: "20px" }}>
+                      {task.dueAt !== null ? formatClock(new Date(task.dueAt)) : "Any time"}
+                    </div>
+                  </Link>
+                ))
+              )}
+            </div>
+            <div style={{ marginTop: "12px", background: "#FFF1D2", borderRadius: "24px", padding: "12px", display: "flex", alignItems: "center", gap: "12px" }}>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: "16px", fontWeight: 800, color: "#6B4500", lineHeight: "24px" }}>
+                  {waiting.length === 0 ? "Everything has an owner" : `${waiting.length} without an owner`}
                 </div>
-                <div style={{ fontSize: "13px", fontWeight: 700, color: colors.muted }}>
-                  {task.dueAt !== null ? formatClock(new Date(task.dueAt)) : ""}
+                <div style={{ fontSize: "14px", color: "#6B4500", opacity: 0.8, lineHeight: "20px" }}>
+                  {waiting.length === 0 ? "Each task has someone on it." : `Say who should take "${waiting[0].title}".`}
                 </div>
-              </Link>
-            ))
-          )}
-        </Card>
-
-        <div style={{ marginTop: "8px" }}>
-          <Button to="/board">Open the board</Button>
-        </div>
-      </div>
-    </Page>
+              </div>
+              {waiting.length > 0 ? (
+                <Link
+                  to={`/speak/clarify?id=${encodeURIComponent(waiting[0].id)}`}
+                  style={{ height: "44px", padding: "0 16px", borderRadius: "22px", background: "#0F1B33", color: "#fff", fontSize: "14px", fontWeight: 700, lineHeight: "20px", display: "inline-flex", alignItems: "center", textDecoration: "none" }}
+                >
+                  Choose
+                </Link>
+              ) : null}
+            </div>
+          </>
+        ),
+      }}
+    />
   );
 }

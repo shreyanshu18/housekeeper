@@ -78,6 +78,31 @@ export function monthLabel(keys: readonly string[]): string {
 }
 
 /**
+ * The first time one person has two or more open things at the same moment, as the
+ * Week view flags it ("Papa has two things at 4:00 PM"). Tasks are in the order given.
+ */
+export function firstClash(tasks: readonly Task[]): { readonly owner: string; readonly dueAt: number; readonly tasks: readonly Task[] } | null {
+  const groups = new Map<string, Task[]>();
+  for (const task of tasks) {
+    if (task.doneAt !== null || task.owner === null || task.dueAt === null) {
+      continue;
+    }
+    const key = `${task.owner}|${task.dueAt}`;
+    groups.set(key, [...(groups.get(key) ?? []), task]);
+  }
+  let first: Task[] | null = null;
+  for (const group of groups.values()) {
+    if (group.length >= 2 && (first === null || (group[0].dueAt ?? 0) < (first[0].dueAt ?? 0))) {
+      first = group;
+    }
+  }
+  if (first === null) {
+    return null;
+  }
+  return { owner: first[0].owner ?? "", dueAt: first[0].dueAt ?? 0, tasks: first };
+}
+
+/**
  * The tasks on a day. A task with a time shows on its day. A task with no time shows
  * on today. Open tasks from earlier days stay on today until they are done.
  */

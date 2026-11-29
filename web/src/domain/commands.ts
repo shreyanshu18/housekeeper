@@ -9,6 +9,8 @@ export type Command =
   | { readonly kind: "move"; readonly task: Task; readonly dueAt: number }
   /** "Make it monthly": how often a task comes back. */
   | { readonly kind: "repeat"; readonly task: Task; readonly repeat: Repeat }
+  /** "What's on Thursday?": open that day in the Week view. `at` is a time on that day. */
+  | { readonly kind: "show"; readonly at: number }
   /** Looked like a command about a task, but the task or the person could not be found. */
   | { readonly kind: "unclear" }
   | { readonly kind: "none" };
@@ -133,6 +135,15 @@ export function parseCommand(
   }
 
   const now = context.now ?? new Date();
+
+  const show = /^(?:what'?s|what is|what do (?:i|we) have|show(?: me)?)\s+(?:on\s+|for\s+)?(today|tonight|tomorrow|sunday|monday|tuesday|wednesday|thursday|friday|saturday)$/i.exec(text);
+  if (show) {
+    const at = resolveWhen(show[1], now, null);
+    if (at !== null) {
+      return { kind: "show", at };
+    }
+  }
+
   const move =
     /^(?:please\s+)?(?:move|shift|push|reschedule|postpone|change)\s+(.+?)\s+(?:to|till|until)\s+(.+)$/i.exec(text) ??
     /^(?:please\s+)?(?:make|set)\s+(it|this|that|this one|that one|this task|that task)\s+(?:for\s+|at\s+|to\s+)?(.+)$/i.exec(text);

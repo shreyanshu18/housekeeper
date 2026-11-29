@@ -1,8 +1,14 @@
 // Generated from design-source/Week.dc.html by scripts/generate-screens.mjs.
 // Do not edit by hand: change the design or scripts/screens.json and regenerate.
 import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
 
-export default function WeekScreen() {
+export interface WeekSlots {
+  readonly "week-days"?: ReactNode;
+  readonly "week-list"?: ReactNode;
+}
+
+export default function WeekScreen({ slots }: { readonly slots?: WeekSlots }) {
   return (
     <div
       style={{
@@ -159,385 +165,389 @@ export default function WeekScreen() {
           gap: "4px",
         }}
       >
-        <div
-          style={{
-            flex: "1",
-            height: "76px",
-            borderRadius: "16px",
-            background: "#fff",
-            color: "#0F1B33",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            fontSize: "12px",
-            fontWeight: "700",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-            lineHeight: "16px",
-          }}
-        >
-          <span
+        {slots?.["week-days"] ?? (
+          <>
+          <div
             style={{
-              opacity: ".8",
-            }}
-          >
-            {"S"}
-          </span>
-          <span
-            style={{
-              fontSize: "20px",
-              fontWeight: "800",
-              lineHeight: "26px",
-            }}
-          >
-            {"29"}
-          </span>
-          <span
-            style={{
+              flex: "1",
+              height: "76px",
+              borderRadius: "16px",
+              background: "#fff",
+              color: "#0F1B33",
               display: "flex",
-              gap: "4px",
-              height: "5px",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              fontSize: "12px",
+              fontWeight: "700",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+              lineHeight: "16px",
             }}
           >
             <span
               style={{
-                width: "5px",
-                height: "5px",
-                borderRadius: "3px",
-                background: "#25488A",
+                opacity: ".8",
               }}
-            />
+            >
+              {"S"}
+            </span>
             <span
               style={{
-                width: "5px",
-                height: "5px",
-                borderRadius: "3px",
-                background: "#25488A",
+                fontSize: "20px",
+                fontWeight: "800",
+                lineHeight: "26px",
               }}
-            />
+            >
+              {"29"}
+            </span>
             <span
               style={{
-                width: "5px",
+                display: "flex",
+                gap: "4px",
                 height: "5px",
-                borderRadius: "3px",
-                background: "#25488A",
               }}
-            />
-          </span>
-        </div>
-        <div
-          style={{
-            flex: "1",
-            height: "76px",
-            borderRadius: "16px",
-            background: "#fff",
-            color: "#0F1B33",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            fontSize: "12px",
-            fontWeight: "700",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-            lineHeight: "16px",
-          }}
-        >
-          <span
+            >
+              <span
+                style={{
+                  width: "5px",
+                  height: "5px",
+                  borderRadius: "3px",
+                  background: "#25488A",
+                }}
+              />
+              <span
+                style={{
+                  width: "5px",
+                  height: "5px",
+                  borderRadius: "3px",
+                  background: "#25488A",
+                }}
+              />
+              <span
+                style={{
+                  width: "5px",
+                  height: "5px",
+                  borderRadius: "3px",
+                  background: "#25488A",
+                }}
+              />
+            </span>
+          </div>
+          <div
             style={{
-              opacity: ".8",
-            }}
-          >
-            {"M"}
-          </span>
-          <span
-            style={{
-              fontSize: "20px",
-              fontWeight: "800",
-              lineHeight: "26px",
-            }}
-          >
-            {"30"}
-          </span>
-          <span
-            style={{
+              flex: "1",
+              height: "76px",
+              borderRadius: "16px",
+              background: "#fff",
+              color: "#0F1B33",
               display: "flex",
-              gap: "4px",
-              height: "5px",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              fontSize: "12px",
+              fontWeight: "700",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+              lineHeight: "16px",
             }}
           >
             <span
               style={{
-                width: "5px",
-                height: "5px",
-                borderRadius: "3px",
-                background: "#25488A",
+                opacity: ".8",
               }}
-            />
-          </span>
-        </div>
-        <div
-          style={{
-            flex: "1",
-            height: "76px",
-            borderRadius: "16px",
-            background: "#fff",
-            color: "#0F1B33",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            fontSize: "12px",
-            fontWeight: "700",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-            lineHeight: "16px",
-          }}
-        >
-          <span
+            >
+              {"M"}
+            </span>
+            <span
+              style={{
+                fontSize: "20px",
+                fontWeight: "800",
+                lineHeight: "26px",
+              }}
+            >
+              {"30"}
+            </span>
+            <span
+              style={{
+                display: "flex",
+                gap: "4px",
+                height: "5px",
+              }}
+            >
+              <span
+                style={{
+                  width: "5px",
+                  height: "5px",
+                  borderRadius: "3px",
+                  background: "#25488A",
+                }}
+              />
+            </span>
+          </div>
+          <div
             style={{
-              opacity: ".8",
-            }}
-          >
-            {"T"}
-          </span>
-          <span
-            style={{
-              fontSize: "20px",
-              fontWeight: "800",
-              lineHeight: "26px",
-            }}
-          >
-            {"1"}
-          </span>
-          <span
-            style={{
+              flex: "1",
+              height: "76px",
+              borderRadius: "16px",
+              background: "#fff",
+              color: "#0F1B33",
               display: "flex",
-              gap: "4px",
-              height: "5px",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              fontSize: "12px",
+              fontWeight: "700",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+              lineHeight: "16px",
             }}
           >
             <span
               style={{
-                width: "5px",
-                height: "5px",
-                borderRadius: "3px",
-                background: "#25488A",
+                opacity: ".8",
               }}
-            />
+            >
+              {"T"}
+            </span>
             <span
               style={{
-                width: "5px",
-                height: "5px",
-                borderRadius: "3px",
-                background: "#25488A",
+                fontSize: "20px",
+                fontWeight: "800",
+                lineHeight: "26px",
               }}
-            />
-          </span>
-        </div>
-        <div
-          style={{
-            flex: "1",
-            height: "76px",
-            borderRadius: "16px",
-            background: "#14284B",
-            color: "#fff",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            fontSize: "12px",
-            fontWeight: "700",
-            lineHeight: "16px",
-          }}
-        >
-          <span
+            >
+              {"1"}
+            </span>
+            <span
+              style={{
+                display: "flex",
+                gap: "4px",
+                height: "5px",
+              }}
+            >
+              <span
+                style={{
+                  width: "5px",
+                  height: "5px",
+                  borderRadius: "3px",
+                  background: "#25488A",
+                }}
+              />
+              <span
+                style={{
+                  width: "5px",
+                  height: "5px",
+                  borderRadius: "3px",
+                  background: "#25488A",
+                }}
+              />
+            </span>
+          </div>
+          <div
             style={{
-              opacity: ".8",
-            }}
-          >
-            {"W"}
-          </span>
-          <span
-            style={{
-              fontSize: "20px",
-              fontWeight: "800",
-              lineHeight: "26px",
-            }}
-          >
-            {"2"}
-          </span>
-          <span
-            style={{
+              flex: "1",
+              height: "76px",
+              borderRadius: "16px",
+              background: "#14284B",
+              color: "#fff",
               display: "flex",
-              gap: "4px",
-              height: "5px",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              fontSize: "12px",
+              fontWeight: "700",
+              lineHeight: "16px",
             }}
           >
             <span
               style={{
-                width: "5px",
-                height: "5px",
-                borderRadius: "3px",
-                background: "#F0B94D",
+                opacity: ".8",
               }}
-            />
+            >
+              {"W"}
+            </span>
             <span
               style={{
-                width: "5px",
-                height: "5px",
-                borderRadius: "3px",
-                background: "#F0B94D",
+                fontSize: "20px",
+                fontWeight: "800",
+                lineHeight: "26px",
               }}
-            />
-          </span>
-        </div>
-        <div
-          style={{
-            flex: "1",
-            height: "76px",
-            borderRadius: "16px",
-            background: "#fff",
-            color: "#0F1B33",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            fontSize: "12px",
-            fontWeight: "700",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-            lineHeight: "16px",
-          }}
-        >
-          <span
+            >
+              {"2"}
+            </span>
+            <span
+              style={{
+                display: "flex",
+                gap: "4px",
+                height: "5px",
+              }}
+            >
+              <span
+                style={{
+                  width: "5px",
+                  height: "5px",
+                  borderRadius: "3px",
+                  background: "#F0B94D",
+                }}
+              />
+              <span
+                style={{
+                  width: "5px",
+                  height: "5px",
+                  borderRadius: "3px",
+                  background: "#F0B94D",
+                }}
+              />
+            </span>
+          </div>
+          <div
             style={{
-              opacity: ".8",
-            }}
-          >
-            {"T"}
-          </span>
-          <span
-            style={{
-              fontSize: "20px",
-              fontWeight: "800",
-              lineHeight: "26px",
-            }}
-          >
-            {"3"}
-          </span>
-          <span
-            style={{
+              flex: "1",
+              height: "76px",
+              borderRadius: "16px",
+              background: "#fff",
+              color: "#0F1B33",
               display: "flex",
-              gap: "4px",
-              height: "5px",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              fontSize: "12px",
+              fontWeight: "700",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+              lineHeight: "16px",
             }}
           >
             <span
               style={{
-                width: "5px",
-                height: "5px",
-                borderRadius: "3px",
-                background: "#25488A",
+                opacity: ".8",
               }}
-            />
-          </span>
-        </div>
-        <div
-          style={{
-            flex: "1",
-            height: "76px",
-            borderRadius: "16px",
-            background: "#fff",
-            color: "#0F1B33",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            fontSize: "12px",
-            fontWeight: "700",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-            lineHeight: "16px",
-          }}
-        >
-          <span
+            >
+              {"T"}
+            </span>
+            <span
+              style={{
+                fontSize: "20px",
+                fontWeight: "800",
+                lineHeight: "26px",
+              }}
+            >
+              {"3"}
+            </span>
+            <span
+              style={{
+                display: "flex",
+                gap: "4px",
+                height: "5px",
+              }}
+            >
+              <span
+                style={{
+                  width: "5px",
+                  height: "5px",
+                  borderRadius: "3px",
+                  background: "#25488A",
+                }}
+              />
+            </span>
+          </div>
+          <div
             style={{
-              opacity: ".8",
-            }}
-          >
-            {"F"}
-          </span>
-          <span
-            style={{
-              fontSize: "20px",
-              fontWeight: "800",
-              lineHeight: "26px",
-            }}
-          >
-            {"4"}
-          </span>
-          <span
-            style={{
+              flex: "1",
+              height: "76px",
+              borderRadius: "16px",
+              background: "#fff",
+              color: "#0F1B33",
               display: "flex",
-              gap: "4px",
-              height: "5px",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              fontSize: "12px",
+              fontWeight: "700",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+              lineHeight: "16px",
             }}
           >
             <span
               style={{
-                width: "5px",
+                opacity: ".8",
+              }}
+            >
+              {"F"}
+            </span>
+            <span
+              style={{
+                fontSize: "20px",
+                fontWeight: "800",
+                lineHeight: "26px",
+              }}
+            >
+              {"4"}
+            </span>
+            <span
+              style={{
+                display: "flex",
+                gap: "4px",
                 height: "5px",
-                borderRadius: "3px",
-                background: "#25488A",
+              }}
+            >
+              <span
+                style={{
+                  width: "5px",
+                  height: "5px",
+                  borderRadius: "3px",
+                  background: "#25488A",
+                }}
+              />
+            </span>
+          </div>
+          <div
+            style={{
+              flex: "1",
+              height: "76px",
+              borderRadius: "16px",
+              background: "#fff",
+              color: "#0F1B33",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              fontSize: "12px",
+              fontWeight: "700",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+              lineHeight: "16px",
+            }}
+          >
+            <span
+              style={{
+                opacity: ".8",
+              }}
+            >
+              {"S"}
+            </span>
+            <span
+              style={{
+                fontSize: "20px",
+                fontWeight: "800",
+                lineHeight: "26px",
+              }}
+            >
+              {"5"}
+            </span>
+            <span
+              style={{
+                display: "flex",
+                gap: "4px",
+                height: "5px",
               }}
             />
-          </span>
-        </div>
-        <div
-          style={{
-            flex: "1",
-            height: "76px",
-            borderRadius: "16px",
-            background: "#fff",
-            color: "#0F1B33",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            fontSize: "12px",
-            fontWeight: "700",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-            lineHeight: "16px",
-          }}
-        >
-          <span
-            style={{
-              opacity: ".8",
-            }}
-          >
-            {"S"}
-          </span>
-          <span
-            style={{
-              fontSize: "20px",
-              fontWeight: "800",
-              lineHeight: "26px",
-            }}
-          >
-            {"5"}
-          </span>
-          <span
-            style={{
-              display: "flex",
-              gap: "4px",
-              height: "5px",
-            }}
-          />
-        </div>
+          </div>
+          </>
+        )}
       </div>
       <div
         style={{
@@ -546,133 +556,173 @@ export default function WeekScreen() {
           overflow: "hidden",
         }}
       >
-        <div
-          style={{
-            background: "#FFF1D2",
-            borderRadius: "24px",
-            padding: "12px",
-            marginBottom: "16px",
-            display: "flex",
-            gap: "12px",
-            alignItems: "center",
-          }}
-        >
+        {slots?.["week-list"] ?? (
+          <>
           <div
             style={{
-              width: "40px",
-              height: "40px",
-              borderRadius: "20px",
-              background: "#F0B94D",
+              background: "#FFF1D2",
+              borderRadius: "24px",
+              padding: "12px",
+              marginBottom: "16px",
               display: "flex",
+              gap: "12px",
               alignItems: "center",
-              justifyContent: "center",
-              flex: "none",
-            }}
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#0F1B33"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                d="M12 3l10 18H2z"
-              />
-              <path
-                d="M12 10v5M12 18h.01"
-              />
-            </svg>
-          </div>
-          <div
-            style={{
-              flex: "1",
             }}
           >
             <div
               style={{
+                width: "40px",
+                height: "40px",
+                borderRadius: "20px",
+                background: "#F0B94D",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flex: "none",
+              }}
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#0F1B33"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 3l10 18H2z"
+                />
+                <path
+                  d="M12 10v5M12 18h.01"
+                />
+              </svg>
+            </div>
+            <div
+              style={{
+                flex: "1",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: "14px",
+                  lineHeight: "20px",
+                  fontWeight: "800",
+                  color: "#6B4500",
+                }}
+              >
+                {"Papa has two things at 4:00 PM"}
+              </div>
+              <div
+                style={{
+                  fontSize: "14px",
+                  lineHeight: "20px",
+                  color: "#6B4500",
+                }}
+              >
+                {"Say \"move the dentist\" to fix it."}
+              </div>
+            </div>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              padding: "12px",
+              marginBottom: "10px",
+              background: "#fff",
+              borderRadius: "24px",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+            }}
+          >
+            <div
+              style={{
+                width: "40px",
+                height: "40px",
+                borderRadius: "20px",
+                background: "#D6E4FA",
+                color: "#1D4E9E",
                 fontSize: "14px",
-                lineHeight: "20px",
                 fontWeight: "800",
-                color: "#6B4500",
-              }}
-            >
-              {"Papa has two things at 4:00 PM"}
-            </div>
-            <div
-              style={{
-                fontSize: "14px",
-                lineHeight: "20px",
-                color: "#6B4500",
-              }}
-            >
-              {"Say \"move the dentist\" to fix it."}
-            </div>
-          </div>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            padding: "12px",
-            marginBottom: "10px",
-            background: "#fff",
-            borderRadius: "24px",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-          }}
-        >
-          <div
-            style={{
-              width: "40px",
-              height: "40px",
-              borderRadius: "20px",
-              background: "#D6E4FA",
-              color: "#1D4E9E",
-              fontSize: "14px",
-              fontWeight: "800",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flex: "none",
-              lineHeight: "20px",
-            }}
-          >
-            {"P"}
-          </div>
-          <div
-            style={{
-              flex: "1",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "16px",
-                lineHeight: "24px",
-                fontWeight: "700",
-              }}
-            >
-              {"Dentist"}
-            </div>
-            <div
-              style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "8px",
-                marginTop: "4px",
-                fontSize: "14px",
-                color: "#5B6579",
-                fontWeight: "500",
+                justifyContent: "center",
+                flex: "none",
                 lineHeight: "20px",
               }}
             >
+              {"P"}
+            </div>
+            <div
+              style={{
+                flex: "1",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: "16px",
+                  lineHeight: "24px",
+                  fontWeight: "700",
+                }}
+              >
+                {"Dentist"}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  marginTop: "4px",
+                  fontSize: "14px",
+                  color: "#5B6579",
+                  fontWeight: "500",
+                  lineHeight: "20px",
+                }}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#5B6579"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="9"
+                  />
+                  <path
+                    d="M12 7v5l3 2"
+                  />
+                </svg>
+                {"Wed, 4:00 PM"}
+              </div>
+            </div>
+            <button
+              aria-label="Mark Dentist done"
+              style={{
+                width: "44px",
+                height: "44px",
+                borderRadius: "22px",
+                border: "2px solid #E3E7F0",
+                background: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+              }}
+              type="button"
+            >
               <svg
-                width="16"
-                height="16"
+                width="20"
+                height="20"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="#5B6579"
@@ -681,109 +731,109 @@ export default function WeekScreen() {
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="9"
-                />
                 <path
-                  d="M12 7v5l3 2"
+                  d="M5 12l5 5 9-10"
                 />
               </svg>
-              {"Wed, 4:00 PM"}
-            </div>
+            </button>
           </div>
-          <button
-            aria-label="Mark Dentist done"
+          <div
             style={{
-              width: "44px",
-              height: "44px",
-              borderRadius: "22px",
-              border: "2px solid #E3E7F0",
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              padding: "12px",
+              marginBottom: "10px",
               background: "#fff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-            }}
-            type="button"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#5B6579"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                d="M5 12l5 5 9-10"
-              />
-            </svg>
-          </button>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            padding: "12px",
-            marginBottom: "10px",
-            background: "#fff",
-            borderRadius: "24px",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-          }}
-        >
-          <div
-            style={{
-              width: "40px",
-              height: "40px",
-              borderRadius: "20px",
-              background: "#D6E4FA",
-              color: "#1D4E9E",
-              fontSize: "14px",
-              fontWeight: "800",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flex: "none",
-              lineHeight: "20px",
-            }}
-          >
-            {"P"}
-          </div>
-          <div
-            style={{
-              flex: "1",
+              borderRadius: "24px",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
             }}
           >
             <div
               style={{
-                fontSize: "16px",
-                lineHeight: "24px",
-                fontWeight: "700",
-              }}
-            >
-              {"Parent meeting"}
-            </div>
-            <div
-              style={{
+                width: "40px",
+                height: "40px",
+                borderRadius: "20px",
+                background: "#D6E4FA",
+                color: "#1D4E9E",
+                fontSize: "14px",
+                fontWeight: "800",
                 display: "flex",
                 alignItems: "center",
-                gap: "8px",
-                marginTop: "4px",
-                fontSize: "14px",
-                color: "#5B6579",
-                fontWeight: "500",
+                justifyContent: "center",
+                flex: "none",
                 lineHeight: "20px",
               }}
             >
+              {"P"}
+            </div>
+            <div
+              style={{
+                flex: "1",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: "16px",
+                  lineHeight: "24px",
+                  fontWeight: "700",
+                }}
+              >
+                {"Parent meeting"}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  marginTop: "4px",
+                  fontSize: "14px",
+                  color: "#5B6579",
+                  fontWeight: "500",
+                  lineHeight: "20px",
+                }}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#5B6579"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="9"
+                  />
+                  <path
+                    d="M12 7v5l3 2"
+                  />
+                </svg>
+                {"Wed, 4:00 PM"}
+              </div>
+            </div>
+            <button
+              aria-label="Mark Parent meeting done"
+              style={{
+                width: "44px",
+                height: "44px",
+                borderRadius: "22px",
+                border: "2px solid #E3E7F0",
+                background: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+              }}
+              type="button"
+            >
               <svg
-                width="16"
-                height="16"
+                width="20"
+                height="20"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="#5B6579"
@@ -792,50 +842,14 @@ export default function WeekScreen() {
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="9"
-                />
                 <path
-                  d="M12 7v5l3 2"
+                  d="M5 12l5 5 9-10"
                 />
               </svg>
-              {"Wed, 4:00 PM"}
-            </div>
+            </button>
           </div>
-          <button
-            aria-label="Mark Parent meeting done"
-            style={{
-              width: "44px",
-              height: "44px",
-              borderRadius: "22px",
-              border: "2px solid #E3E7F0",
-              background: "#fff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-            }}
-            type="button"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#5B6579"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                d="M5 12l5 5 9-10"
-              />
-            </svg>
-          </button>
-        </div>
+          </>
+        )}
       </div>
       <div
         style={{

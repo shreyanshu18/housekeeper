@@ -107,6 +107,8 @@ function describe(outcome: Outcome, now: Date, actions: UndoActions): Feedback {
     }
     case "delete":
       return { text: "Are you sure?", undo: null };
+    case "show":
+      return { text: "Opening that day", undo: null };
     case "unclear":
       return { text: "Didn't catch that. Try again.", undo: null };
   }
@@ -133,8 +135,8 @@ export default function SpeakScreen() {
     (utterance: string) => {
       cancelFinish();
       const outcome = capture(utterance);
-      // Deleting always asks first, and only from a screen the person is still on.
-      if (outcome.kind === "delete") {
+      // Deleting always asks first, and a question opens its day; both only from a screen the person is still on.
+      if (outcome.kind === "delete" || outcome.kind === "show") {
         if (mountedRef.current) {
           navigate(routeFor(outcome));
         }

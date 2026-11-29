@@ -43,6 +43,8 @@ export interface TasksValue {
   readonly tasks: readonly Task[];
   readonly members: readonly string[];
   readonly lastSavedIds: readonly string[];
+  /** When the last sentence was saved in this session, or null. Not kept across reloads. */
+  readonly lastSavedAt: number | null;
   /** The family member this account is, or null if not chosen yet. */
   readonly me: string | null;
   readonly setMe: (name: string | null) => void;
@@ -76,6 +78,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
   const [local, setLocal] = useState<LocalState | null>(null);
   const [status, setStatus] = useState<SyncStatus>("local");
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const [me, setMeState] = useState<string | null>(null);
   const [prefs, setPrefsState] = useState<Preferences>(DEFAULT_PREFERENCES);
 
@@ -249,6 +252,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       }
       const next = addTasks(base, inputs, now.getTime());
       commit(next);
+      setLastSavedAt(Date.now());
       return visibleTasks(next).filter((task) => next.lastSavedIds.includes(task.id));
     },
     [commit, members, me],
@@ -328,6 +332,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       tasks,
       members,
       lastSavedIds: local?.lastSavedIds ?? [],
+      lastSavedAt,
       me,
       setMe,
       prefs,
@@ -344,7 +349,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       undoLastSaved,
       syncNow,
     }),
-    [local, session, status, lastSyncedAt, tasks, members, me, setMe, prefs, updatePrefs, addMember, removeMember, setOwner, setDue, getTask, captureSentence, toggleDone, updateRepeat, removeTask, undoLastSaved, syncNow],
+    [local, session, status, lastSyncedAt, lastSavedAt, tasks, members, me, setMe, prefs, updatePrefs, addMember, removeMember, setOwner, setDue, getTask, captureSentence, toggleDone, updateRepeat, removeTask, undoLastSaved, syncNow],
   );
 
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;

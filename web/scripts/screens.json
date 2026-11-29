@@ -290,22 +290,68 @@
   {
     "file": "Week",
     "path": "/week",
-    "title": "Week view"
+    "title": "Week view",
+    "slots": [
+      {
+        "name": "week-days",
+        "match": "padding:12px 12px 0;display:flex;gap:4px"
+      },
+      {
+        "name": "week-list",
+        "match": "flex:1;padding:24px 24px 0;overflow:hidden"
+      }
+    ]
   },
   {
     "file": "Suggestion",
     "path": "/suggestion",
-    "title": "Suggestion"
+    "title": "Suggestion",
+    "slots": [
+      {
+        "name": "suggestion-sheet",
+        "match": "padding:0 8px"
+      }
+    ]
   },
   {
     "file": "Summary",
     "path": "/summary",
-    "title": "Morning summary"
+    "title": "Morning summary",
+    "slots": [
+      {
+        "name": "summary-head",
+        "match": "padding:56px 24px 0"
+      },
+      {
+        "name": "listen",
+        "match": "margin:20px 24px 0;border-radius:24px;padding:20px"
+      },
+      {
+        "name": "summary-body",
+        "match": "flex:1;padding:20px 24px 0"
+      }
+    ]
   },
   {
     "file": "Reminder",
     "path": "/reminder",
-    "title": "Reminder"
+    "title": "Reminder",
+    "slots": [
+      {
+        "name": "reminder-clock",
+        "match": "padding:96px 0 0;text-align:center"
+      },
+      {
+        "name": "notification",
+        "match": "background:rgba(255,255,255,.88);border-radius:24px;padding:12px"
+      }
+    ],
+    "actions": [
+      {
+        "name": "open",
+        "match": "position:absolute;top:0;left:0;right:0;bottom:0"
+      }
+    ]
   },
   {
     "file": "Family",

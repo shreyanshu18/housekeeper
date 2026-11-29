@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dayKey, dayLabel, monthLabel, tasksForDay, weekDays } from "./day";
+import { addDays, dayKey, dayLabel, firstClash, monthLabel, tasksForDay, weekDays } from "./day";
 import type { Task } from "./task";
 
 const NOW = new Date(2026, 10, 29, 10, 0);
@@ -29,6 +29,23 @@ describe("dayLabel", () => {
 
   it("gives other days a short date", () => {
     expect(dayLabel("2026-12-03", NOW)).toBe("Thu 3 Dec");
+  });
+});
+
+describe("firstClash", () => {
+  const four = new Date(2026, 11, 2, 16, 0).getTime();
+  const owned = (id: string, owner: string, dueAt: number, doneAt: number | null = null): Task => ({ ...task(id, dueAt, doneAt), owner });
+
+  it("finds one person with two open things at the same time", () => {
+    const clash = firstClash([owned("dentist", "Papa", four), owned("meeting", "Papa", four), owned("milk", "Rohan", four)]);
+    expect(clash?.owner).toBe("Papa");
+    expect(clash?.tasks.map((t) => t.id)).toEqual(["dentist", "meeting"]);
+  });
+
+  it("ignores different people, different times and finished tasks", () => {
+    expect(firstClash([owned("a", "Papa", four), owned("b", "Mum", four)])).toBeNull();
+    expect(firstClash([owned("a", "Papa", four), owned("b", "Papa", four + 60_000)])).toBeNull();
+    expect(firstClash([owned("a", "Papa", four), owned("b", "Papa", four, four)])).toBeNull();
   });
 });
 

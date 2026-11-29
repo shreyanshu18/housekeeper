@@ -2,6 +2,7 @@
 import { useLocation } from "react-router-dom";
 import { usualOwner } from "../domain/assign";
 import { parseCommand } from "../domain/commands";
+import { dayKey } from "../domain/day";
 import { hasHinglishTarget } from "../domain/hinglish";
 import { polishUtterance } from "../domain/polish";
 import type { Repeat, Task } from "../domain/task";
@@ -16,6 +17,8 @@ export type Outcome =
   | { readonly kind: "moved"; readonly task: Task; readonly dueAt: number; readonly previous: number | null }
   | { readonly kind: "repeated"; readonly task: Task; readonly repeat: Repeat; readonly previous: Repeat }
   | { readonly kind: "delete"; readonly task: Task }
+  /** "What's on Thursday?": open that day ("YYYY-MM-DD") in the Week view. */
+  | { readonly kind: "show"; readonly day: string }
   | { readonly kind: "unclear" };
 
 /** The screen a typed sentence leads to. */
@@ -25,6 +28,8 @@ export function routeFor(outcome: Outcome): string {
       return outcome.needsOwner !== null ? `/speak/clarify?id=${encodeURIComponent(outcome.needsOwner.id)}` : "/speak/saved";
     case "delete":
       return `/task/delete?id=${encodeURIComponent(outcome.task.id)}`;
+    case "show":
+      return `/week?day=${outcome.day}`;
     case "done":
     case "assigned":
     case "moved":
@@ -44,8 +49,9 @@ export function routeFor(outcome: Outcome): string {
 export function useCapture(): (sentence: string) => Outcome {
   const { tasks, members, me, lastSavedIds, captureSentence, toggleDone, setOwner, setDue, updateRepeat } = useTasks();
   const location = useLocation();
-  // On a task's own screen, "this" means that task.
-  const currentTaskId = location.pathname === "/task" ? new URLSearchParams(location.search).get("id") : null;
+  // On a task's own screen, or when replying to a reminder by voice, "this" means that task.
+  const query = new URLSearchParams(location.search);
+  const currentTaskId = location.pathname === "/task" ? query.get("id") : location.pathname === "/speak" ? query.get("task") : null;
 
   return useCallback(
     (sentence: string): Outcome => {
@@ -74,6 +80,8 @@ export function useCapture(): (sentence: string) => Outcome {
         case "repeat":
           updateRepeat(command.task.id, command.repeat);
           return { kind: "repeated", task: command.task, repeat: command.repeat, previous: command.task.repeat };
+        case "show":
+          return { kind: "show", day: dayKey(new Date(command.at)) };
         default:
           break;
       }

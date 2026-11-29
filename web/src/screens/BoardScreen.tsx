@@ -1,5 +1,5 @@
-﻿import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+﻿import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import GeneratedBoard from "../design/generated/Board";
 import { colors, shadows } from "../design/tokens";
 import { CheckIcon, ClockIcon } from "../components/icons";
@@ -7,6 +7,9 @@ import { addDays, dayKey, dayLabel, monthLabel, tasksForDay, weekDays } from "..
 import { formatClock, formatDue } from "../domain/format";
 import type { Task } from "../domain/task";
 import { listNames, ownerInitial, ownerTone } from "../domain/owners";
+import { leastBusyMember, unassignedOpen } from "../domain/assign";
+import { dueSoon, inQuietHours } from "../domain/reminders";
+import { GoldNote, SparkleIcon } from "./designBits";
 import { useAuth } from "../store/auth";
 import { useTasks } from "../store/tasks";
 
@@ -175,6 +178,23 @@ function ScopeSwitch({ value, onChange }: { readonly value: Scope; readonly onCh
   );
 }
 
+/** A small note kept on this phone; reading or writing it never breaks the board. */
+function readNote(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeNote(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Private windows may refuse storage; the reminder may then show again, which is harmless.
+  }
+}
+
 /** How long, in seconds, the saved bar offers Undo on the board after a save. */
 const UNDO_SECONDS = 10;
 
@@ -214,20 +234,7 @@ function WeekStrip({
   readonly hasTasks: (key: string) => boolean;
   readonly onChange: (key: string) => void;
 }) {
-  const pickerRef = useRef<HTMLInputElement>(null);
   const days = weekDays(day);
-
-  function openPicker() {
-    const input = pickerRef.current;
-    if (input === null) {
-      return;
-    }
-    try {
-      input.showPicker();
-    } catch {
-      input.focus();
-    }
-  }
 
   return (
     <>
@@ -235,29 +242,13 @@ function WeekStrip({
         <button type="button" aria-label="Previous week" onClick={() => onChange(addDays(day, -7))} style={weekArrow}>
           ‹
         </button>
-        <div style={{ position: "relative" }}>
-          <button
-            type="button"
-            onClick={openPicker}
-            aria-label={`${monthLabel(days)}. Choose a date`}
-            style={{ border: 0, background: "transparent", padding: 0, fontSize: "14px", fontWeight: 800, lineHeight: "20px", color: "#0F1B33", fontFamily: "inherit", cursor: "pointer" }}
-          >
-            {monthLabel(days)}
-          </button>
-          <input
-            ref={pickerRef}
-            type="date"
-            tabIndex={-1}
-            aria-hidden="true"
-            value={day}
-            onChange={(event) => {
-              if (event.target.value) {
-                onChange(event.target.value);
-              }
-            }}
-            style={{ position: "absolute", left: 0, bottom: 0, width: "1px", height: "1px", opacity: 0, pointerEvents: "none", border: 0, padding: 0 }}
-          />
-        </div>
+        <Link
+          to={`/week?day=${day}`}
+          aria-label={`${monthLabel(days)}. Open the week view`}
+          style={{ fontSize: "14px", fontWeight: 800, lineHeight: "20px", color: "#0F1B33", textDecoration: "none" }}
+        >
+          {monthLabel(days)}
+        </Link>
         <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
           {days.includes(today) ? null : (
             <button type="button" onClick={() => onChange(today)} style={{ ...weekArrow, width: "auto", padding: "0 10px", fontSize: "12px", fontWeight: 800 }}>
@@ -312,10 +303,15 @@ function WeekStrip({
 
 /** The design's Board, with live tasks, progress and greeting. */
 export default function BoardScreen() {
-  const { tasks, toggleDone, me, setMe, members, lastSavedIds, undoLastSaved } = useTasks();
+  const { tasks, toggleDone, me, setMe, members, lastSavedIds, lastSavedAt, undoLastSaved, prefs } = useTasks();
   const { session } = useAuth();
+  const navigate = useNavigate();
+  const username = session?.username ?? null;
   // A save from the voice or typing screen can be undone here for a short time.
-  const [secondsLeft, setSecondsLeft] = useState(lastSavedIds.length > 0 ? UNDO_SECONDS : 0);
+  // Only a save made moments ago can be undone here; older saves do not bring the bar back.
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    lastSavedAt !== null && lastSavedIds.length > 0 ? Math.max(0, UNDO_SECONDS - Math.floor((Date.now() - lastSavedAt) / 1000)) : 0,
+  );
   useEffect(() => {
     if (secondsLeft <= 0) {
       return undefined;
@@ -324,6 +320,37 @@ export default function BoardScreen() {
     return () => window.clearTimeout(timer);
   }, [secondsLeft]);
   const undoOpen = secondsLeft > 0;
+
+  // The app speaks first: a reminder when something is due within 15 minutes, and the
+  // morning summary the first time the Board opens each morning. Not while Undo is offered.
+  useEffect(() => {
+    if (username === null || undoOpen) {
+      return undefined;
+    }
+    const check = () => {
+      const now = new Date();
+      if (prefs.remindersOn && !inQuietHours(now, prefs.quietFrom, prefs.quietTo)) {
+        const remindedKey = `housekeeper.reminded.${username}`;
+        const reminded = new Set((readNote(remindedKey) ?? "").split(",").filter(Boolean));
+        const due = dueSoon(tasks, now.getTime(), 15).find((task) => !reminded.has(task.id));
+        if (due !== undefined) {
+          writeNote(remindedKey, [...reminded, due.id].slice(-50).join(","));
+          navigate(`/reminder?id=${encodeURIComponent(due.id)}`);
+          return;
+        }
+      }
+      if (prefs.morningSummaryOn && now.getHours() >= 5 && now.getHours() < 12) {
+        const summaryKey = `housekeeper.summary.${username}`;
+        if (readNote(summaryKey) !== dayKey(now)) {
+          writeNote(summaryKey, dayKey(now));
+          navigate("/summary");
+        }
+      }
+    };
+    check();
+    const timer = window.setInterval(check, 60_000);
+    return () => window.clearInterval(timer);
+  }, [username, undoOpen, tasks, prefs, navigate]);
   const savedOwners = [
     ...new Set(
       tasks
@@ -344,6 +371,10 @@ export default function BoardScreen() {
   const day = chosenDay ?? today;
   const dayTasks = sortForBoard(tasksForDay(tasks, day, now));
   const shown = scope === "mine" && me !== null ? dayTasks.filter((task) => task.owner === me) : dayTasks;
+  // The design's suggestion card: a task nobody has, offered to the person with the lightest day.
+  const waiting = unassignedOpen(tasks)[0];
+  const lightest = waiting !== undefined ? leastBusyMember(tasks, members) : null;
+  const suggestion = waiting !== undefined && lightest !== null ? { task: waiting, person: lightest } : null;
   // The calendar's dots follow the Everyone / Mine choice.
   const scopedTasks = scope === "mine" && me !== null ? tasks.filter((task) => task.owner === me) : tasks;
   const total = dayTasks.length;
@@ -417,6 +448,15 @@ export default function BoardScreen() {
                   ))}
                 </div>
               </div>
+            ) : null}
+            {suggestion !== null ? (
+              <Link to="/suggestion" style={{ display: "block", textDecoration: "none" }}>
+                <GoldNote
+                  icon={<SparkleIcon />}
+                  title={`"${suggestion.task.title}" has no owner`}
+                  line={`Give it to ${suggestion.person}? Tap to decide.`}
+                />
+              </Link>
             ) : null}
             {scope === "mine" && me === null ? (
               <div style={emptyNote}>Pick your name above to see your tasks.</div>

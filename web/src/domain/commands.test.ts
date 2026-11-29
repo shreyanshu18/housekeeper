@@ -126,6 +126,13 @@ describe("parseCommand", () => {
     expect(parseCommand("Change the bulb to LED", TASKS)).toEqual({ kind: "none" });
   });
 
+  it("opens a day when asked what is on it", () => {
+    const now = new Date(2026, 10, 30, 10, 0);
+    const command = parseCommand("What's on Thursday?", TASKS, [], null, { now });
+    expect(command.kind).toBe("show");
+    expect(command.kind === "show" ? new Date(command.at).toDateString() : "").toBe(new Date(2026, 11, 3).toDateString());
+  });
+
   it("treats other sentences as new tasks", () => {
     expect(parseCommand("Buy eggs tomorrow", TASKS)).toEqual({ kind: "none" });
   });
