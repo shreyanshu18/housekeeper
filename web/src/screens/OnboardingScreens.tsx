@@ -168,7 +168,8 @@ export function InviteAutoScreen() {
     let url: string;
     try {
       // One link per person, reused if Send is tapped again.
-      url = links[member] ?? `${window.location.origin}/join/${await api.createFamilyInvite(session.key)}`;
+      // The link carries their name, so joining sets who they are.
+      url = links[member] ?? `${window.location.origin}/join/${await api.createFamilyInvite(session.key, member)}`;
       setLinks((current) => ({ ...current, [member]: url }));
     } catch {
       mark(member, "failed");
@@ -216,7 +217,7 @@ export function InviteAutoScreen() {
                   ? `Link copied. Paste it in a message to ${member}.`
                   : status === "failed"
                     ? "Couldn't make a link. Try again."
-                    : "One link, just for them";
+                    : "Link opens with their name ready";
               return (
                 <div key={member} style={designCard}>
                   <MemberAvatar name={member} />

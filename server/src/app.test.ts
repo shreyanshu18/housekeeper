@@ -426,6 +426,44 @@ describe("family members", () => {
     }
   });
 
+  test("a named invitation joins the family list, and every member shares that list", async () => {
+    const harness = await start({ createsPerHour: 1000, signInsPerMinute: 1000 });
+    try {
+      const owner = (await (await post(harness.base, "/v1/accounts", { username: "named_owner", password: "secret123" })).json()) as { key: string };
+      const set = await fetch(`${harness.base}/v1/members`, {
+        method: "PUT",
+        headers: { authorization: `Bearer ${owner.key}`, "content-type": "application/json" },
+        body: JSON.stringify({ members: ["Papa", "Mum", "papa", "  Dadi  "] }),
+      });
+      assert.equal(set.status, 200);
+      assert.deepEqual(((await set.json()) as { members: string[] }).members, ["Papa", "Mum", "Dadi"]);
+
+      const { token } = (await (await post(harness.base, "/v1/family-invites", { name: "Rohan" }, owner.key)).json()) as { token: string };
+      const preview = (await (await fetch(`${harness.base}/v1/family-invites/${token}`)).json()) as { memberName: string | null };
+      assert.equal(preview.memberName, "Rohan");
+
+      const member = (await (await post(harness.base, `/v1/family-invites/${token}/join`, { username: "rohan_s", password: "secret456" })).json()) as { key: string };
+      const list = (await (await fetch(`${harness.base}/v1/members`, { headers: { authorization: `Bearer ${member.key}` } })).json()) as {
+        members: string[];
+        family: string | null;
+      };
+      assert.deepEqual(list.members, ["Papa", "Mum", "Dadi", "Rohan"]);
+      // Every member sees the family by the name of the account that made it.
+      assert.equal(list.family, "named_owner");
+
+      // A name that is too long, or not a list, is refused.
+      const bad = await fetch(`${harness.base}/v1/members`, {
+        method: "PUT",
+        headers: { authorization: `Bearer ${member.key}`, "content-type": "application/json" },
+        body: JSON.stringify({ members: ["x".repeat(30)] }),
+      });
+      assert.equal(bad.status, 400);
+      assert.equal((await fetch(`${harness.base}/v1/members`)).status, 401);
+    } finally {
+      await stop(harness);
+    }
+  });
+
   test("an invitation expires, and a taken name is refused", async () => {
     let clock = 5_000_000;
     const store = new SyncStore(":memory:");

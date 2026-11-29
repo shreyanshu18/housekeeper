@@ -333,7 +333,9 @@ export default function BoardScreen() {
       if (prefs.remindersOn && !inQuietHours(now, prefs.quietFrom, prefs.quietTo)) {
         const remindedKey = `housekeeper.reminded.${username}`;
         const reminded = new Set((readNote(remindedKey) ?? "").split(",").filter(Boolean));
-        const due = dueSoon(tasks, now.getTime(), 15).find((task) => !reminded.has(task.id));
+        // On each person's phone: their own tasks, and ones nobody has yet.
+        const mineOrOpen = me === null ? tasks : tasks.filter((task) => task.owner === me || task.owner === null);
+        const due = dueSoon(mineOrOpen, now.getTime(), 15).find((task) => !reminded.has(task.id));
         if (due !== undefined) {
           writeNote(remindedKey, [...reminded, due.id].slice(-50).join(","));
           navigate(`/reminder?id=${encodeURIComponent(due.id)}`);
@@ -351,7 +353,7 @@ export default function BoardScreen() {
     check();
     const timer = window.setInterval(check, 60_000);
     return () => window.clearInterval(timer);
-  }, [username, undoOpen, tasks, prefs, navigate]);
+  }, [username, undoOpen, tasks, prefs, navigate, me]);
   const savedOwners = [
     ...new Set(
       tasks
@@ -366,7 +368,8 @@ export default function BoardScreen() {
   // The day shown on the board. Starts on today; the day bar moves it.
   const [chosenDay, setChosenDay] = useState<string | null>(null);
   const unassigned = tasks.filter((task) => task.doneAt === null && task.owner === null).length;
-  const householdName = session ? displayName(session.username) : "";
+  // The family's name is the account that made it, the same on every member's phone.
+  const householdName = displayName(prefs.familyName ?? session?.username ?? "");
   const now = new Date();
   const today = dayKey(now);
   const day = chosenDay ?? today;
@@ -387,7 +390,7 @@ export default function BoardScreen() {
     <GeneratedBoard
       slots={{
         scope: <ScopeSwitch value={scope} onChange={setScope} />,
-        greeting: greeting(now),
+        greeting: me !== null ? `${greeting(now)}, ${me}` : greeting(now),
         "family-name": (
           <Link to="/settings" style={{ color: "inherit", textDecoration: "none" }}>
             {householdName}

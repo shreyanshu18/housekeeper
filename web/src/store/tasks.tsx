@@ -88,6 +88,8 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
   const inFlightRef = useRef<Promise<void> | null>(null);
   const queuedRef = useRef(false);
   const syncAgainRef = useRef<() => Promise<void>>(async () => undefined);
+  // The family list is shared by every phone in the family; it is checked after each task sync.
+  const syncMembersRef = useRef<(key: string) => Promise<void>>(async () => undefined);
 
   const commit = useCallback((next: LocalState | null) => {
     localRef.current = next;
@@ -124,6 +126,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
         commit(rebase(localRef.current, snapshot, result));
         setLastSyncedAt(Date.now());
         setStatus("synced");
+        void syncMembersRef.current(current.key);
       } catch (error) {
         if (error instanceof ApiError && error.kind === "unauthorized") {
           expire();
@@ -283,27 +286,80 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
     [],
   );
 
+  // The latest member list, for the shared-list check that runs after each sync.
+  const prefsMembersRef = useRef<readonly string[]>(prefs.members);
+  const prefsFamilyRef = useRef<string | null>(prefs.familyName);
+  useEffect(() => {
+    prefsMembersRef.current = prefs.members;
+    prefsFamilyRef.current = prefs.familyName;
+  }, [prefs.members, prefs.familyName]);
+
+  /** Sends the family list to the server, so every phone in the family has it. Offline is fine: the next sync merges. */
+  const pushMembers = useCallback(
+    (list: readonly string[]) => {
+      const current = sessionRef.current;
+      if (current !== null) {
+        void api.putMembers(current.key, list).catch(() => undefined);
+      }
+    },
+    [api],
+  );
+
+  // After each task sync: names added on any phone reach this one, and names added here reach the others.
+  useEffect(() => {
+    syncMembersRef.current = async (key: string) => {
+      try {
+        const { members: remote, family } = await api.getMembers(key);
+        if (sessionRef.current?.key !== key) {
+          return;
+        }
+        if (family !== null && family !== prefsFamilyRef.current) {
+          updatePrefs({ familyName: family });
+        }
+        const local = prefsMembersRef.current;
+        const merged = [...remote];
+        for (const name of local) {
+          if (!merged.some((existing) => existing.toLowerCase() === name.toLowerCase())) {
+            merged.push(name);
+          }
+        }
+        if (merged.length !== remote.length) {
+          await api.putMembers(key, merged);
+        }
+        if (merged.join("|") !== local.join("|")) {
+          updatePrefs({ members: merged });
+        }
+      } catch {
+        // Offline or an older server: the list is checked again after the next sync.
+      }
+    };
+  }, [api, updatePrefs]);
+
   const addMember = useCallback(
     (name: string): boolean => {
       const clean = name.trim().replace(/\s+/g, " ").slice(0, 24);
       if (clean.length === 0) {
         return false;
       }
-      const known = new Set([...DEFAULT_MEMBERS, ...prefs.members, ...members]);
-      if (known.has(clean)) {
+      const known = new Set([...DEFAULT_MEMBERS, ...prefs.members, ...members].map((member) => member.toLowerCase()));
+      if (known.has(clean.toLowerCase())) {
         return false;
       }
-      updatePrefs({ members: [...prefs.members, clean] });
+      const next = [...prefs.members, clean];
+      updatePrefs({ members: next });
+      pushMembers(next);
       return true;
     },
-    [members, prefs.members, updatePrefs],
+    [members, prefs.members, updatePrefs, pushMembers],
   );
 
   const removeMember = useCallback(
     (name: string) => {
-      updatePrefs({ members: prefs.members.filter((member) => member !== name) });
+      const next = prefs.members.filter((member) => member !== name);
+      updatePrefs({ members: next });
+      pushMembers(next);
     },
-    [prefs.members, updatePrefs],
+    [prefs.members, updatePrefs, pushMembers],
   );
 
   const setOwner = useCallback(

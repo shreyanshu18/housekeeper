@@ -83,6 +83,53 @@ function parseInvite(body: unknown): { taskId: string; recipient: string } {
   return { taskId: raw.taskId, recipient: raw.recipient.trim() };
 }
 
+const MAX_MEMBERS = 40;
+const MAX_MEMBER_NAME = 24;
+
+/** One family member's name: trimmed, 1 to 24 characters, no control characters. */
+function cleanMemberName(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const name = value.replace(/\s+/g, " ").trim();
+  // eslint-disable-next-line no-control-regex
+  if (name.length === 0 || name.length > MAX_MEMBER_NAME || /[\u0000-\u001f\u007f]/.test(name)) {
+    return null;
+  }
+  return name;
+}
+
+/** The optional name on a family invitation. Absent is fine; present must be a valid name. */
+function parseMemberName(body: { name?: unknown } | null): string | null {
+  if (body === null || body.name === undefined || body.name === null) {
+    return null;
+  }
+  const name = cleanMemberName(body.name);
+  if (name === null) {
+    throw new ValidationError(`name must be 1 to ${MAX_MEMBER_NAME} characters`);
+  }
+  return name;
+}
+
+/** The whole member list for PUT /v1/members, with repeats (any case) removed. */
+function parseMembers(body: unknown): string[] {
+  const raw = (body ?? {}) as { members?: unknown };
+  if (!Array.isArray(raw.members) || raw.members.length > MAX_MEMBERS) {
+    throw new ValidationError(`members must be a list of up to ${MAX_MEMBERS} names`);
+  }
+  const members: string[] = [];
+  for (const value of raw.members) {
+    const name = cleanMemberName(value);
+    if (name === null) {
+      throw new ValidationError(`each member name must be 1 to ${MAX_MEMBER_NAME} characters`);
+    }
+    if (!members.some((existing) => existing.toLowerCase() === name.toLowerCase())) {
+      members.push(name);
+    }
+  }
+  return members;
+}
+
 /** What a receiver may see. It never includes anything else about the account. */
 function inviteView(
   invite: { title: string; owner: string | null; dueAt: number | null; doneAt: number | null; recipient: string; expiresAt: number },
@@ -302,11 +349,36 @@ export function createApp(options: AppOptions): RequestListener {
       if (!createLimiter.allow(address)) {
         throw new HttpError(429, "Too many invitations from this address. Try later.");
       }
+      const memberName = parseMemberName((await readJson(req)) as { name?: unknown } | null);
       const token = randomBytes(18).toString("base64url");
       const invitedBy = store.accountForKey(keyHash) ?? "a family member";
-      store.createFamilyInvite(token, householdId, invitedBy, now(), now() + INVITE_LIFETIME_MS);
+      store.createFamilyInvite(token, householdId, invitedBy, now(), now() + INVITE_LIFETIME_MS, memberName);
+      // The person invited is part of the family from now on, on every phone.
+      if (memberName !== null) {
+        const members = store.getMembers(householdId);
+        if (!members.some((name) => name.toLowerCase() === memberName.toLowerCase())) {
+          store.setMembers(householdId, [...members, memberName]);
+        }
+      }
       send(res, 201, { token });
       return;
+    }
+
+    // The family's member list, the same on every phone in the family.
+    if (url.pathname === "/v1/members") {
+      const { householdId } = authenticate(req);
+      if (method === "GET") {
+        // `family` is the account that made the family, which names it on every phone.
+        send(res, 200, { members: store.getMembers(householdId), family: store.accountsInHousehold(householdId)[0] ?? null });
+        return;
+      }
+      if (method === "PUT") {
+        const members = parseMembers(await readJson(req));
+        store.setMembers(householdId, members);
+        send(res, 200, { members });
+        return;
+      }
+      throw new HttpError(405, "Method not allowed");
     }
 
     const familyMatch = /^\/v1\/family-invites\/([A-Za-z0-9_-]{20,40})(\/join)?$/.exec(url.pathname);
@@ -322,7 +394,7 @@ export function createApp(options: AppOptions): RequestListener {
         if (method !== "GET") {
           throw new HttpError(405, "Method not allowed");
         }
-        send(res, 200, { invitedBy: invite.invitedBy, status, expiresAt: invite.expiresAt });
+        send(res, 200, { invitedBy: invite.invitedBy, memberName: invite.memberName, status, expiresAt: invite.expiresAt });
         return;
       }
       if (method !== "POST") {

@@ -8,7 +8,7 @@ import { useAuth } from "../store/auth";
 
 type Stage =
   | { readonly kind: "loading" }
-  | { readonly kind: "form"; readonly invitedBy: string }
+  | { readonly kind: "form"; readonly invitedBy: string; readonly memberName: string | null }
   | { readonly kind: "closed"; readonly message: string };
 
 /**
@@ -35,7 +35,7 @@ export default function JoinPage() {
           return;
         }
         if (view.status === "open") {
-          setStage({ kind: "form", invitedBy: view.invitedBy });
+          setStage({ kind: "form", invitedBy: view.invitedBy, memberName: view.memberName });
         } else if (view.status === "used") {
           setStage({ kind: "closed", message: "This invitation has already been used. Ask the family for a new one." });
         } else {
@@ -70,7 +70,7 @@ export default function JoinPage() {
     setBusy(true);
     setServerError(null);
     try {
-      await joinFamily(token, name, password);
+      await joinFamily(token, name, password, stage.kind === "form" ? stage.memberName : null);
       navigate("/board", { replace: true });
     } catch (error) {
       setServerError(error instanceof ApiError ? error.message : "Something went wrong. Try again.");
@@ -93,8 +93,12 @@ export default function JoinPage() {
 
   return (
     <AuthLayout
-      title="Join your family"
-      intro={`${stage.invitedBy} invited you. Choose your own name and a password. You will see the family's tasks, and you can pick who you are.`}
+      title={stage.memberName !== null ? `Join as ${stage.memberName}` : "Join your family"}
+      intro={
+        stage.memberName !== null
+          ? `${stage.invitedBy} invited you as ${stage.memberName}. Choose an account name and a password. You will see the tasks given to you, and you can give tasks to anyone in the family.`
+          : `${stage.invitedBy} invited you. Choose your own name and a password. You will see the family's tasks, and you can pick who you are.`
+      }
       backTo="/"
     >
       <form onSubmit={(event) => void submit(event)} noValidate style={{ display: "flex", flexDirection: "column", gap: "14px" }}>

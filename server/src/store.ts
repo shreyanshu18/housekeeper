@@ -106,6 +106,34 @@ export class SyncStore {
     if (!keyColumns.some((column) => column.name === "account")) {
       this.db.exec(`ALTER TABLE access_keys ADD COLUMN account TEXT`);
     }
+    // An invitation can name the person it is for, so joining sets who they are.
+    const inviteColumns = this.db.prepare(`PRAGMA table_info(family_invites)`).all() as Array<{ name: string }>;
+    if (!inviteColumns.some((column) => column.name === "member_name")) {
+      this.db.exec(`ALTER TABLE family_invites ADD COLUMN member_name TEXT`);
+    }
+    // The family's member list, shared by every phone in it, as a JSON array of names.
+    const householdColumns = this.db.prepare(`PRAGMA table_info(households)`).all() as Array<{ name: string }>;
+    if (!householdColumns.some((column) => column.name === "members")) {
+      this.db.exec(`ALTER TABLE households ADD COLUMN members TEXT`);
+    }
+  }
+
+  /** The family's member names, in the order they were added. Empty until a phone sets them. */
+  getMembers(householdId: string): string[] {
+    const row = this.db.prepare(`SELECT members FROM households WHERE id = ?`).get(householdId) as { members: string | null } | undefined;
+    if (row?.members == null) {
+      return [];
+    }
+    try {
+      const parsed: unknown = JSON.parse(row.members);
+      return Array.isArray(parsed) ? parsed.filter((name): name is string => typeof name === "string") : [];
+    } catch {
+      return [];
+    }
+  }
+
+  setMembers(householdId: string, members: readonly string[]): void {
+    this.db.prepare(`UPDATE households SET members = ? WHERE id = ?`).run(JSON.stringify(members), householdId);
   }
 
   /** Creates a household and its first access key in one transaction. */
@@ -135,20 +163,37 @@ export class SyncStore {
     ).map((row) => row.username);
   }
 
-  createFamilyInvite(token: string, householdId: string, invitedBy: string, now: number, expiresAt: number): void {
+  createFamilyInvite(
+    token: string,
+    householdId: string,
+    invitedBy: string,
+    now: number,
+    expiresAt: number,
+    memberName: string | null = null,
+  ): void {
     this.db
-      .prepare(`INSERT INTO family_invites (token, household_id, invited_by, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`)
-      .run(token, householdId, invitedBy, now, expiresAt);
+      .prepare(`INSERT INTO family_invites (token, household_id, invited_by, created_at, expires_at, member_name) VALUES (?, ?, ?, ?, ?, ?)`)
+      .run(token, householdId, invitedBy, now, expiresAt, memberName);
   }
 
-  findFamilyInvite(token: string): { householdId: string; invitedBy: string; expiresAt: number; usedAt: number | null } | null {
+  findFamilyInvite(
+    token: string,
+  ): { householdId: string; invitedBy: string; expiresAt: number; usedAt: number | null; memberName: string | null } | null {
     const row = this.db
-      .prepare(`SELECT household_id, invited_by, expires_at, used_at FROM family_invites WHERE token = ?`)
-      .get(token) as { household_id: string; invited_by: string; expires_at: number; used_at: number | null } | undefined;
+      .prepare(`SELECT household_id, invited_by, expires_at, used_at, member_name FROM family_invites WHERE token = ?`)
+      .get(token) as
+      | { household_id: string; invited_by: string; expires_at: number; used_at: number | null; member_name: string | null }
+      | undefined;
     if (row === undefined) {
       return null;
     }
-    return { householdId: row.household_id, invitedBy: row.invited_by, expiresAt: row.expires_at, usedAt: row.used_at };
+    return {
+      householdId: row.household_id,
+      invitedBy: row.invited_by,
+      expiresAt: row.expires_at,
+      usedAt: row.used_at,
+      memberName: row.member_name,
+    };
   }
 
   /** Creates a member's account in an existing family and signs them in, in one step. */

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ApiError, createApi, type ApiClient, type Session } from "../api/client";
-import { clearData, clearSession, loadSession, markNewAccount, saveSession } from "../data/cache";
+import { clearData, clearSession, loadSession, markNewAccount, saveMe, saveSession } from "../data/cache";
 
 export interface AuthValue {
   /** False until a saved session has been checked against the server. */
@@ -9,8 +9,8 @@ export interface AuthValue {
   /** Creates an account and signs this device in. Throws ApiError with a message to show. */
   readonly signUp: (username: string, password: string) => Promise<void>;
   readonly signIn: (username: string, password: string) => Promise<void>;
-  /** Joins the family from an invitation link, with a new name and password. */
-  readonly joinFamily: (token: string, username: string, password: string) => Promise<void>;
+  /** Joins the family from an invitation link, with a new name and password. `memberName` is who this person is in the family. */
+  readonly joinFamily: (token: string, username: string, password: string, memberName?: string | null) => Promise<void>;
   readonly signOut: () => Promise<void>;
   /** Permanently deletes the account and signs this device out. Throws ApiError if the server refuses. */
   readonly deleteAccount: () => Promise<void>;
@@ -74,8 +74,12 @@ export function AuthProvider({ children, api: injectedApi }: { readonly children
   );
 
   const joinFamily = useCallback(
-    async (token: string, username: string, password: string) => {
+    async (token: string, username: string, password: string, memberName: string | null = null) => {
       const joined = await api.joinFamily(token, username, password);
+      // The invitation said who this is, so Mine shows their tasks from the first moment.
+      if (memberName !== null) {
+        saveMe(joined.username, memberName);
+      }
       saveSession(joined);
       setSession(joined);
     },

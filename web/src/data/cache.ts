@@ -73,6 +73,8 @@ export interface Preferences {
   readonly quietTo: string;
   readonly languages: readonly string[];
   readonly members: readonly string[];
+  /** The family's account name (who made the family), as the server reports it. Null until known. */
+  readonly familyName: string | null;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -82,6 +84,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   quietTo: "07:00",
   languages: ["English"],
   members: [],
+  familyName: null,
 };
 
 function prefsKey(username: string): string {
