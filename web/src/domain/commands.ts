@@ -4,7 +4,28 @@ export type Command =
   | { readonly kind: "delete"; readonly task: Task }
   | { readonly kind: "done"; readonly task: Task }
   | { readonly kind: "assign"; readonly task: Task; readonly owner: string }
+  /** Looked like a command about a task, but the task or the person could not be found. */
+  | { readonly kind: "unclear" }
   | { readonly kind: "none" };
+
+/** What "this", "it" and "that one" can mean: the task on screen, or the one just saved. */
+export interface CommandContext {
+  readonly currentTaskId?: string | null;
+  readonly recentTaskIds?: readonly string[];
+}
+
+const REFERENT = /^(?:this|that|it)(?:\s+(?:task|one|thing|item))?$/i;
+
+function referredTask(open: readonly Task[], context: CommandContext): Task | undefined {
+  const candidates = [context.currentTaskId, ...(context.recentTaskIds ?? [])];
+  for (const id of candidates) {
+    const task = id ? open.find((candidate) => candidate.id === id) : undefined;
+    if (task) {
+      return task;
+    }
+  }
+  return undefined;
+}
 
 /** Words that carry no meaning when matching a spoken task name. */
 const FILLER = new Set(["the", "a", "an", "task", "my", "to", "that", "this", "it", "please"]);
@@ -40,7 +61,11 @@ export function findTask(phrase: string, tasks: readonly Task[]): Task | undefin
 
 /** Resolves who a spoken name means: a family member, or the speaker for "me" / "myself". */
 export function resolveOwner(spoken: string, members: readonly string[], me: string | null): string | null {
-  const name = spoken.trim().toLowerCase().replace(/[.!?]+$/, "");
+  const name = spoken
+    .trim()
+    .toLowerCase()
+    .replace(/[.!?,]+$/, "")
+    .replace(/['’]s$/, "");
   if (name === "me" || name === "myself" || name === "i") {
     return me;
   }
@@ -57,6 +82,7 @@ export function parseCommand(
   tasks: readonly Task[],
   members: readonly string[] = [],
   me: string | null = null,
+  context: CommandContext = {},
 ): Command {
   const text = utterance.trim();
   const open = tasks.filter((candidate) => candidate.doneAt === null);
@@ -75,9 +101,10 @@ export function parseCommand(
 
   const assign = /^(?:please\s+)?(?:give|assign|hand|pass)\s+(.+?)\s+to\s+(.+)$/i.exec(text);
   if (assign) {
+    const phrase = assign[1].trim();
+    const task = REFERENT.test(phrase) ? referredTask(open, context) : findTask(phrase, open);
     const owner = resolveOwner(assign[2], members, me);
-    const task = findTask(assign[1], open);
-    return task && owner ? { kind: "assign", task, owner } : { kind: "none" };
+    return task && owner ? { kind: "assign", task, owner } : { kind: "unclear" };
   }
 
   return { kind: "none" };

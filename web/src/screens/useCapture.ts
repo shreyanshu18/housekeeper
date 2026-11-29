@@ -1,6 +1,7 @@
 ﻿import { useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { parseCommand } from "../domain/commands";
+import { hasHinglishTarget } from "../domain/hinglish";
 import { useTasks } from "../store/tasks";
 
 /**
@@ -10,8 +11,11 @@ import { useTasks } from "../store/tasks";
  * unclear goes to the "not understood" state.
  */
 export function useCapture(): (sentence: string) => void {
-  const { tasks, members, me, captureSentence, toggleDone, setOwner } = useTasks();
+  const { tasks, members, me, lastSavedIds, captureSentence, toggleDone, setOwner } = useTasks();
   const navigate = useNavigate();
+  const location = useLocation();
+  // On a task's own screen, "this" means that task.
+  const currentTaskId = location.pathname === "/task" ? new URLSearchParams(location.search).get("id") : null;
 
   return useCallback(
     (sentence: string) => {
@@ -21,7 +25,12 @@ export function useCapture(): (sentence: string) => void {
         return;
       }
 
-      const command = parseCommand(text, tasks, members, me);
+      const command = parseCommand(text, tasks, members, me, { currentTaskId, recentTaskIds: lastSavedIds });
+      // An unclear command that speaks to a family member in Hinglish is a new task instead.
+      if (command.kind === "unclear" && !hasHinglishTarget(text, members)) {
+        navigate("/states/not-understood");
+        return;
+      }
       if (command.kind === "delete") {
         navigate(`/task/delete?id=${encodeURIComponent(command.task.id)}`);
         return;
@@ -40,7 +49,7 @@ export function useCapture(): (sentence: string) => void {
       const saved = captureSentence(text);
       navigate(saved.length > 0 ? "/speak/saved" : "/states/not-understood");
     },
-    [tasks, members, me, captureSentence, toggleDone, setOwner, navigate],
+    [tasks, members, me, lastSavedIds, currentTaskId, captureSentence, toggleDone, setOwner, navigate],
   );
 }
 

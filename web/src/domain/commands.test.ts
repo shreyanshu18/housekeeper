@@ -71,8 +71,26 @@ describe("parseCommand", () => {
     expect(parseCommand("give the milk to myself", TASKS, ["Papa"], "Rohan")).toMatchObject({ owner: "Rohan" });
   });
 
-  it("does nothing when the person named is not in the family", () => {
-    expect(parseCommand("give the milk to Stranger", TASKS, ["Papa"], "Rohan")).toEqual({ kind: "none" });
+  it("is unclear when the person named is not in the family", () => {
+    expect(parseCommand("give the milk to Stranger", TASKS, ["Papa"], "Rohan")).toEqual({ kind: "unclear" });
+  });
+
+  it("assigns the task on screen when the person says 'this task'", () => {
+    const command = parseCommand("Assign this task to Dadi", TASKS, ["Papa", "Dadi"], "Papa", { currentTaskId: "milk" });
+    expect(command).toEqual({ kind: "assign", task: TASKS[1], owner: "Dadi" });
+  });
+
+  it("assigns the task just saved when there is no task on screen", () => {
+    const command = parseCommand("Give it to Dadi", TASKS, ["Dadi"], null, { recentTaskIds: ["medicine"] });
+    expect(command).toEqual({ kind: "assign", task: TASKS[2], owner: "Dadi" });
+  });
+
+  it("is unclear when 'this' has no task to point at", () => {
+    expect(parseCommand("Assign this to Dadi", TASKS, ["Dadi"], null)).toEqual({ kind: "unclear" });
+  });
+
+  it("accepts a possessive name such as Dadi's", () => {
+    expect(parseCommand("assign the milk to Dadi's", TASKS, ["Dadi"], null)).toMatchObject({ owner: "Dadi" });
   });
 
   it("treats other sentences as new tasks", () => {

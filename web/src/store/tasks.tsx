@@ -27,6 +27,7 @@ import {
 } from "../data/taskModel";
 import { runSync } from "../data/sync";
 import { DEFAULT_MEMBERS } from "../domain/owners";
+import { refineHinglishTask } from "../domain/hinglish";
 import { parseTask } from "../domain/parseTask";
 import { splitSentence } from "../domain/split";
 import type { Repeat, Task } from "../domain/task";
@@ -240,7 +241,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
       }
       const knownNames = [...members];
       const inputs = splitSentence(sentence)
-        .map((part) => parseTask(part, { now, knownNames, me }))
+        .map((part) => refineHinglishTask(part, { now, knownNames, me }) ?? parseTask(part, { now, knownNames, me }))
         .filter((parsed): parsed is NonNullable<typeof parsed> => parsed !== null)
         .map((parsed) => ({ title: parsed.title, owner: parsed.owner, dueAt: parsed.dueAt }));
       if (inputs.length === 0) {
