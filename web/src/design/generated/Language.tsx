@@ -1,8 +1,17 @@
 // Generated from design-source/Language.dc.html by scripts/generate-screens.mjs.
 // Do not edit by hand: change the design or scripts/screens.json and regenerate.
 import { Link } from "react-router-dom";
+import type { ReactNode, MouseEvent } from "react";
 
-export default function LanguageScreen() {
+export interface LanguageSlots {
+  readonly "language-list"?: ReactNode;
+}
+
+export interface LanguageActions {
+  readonly "save"?: (event: MouseEvent<HTMLElement>) => void;
+}
+
+export default function LanguageScreen({ slots, actions }: { readonly slots?: LanguageSlots; readonly actions?: LanguageActions }) {
   return (
     <div
       style={{
@@ -99,212 +108,216 @@ export default function LanguageScreen() {
             boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              minHeight: "60px",
-              padding: "0 16px",
-              borderBottom: "1px solid #E3E7F0",
-              fontSize: "16px",
-              fontWeight: "700",
-              lineHeight: "24px",
-            }}
-          >
-            <span
-              style={{
-                flex: "1",
-              }}
-            >
-              {"Hindi"}
-            </span>
+          {slots?.["language-list"] ?? (
+            <>
             <div
               style={{
-                width: "26px",
-                height: "26px",
-                borderRadius: "8px",
-                background: "#14284B",
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
+                minHeight: "60px",
+                padding: "0 16px",
+                borderBottom: "1px solid #E3E7F0",
+                fontSize: "16px",
+                fontWeight: "700",
+                lineHeight: "24px",
               }}
             >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#fff"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+              <span
+                style={{
+                  flex: "1",
+                }}
               >
-                <path
-                  d="M5 12l5 5 9-10"
-                />
-              </svg>
+                {"Hindi"}
+              </span>
+              <div
+                style={{
+                  width: "26px",
+                  height: "26px",
+                  borderRadius: "8px",
+                  background: "#14284B",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5 12l5 5 9-10"
+                  />
+                </svg>
+              </div>
             </div>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              minHeight: "60px",
-              padding: "0 16px",
-              borderBottom: "1px solid #E3E7F0",
-              fontSize: "16px",
-              fontWeight: "700",
-              lineHeight: "24px",
-            }}
-          >
-            <span
-              style={{
-                flex: "1",
-              }}
-            >
-              {"English"}
-            </span>
             <div
               style={{
-                width: "26px",
-                height: "26px",
-                borderRadius: "8px",
-                background: "#14284B",
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
+                minHeight: "60px",
+                padding: "0 16px",
+                borderBottom: "1px solid #E3E7F0",
+                fontSize: "16px",
+                fontWeight: "700",
+                lineHeight: "24px",
               }}
             >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#fff"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+              <span
+                style={{
+                  flex: "1",
+                }}
               >
-                <path
-                  d="M5 12l5 5 9-10"
-                />
-              </svg>
+                {"English"}
+              </span>
+              <div
+                style={{
+                  width: "26px",
+                  height: "26px",
+                  borderRadius: "8px",
+                  background: "#14284B",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5 12l5 5 9-10"
+                  />
+                </svg>
+              </div>
             </div>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              minHeight: "60px",
-              padding: "0 16px",
-              borderBottom: "1px solid #E3E7F0",
-              fontSize: "16px",
-              fontWeight: "700",
-              lineHeight: "24px",
-            }}
-          >
-            <span
-              style={{
-                flex: "1",
-              }}
-            >
-              {"Gujarati"}
-            </span>
             <div
               style={{
-                width: "26px",
-                height: "26px",
-                borderRadius: "8px",
-                border: "2px solid #E3E7F0",
-              }}
-            />
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              minHeight: "60px",
-              padding: "0 16px",
-              borderBottom: "1px solid #E3E7F0",
-              fontSize: "16px",
-              fontWeight: "700",
-              lineHeight: "24px",
-            }}
-          >
-            <span
-              style={{
-                flex: "1",
+                display: "flex",
+                alignItems: "center",
+                minHeight: "60px",
+                padding: "0 16px",
+                borderBottom: "1px solid #E3E7F0",
+                fontSize: "16px",
+                fontWeight: "700",
+                lineHeight: "24px",
               }}
             >
-              {"Marathi"}
-            </span>
+              <span
+                style={{
+                  flex: "1",
+                }}
+              >
+                {"Gujarati"}
+              </span>
+              <div
+                style={{
+                  width: "26px",
+                  height: "26px",
+                  borderRadius: "8px",
+                  border: "2px solid #E3E7F0",
+                }}
+              />
+            </div>
             <div
               style={{
-                width: "26px",
-                height: "26px",
-                borderRadius: "8px",
-                border: "2px solid #E3E7F0",
-              }}
-            />
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              minHeight: "60px",
-              padding: "0 16px",
-              borderBottom: "1px solid #E3E7F0",
-              fontSize: "16px",
-              fontWeight: "700",
-              lineHeight: "24px",
-            }}
-          >
-            <span
-              style={{
-                flex: "1",
+                display: "flex",
+                alignItems: "center",
+                minHeight: "60px",
+                padding: "0 16px",
+                borderBottom: "1px solid #E3E7F0",
+                fontSize: "16px",
+                fontWeight: "700",
+                lineHeight: "24px",
               }}
             >
-              {"Tamil"}
-            </span>
+              <span
+                style={{
+                  flex: "1",
+                }}
+              >
+                {"Marathi"}
+              </span>
+              <div
+                style={{
+                  width: "26px",
+                  height: "26px",
+                  borderRadius: "8px",
+                  border: "2px solid #E3E7F0",
+                }}
+              />
+            </div>
             <div
               style={{
-                width: "26px",
-                height: "26px",
-                borderRadius: "8px",
-                border: "2px solid #E3E7F0",
-              }}
-            />
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              minHeight: "60px",
-              padding: "0 16px",
-              borderBottom: "1px solid #E3E7F0",
-              fontSize: "16px",
-              fontWeight: "700",
-              lineHeight: "24px",
-            }}
-          >
-            <span
-              style={{
-                flex: "1",
+                display: "flex",
+                alignItems: "center",
+                minHeight: "60px",
+                padding: "0 16px",
+                borderBottom: "1px solid #E3E7F0",
+                fontSize: "16px",
+                fontWeight: "700",
+                lineHeight: "24px",
               }}
             >
-              {"Bengali"}
-            </span>
+              <span
+                style={{
+                  flex: "1",
+                }}
+              >
+                {"Tamil"}
+              </span>
+              <div
+                style={{
+                  width: "26px",
+                  height: "26px",
+                  borderRadius: "8px",
+                  border: "2px solid #E3E7F0",
+                }}
+              />
+            </div>
             <div
               style={{
-                width: "26px",
-                height: "26px",
-                borderRadius: "8px",
-                border: "2px solid #E3E7F0",
+                display: "flex",
+                alignItems: "center",
+                minHeight: "60px",
+                padding: "0 16px",
+                borderBottom: "1px solid #E3E7F0",
+                fontSize: "16px",
+                fontWeight: "700",
+                lineHeight: "24px",
               }}
-            />
-          </div>
+            >
+              <span
+                style={{
+                  flex: "1",
+                }}
+              >
+                {"Bengali"}
+              </span>
+              <div
+                style={{
+                  width: "26px",
+                  height: "26px",
+                  borderRadius: "8px",
+                  border: "2px solid #E3E7F0",
+                }}
+              />
+            </div>
+            </>
+          )}
         </div>
       </div>
       <div
@@ -337,6 +350,7 @@ export default function LanguageScreen() {
             textDecoration: "none",
           }}
           to="/settings"
+          onClick={actions?.["save"]}
         >
           {"Save"}
         </Link>

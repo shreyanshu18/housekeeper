@@ -1,8 +1,17 @@
 // Generated from design-source/FamilyIntro.dc.html by scripts/generate-screens.mjs.
 // Do not edit by hand: change the design or scripts/screens.json and regenerate.
 import { Link } from "react-router-dom";
+import type { ReactNode, MouseEvent } from "react";
 
-export default function FamilyIntroScreen() {
+export interface FamilyIntroSlots {
+  readonly "heard"?: ReactNode;
+}
+
+export interface FamilyIntroActions {
+  readonly "finish"?: (event: MouseEvent<HTMLElement>) => void;
+}
+
+export default function FamilyIntroScreen({ slots, actions }: { readonly slots?: FamilyIntroSlots; readonly actions?: FamilyIntroActions }) {
   return (
     <div
       style={{
@@ -142,76 +151,80 @@ export default function FamilyIntroScreen() {
             boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
           }}
         >
-          <div
-            style={{
-              fontSize: "14px",
-              fontWeight: "800",
-              color: "#5B6579",
-              letterSpacing: "1px",
-              textTransform: "uppercase",
-              lineHeight: "20px",
-            }}
-          >
-            {"I heard"}
-          </div>
-          <div
-            style={{
-              fontSize: "24px",
-              lineHeight: "30px",
-              fontWeight: "800",
-              marginTop: "8px",
-              letterSpacing: "-.5px",
-            }}
-          >
-            {"I'm "}
-            <span
+          {slots?.["heard"] ?? (
+            <>
+            <div
               style={{
-                background: "#FFF1D2",
-                borderRadius: "8px",
-                padding: "0 4px",
+                fontSize: "14px",
+                fontWeight: "800",
+                color: "#5B6579",
+                letterSpacing: "1px",
+                textTransform: "uppercase",
+                lineHeight: "20px",
               }}
             >
-              {"Papa"}
-            </span>
-            {". "}
-            <span
+              {"I heard"}
+            </div>
+            <div
               style={{
-                background: "#FFF1D2",
-                borderRadius: "8px",
-                padding: "0 4px",
+                fontSize: "24px",
+                lineHeight: "30px",
+                fontWeight: "800",
+                marginTop: "8px",
+                letterSpacing: "-.5px",
               }}
             >
-              {"Mum"}
-            </span>
-            {", "}
-            <span
-              style={{
-                background: "#FFF1D2",
-                borderRadius: "8px",
-                padding: "0 4px",
-              }}
-            >
-              {"Rohan"}
-            </span>
-            {" and "}
-            <span
-              style={{
-                background: "#FFF1D2",
-                borderRadius: "8px",
-                padding: "0 4px",
-              }}
-            >
-              {"Dadi"}
-            </span>
-            {" live with me"}
-            <span
-              style={{
-                color: "#F0B94D",
-              }}
-            >
-              {"|"}
-            </span>
-          </div>
+              {"I'm "}
+              <span
+                style={{
+                  background: "#FFF1D2",
+                  borderRadius: "8px",
+                  padding: "0 4px",
+                }}
+              >
+                {"Papa"}
+              </span>
+              {". "}
+              <span
+                style={{
+                  background: "#FFF1D2",
+                  borderRadius: "8px",
+                  padding: "0 4px",
+                }}
+              >
+                {"Mum"}
+              </span>
+              {", "}
+              <span
+                style={{
+                  background: "#FFF1D2",
+                  borderRadius: "8px",
+                  padding: "0 4px",
+                }}
+              >
+                {"Rohan"}
+              </span>
+              {" and "}
+              <span
+                style={{
+                  background: "#FFF1D2",
+                  borderRadius: "8px",
+                  padding: "0 4px",
+                }}
+              >
+                {"Dadi"}
+              </span>
+              {" live with me"}
+              <span
+                style={{
+                  color: "#F0B94D",
+                }}
+              >
+                {"|"}
+              </span>
+            </div>
+            </>
+          )}
         </div>
         <div
           style={{
@@ -324,6 +337,7 @@ export default function FamilyIntroScreen() {
             textDecoration: "none",
           }}
           to="/onboarding/confirm"
+          onClick={actions?.["finish"]}
         >
           <div
             style={{

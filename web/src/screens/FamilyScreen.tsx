@@ -1,213 +1,120 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Avatar, Card, Label, Lead, Page, TabBar, Title } from "../components/Ui";
-import { colors } from "../design/tokens";
+import GeneratedFamily from "../design/generated/Family";
 import { openCounts } from "../domain/assign";
 import { DEFAULT_MEMBERS } from "../domain/owners";
-import { useAuth } from "../store/auth";
+import type { Task } from "../domain/task";
 import { useTasks } from "../store/tasks";
+import { Chevron, MemberAvatar, designCardButton } from "./designBits";
 
-const NAV_LINKS = [
-  { to: "/family/assign", label: "How I assign tasks" },
-  { to: "/week", label: "This week" },
-  { to: "/summary", label: "Morning summary" },
-  { to: "/reminder", label: "Reminder" },
-  { to: "/settings", label: "Settings" },
-];
+/** "Buy milk, Dadi's medicine": the last two different things a person was given. */
+export function usuallyHandles(member: string, tasks: readonly Task[]): string {
+  const titles: string[] = [];
+  for (const task of [...tasks].sort((a, b) => b.createdAt - a.createdAt)) {
+    if (task.owner === member && !titles.includes(task.title)) {
+      titles.push(task.title);
+    }
+    if (titles.length === 2) {
+      break;
+    }
+  }
+  if (titles.length === 0) {
+    return "Nothing yet";
+  }
+  return titles.join(", ");
+}
 
-/** The family: who is in it, what each person has open, and who you are. */
+const smallAction = {
+  height: "36px",
+  padding: "0 14px",
+  borderRadius: "18px",
+  border: "1px solid #E3E7F0",
+  background: "#fff",
+  color: "#0F1B33",
+  fontSize: "14px",
+  fontWeight: 700,
+  fontFamily: "inherit",
+  cursor: "pointer",
+} as const;
+
+/**
+ * The design's Family screen (F1): who is in the family, what each person usually
+ * handles, and how many tasks each has open. Tapping a person shows "This is me" and,
+ * for people added here, "Remove".
+ */
 export default function FamilyScreen() {
-  const { members, tasks, me, setMe, addMember, removeMember, prefs } = useTasks();
-  const [name, setName] = useState("");
-  const [note, setNote] = useState<string | null>(null);
+  const { members, tasks, me, setMe, removeMember, prefs } = useTasks();
+  const [open, setOpen] = useState<string | null>(null);
   const counts = openCounts(tasks, members);
-  const { session, api } = useAuth();
-  const [inviteLink, setInviteLink] = useState<string | null>(null);
-  const [inviteBusy, setInviteBusy] = useState(false);
-  const [inviteError, setInviteError] = useState<string | null>(null);
-
-  async function createInvite() {
-    if (session === null) {
-      return;
-    }
-    setInviteBusy(true);
-    setInviteError(null);
-    try {
-      const token = await api.createFamilyInvite(session.key);
-      setInviteLink(`${window.location.origin}/join/${token}`);
-    } catch (error) {
-      setInviteError(error instanceof Error ? error.message : "Could not make an invite link. Try again.");
-    } finally {
-      setInviteBusy(false);
-    }
-  }
-
-  async function copyInvite() {
-    if (inviteLink === null) {
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(inviteLink);
-      setNote("Link copied. Send it to the person you are inviting.");
-    } catch {
-      setNote("Copy did not work. Select the link and copy it by hand.");
-    }
-  }
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (addMember(name)) {
-      setNote(`${name.trim()} has been added.`);
-      setName("");
-    } else {
-      setNote("Enter a name that is not already in the family.");
-    }
-  }
 
   return (
-    <Page>
-      <div style={{ padding: "56px 24px 0" }}>
-        <Title>Family</Title>
-        <div style={{ height: "8px" }} />
-        <Lead>Tap "I am" to say which person you are. Mine on the board then shows your tasks.</Lead>
-      </div>
-
-      <div style={{ padding: "16px 20px 8px", display: "flex", flexDirection: "column", gap: "10px" }}>
-        {members.map((member) => {
-          const open = counts.get(member) ?? 0;
-          const isMe = me === member;
-          const custom = prefs.members.includes(member);
-          return (
-            <Card key={member} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "12px 14px" }}>
-              <Avatar name={member} size={44} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: "16px", fontWeight: 800 }}>
-                  {member}
-                  {isMe ? <span style={{ marginLeft: "8px", fontSize: "12px", color: colors.blue }}>You</span> : null}
-                </div>
-                <div style={{ fontSize: "13px", color: colors.muted }}>
-                  {open === 0 ? "Nothing open" : `${open} open ${open === 1 ? "task" : "tasks"}`}
-                </div>
-              </div>
-              {!isMe ? (
-                <button
-                  type="button"
-                  onClick={() => setMe(member)}
-                  style={{ height: "36px", padding: "0 12px", borderRadius: "18px", border: `1px solid ${colors.hairline}`, background: "#fff", fontSize: "13px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}
-                >
-                  I am
-                </button>
-              ) : null}
-              {custom && !(DEFAULT_MEMBERS as readonly string[]).includes(member) ? (
-                <button
-                  type="button"
-                  onClick={() => removeMember(member)}
-                  aria-label={`Remove ${member}`}
-                  style={{ height: "36px", padding: "0 10px", borderRadius: "18px", border: 0, background: "transparent", color: colors.danger, fontSize: "13px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}
-                >
-                  Remove
-                </button>
-              ) : null}
-            </Card>
-          );
-        })}
-      </div>
-
-      <form onSubmit={submit} style={{ padding: "8px 20px 12px", display: "flex", flexDirection: "column", gap: "10px" }}>
-        <Label>Add someone</Label>
-        <div style={{ display: "flex", gap: "8px" }}>
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="e.g. Aarav"
-            aria-label="Name of the person to add"
-            maxLength={24}
-            style={{ flex: 1, height: "48px", borderRadius: "16px", border: `1px solid ${colors.hairline}`, padding: "0 14px", fontSize: "16px", fontFamily: "inherit", background: "#fff" }}
-          />
-          <button
-            type="submit"
-            disabled={name.trim().length === 0}
-            style={{ height: "48px", padding: "0 18px", borderRadius: "16px", border: 0, background: colors.navy, color: "#fff", fontSize: "15px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer", opacity: name.trim().length === 0 ? 0.5 : 1 }}
-          >
-            Add
-          </button>
-        </div>
-        {note ? <span role="status" style={{ fontSize: "13px", color: colors.muted }}>{note}</span> : null}
-      </form>
-
-      <div style={{ padding: "8px 20px 12px", display: "flex", flexDirection: "column", gap: "10px" }}>
-        <Label>Invite a family member</Label>
-        <span style={{ fontSize: "13px", lineHeight: "18px", color: colors.muted }}>
-          Make a link and send it to them. They choose their own name and password, and join from their own phone.
-        </span>
-        {inviteLink === null ? (
-          <button
-            type="button"
-            onClick={() => void createInvite()}
-            disabled={inviteBusy || session === null}
-            style={{ height: "48px", borderRadius: "16px", border: 0, background: colors.navy, color: "#fff", fontSize: "15px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer", opacity: inviteBusy ? 0.5 : 1 }}
-          >
-            {inviteBusy ? "Making link…" : "Make an invite link"}
-          </button>
-        ) : (
-          <Card style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px" }}>
-            <input
-              readOnly
-              value={inviteLink}
-              aria-label="Invite link"
-              onFocus={(event) => event.currentTarget.select()}
-              style={{ height: "44px", borderRadius: "14px", border: `1px solid ${colors.hairline}`, padding: "0 12px", fontSize: "14px", fontFamily: "inherit", background: "#fff" }}
-            />
-            <div style={{ display: "flex", gap: "8px" }}>
-              <button
-                type="button"
-                onClick={() => void copyInvite()}
-                style={{ height: "44px", flex: 1, borderRadius: "14px", border: 0, background: colors.navy, color: "#fff", fontSize: "15px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}
-              >
-                Copy link
-              </button>
-              <button
-                type="button"
-                onClick={() => setInviteLink(null)}
-                style={{ height: "44px", flex: 1, borderRadius: "14px", border: `1px solid ${colors.hairline}`, background: "#fff", fontSize: "15px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}
-              >
-                Make another
-              </button>
+    <GeneratedFamily
+      slots={{
+        "family-list": (
+          <>
+            <div style={{ fontSize: "14px", lineHeight: "20px", color: "#5B6579", margin: "0 4px 12px" }}>
+              What each person usually handles. I learn this from what you say.
             </div>
-          </Card>
-        )}
-        {inviteError ? <span role="alert" style={{ fontSize: "13px", color: colors.danger }}>{inviteError}</span> : null}
-      </div>
-
-      <div style={{ padding: "8px 20px 16px", display: "flex", flexDirection: "column", gap: "8px" }}>
-        <Label>Tools</Label>
-        <Card style={{ padding: 0, overflow: "hidden" }}>
-          {NAV_LINKS.map((link, index) => (
+            {members.map((member) => {
+              const isOpen = open === member;
+              const removable = prefs.members.includes(member) && !(DEFAULT_MEMBERS as readonly string[]).includes(member);
+              return (
+                <div key={member}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpen(isOpen ? null : member)}
+                    style={{ ...designCardButton, marginBottom: isOpen ? "6px" : "10px" }}
+                  >
+                    <MemberAvatar name={member} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: "16px", lineHeight: "24px", fontWeight: 800 }}>{me === member ? `${member} (you)` : member}</div>
+                      <div style={{ fontSize: "14px", lineHeight: "20px", color: "#5B6579", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {`${usuallyHandles(member, tasks)} · ${counts.get(member) ?? 0} open`}
+                      </div>
+                    </div>
+                    <Chevron open={isOpen} />
+                  </button>
+                  {isOpen ? (
+                    <div style={{ display: "flex", gap: "8px", padding: "0 8px 12px" }}>
+                      {me === member ? (
+                        <button type="button" style={smallAction} onClick={() => setMe(null)}>
+                          This is not me
+                        </button>
+                      ) : (
+                        <button type="button" style={smallAction} onClick={() => setMe(member)}>
+                          This is me
+                        </button>
+                      )}
+                      {removable ? (
+                        <button type="button" style={{ ...smallAction, color: "#B3261E" }} onClick={() => removeMember(member)}>
+                          Remove
+                        </button>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
             <Link
-              key={link.to}
-              to={link.to}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "16px",
-                textDecoration: "none",
-                color: colors.ink,
-                fontSize: "16px",
-                fontWeight: 700,
-                borderTop: index === 0 ? "none" : `1px solid ${colors.hairline}`,
-              }}
+              to="/family/assign"
+              style={{ display: "flex", alignItems: "center", gap: "12px", padding: "12px 16px", borderRadius: "24px", background: "#FFF1D2", color: "#6B4500", fontSize: "16px", fontWeight: 800, lineHeight: "24px", textDecoration: "none" }}
             >
-              {link.label}
-              <span aria-hidden="true" style={{ color: colors.muted }}>›</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B4500" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z" />
+              </svg>
+              <span style={{ flex: 1 }}>How I assign tasks</span>
+              <Chevron color="#6B4500" />
             </Link>
-          ))}
-        </Card>
-      </div>
-
-      <div style={{ marginTop: "auto" }}>
-        <TabBar active="family" />
-      </div>
-    </Page>
+            <Link
+              to="/onboarding/family?from=family"
+              style={{ display: "block", textAlign: "center", margin: "14px 0 0", fontSize: "14px", fontWeight: 700, lineHeight: "20px", color: "#25488A", textDecoration: "none" }}
+            >
+              Add someone by voice
+            </Link>
+          </>
+        ),
+      }}
+    />
   );
 }

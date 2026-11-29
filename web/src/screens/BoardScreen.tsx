@@ -357,7 +357,7 @@ export default function BoardScreen() {
         scope: <ScopeSwitch value={scope} onChange={setScope} />,
         greeting: greeting(now),
         "family-name": (
-          <Link to="/account" style={{ color: "inherit", textDecoration: "none" }}>
+          <Link to="/settings" style={{ color: "inherit", textDecoration: "none" }}>
             {householdName}
           </Link>
         ),

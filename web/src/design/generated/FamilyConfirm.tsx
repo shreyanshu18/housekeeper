@@ -1,8 +1,13 @@
 // Generated from design-source/FamilyConfirm.dc.html by scripts/generate-screens.mjs.
 // Do not edit by hand: change the design or scripts/screens.json and regenerate.
 import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
 
-export default function FamilyConfirmScreen() {
+export interface FamilyConfirmSlots {
+  readonly "confirm-list"?: ReactNode;
+}
+
+export default function FamilyConfirmScreen({ slots }: { readonly slots?: FamilyConfirmSlots }) {
   return (
     <div
       style={{
@@ -134,244 +139,248 @@ export default function FamilyConfirmScreen() {
           padding: "24px 24px 0",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            padding: "12px",
-            marginBottom: "10px",
-            background: "#fff",
-            borderRadius: "24px",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-          }}
-        >
+        {slots?.["confirm-list"] ?? (
+          <>
           <div
             style={{
-              width: "48px",
-              height: "48px",
-              borderRadius: "24px",
-              background: "#D6E4FA",
-              color: "#1D4E9E",
-              fontSize: "16px",
-              fontWeight: "800",
               display: "flex",
               alignItems: "center",
-              justifyContent: "center",
-              flex: "none",
-              lineHeight: "24px",
-            }}
-          >
-            {"P"}
-          </div>
-          <div
-            style={{
-              flex: "1",
+              gap: "12px",
+              padding: "12px",
+              marginBottom: "10px",
+              background: "#fff",
+              borderRadius: "24px",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
             }}
           >
             <div
               style={{
+                width: "48px",
+                height: "48px",
+                borderRadius: "24px",
+                background: "#D6E4FA",
+                color: "#1D4E9E",
                 fontSize: "16px",
-                lineHeight: "24px",
                 fontWeight: "800",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flex: "none",
+                lineHeight: "24px",
               }}
             >
-              {"Papa"}
+              {"P"}
             </div>
             <div
               style={{
-                fontSize: "14px",
-                color: "#5B6579",
-                lineHeight: "20px",
+                flex: "1",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: "16px",
+                  lineHeight: "24px",
+                  fontWeight: "800",
+                }}
+              >
+                {"Papa"}
+              </div>
+              <div
+                style={{
+                  fontSize: "14px",
+                  color: "#5B6579",
+                  lineHeight: "20px",
+                }}
+              >
+                {"You"}
+              </div>
+            </div>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "4px",
+                height: "28px",
+                padding: "0 8px",
+                borderRadius: "14px",
+                background: "#EEF2FA",
+                color: "#25488A",
+                border: "1px solid #EEF2FA",
+                fontSize: "12px",
+                fontWeight: "700",
+                lineHeight: "16px",
               }}
             >
               {"You"}
-            </div>
+            </span>
           </div>
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "4px",
-              height: "28px",
-              padding: "0 8px",
-              borderRadius: "14px",
-              background: "#EEF2FA",
-              color: "#25488A",
-              border: "1px solid #EEF2FA",
-              fontSize: "12px",
-              fontWeight: "700",
-              lineHeight: "16px",
-            }}
-          >
-            {"You"}
-          </span>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            padding: "12px",
-            marginBottom: "10px",
-            background: "#fff",
-            borderRadius: "24px",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-          }}
-        >
           <div
             style={{
-              width: "48px",
-              height: "48px",
-              borderRadius: "24px",
-              background: "#FAD9D5",
-              color: "#8A2E26",
-              fontSize: "16px",
-              fontWeight: "800",
               display: "flex",
               alignItems: "center",
-              justifyContent: "center",
-              flex: "none",
-              lineHeight: "24px",
-            }}
-          >
-            {"M"}
-          </div>
-          <div
-            style={{
-              flex: "1",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "16px",
-                lineHeight: "24px",
-                fontWeight: "800",
-              }}
-            >
-              {"Mum"}
-            </div>
-            <div
-              style={{
-                fontSize: "14px",
-                color: "#5B6579",
-                lineHeight: "20px",
-              }}
-            >
-              {"Added from your words"}
-            </div>
-          </div>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            padding: "12px",
-            marginBottom: "10px",
-            background: "#fff",
-            borderRadius: "24px",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-          }}
-        >
-          <div
-            style={{
-              width: "48px",
-              height: "48px",
+              gap: "12px",
+              padding: "12px",
+              marginBottom: "10px",
+              background: "#fff",
               borderRadius: "24px",
-              background: "#D3EDDB",
-              color: "#1F6B3A",
-              fontSize: "16px",
-              fontWeight: "800",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+            }}
+          >
+            <div
+              style={{
+                width: "48px",
+                height: "48px",
+                borderRadius: "24px",
+                background: "#FAD9D5",
+                color: "#8A2E26",
+                fontSize: "16px",
+                fontWeight: "800",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flex: "none",
+                lineHeight: "24px",
+              }}
+            >
+              {"M"}
+            </div>
+            <div
+              style={{
+                flex: "1",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: "16px",
+                  lineHeight: "24px",
+                  fontWeight: "800",
+                }}
+              >
+                {"Mum"}
+              </div>
+              <div
+                style={{
+                  fontSize: "14px",
+                  color: "#5B6579",
+                  lineHeight: "20px",
+                }}
+              >
+                {"Added from your words"}
+              </div>
+            </div>
+          </div>
+          <div
+            style={{
               display: "flex",
               alignItems: "center",
-              justifyContent: "center",
-              flex: "none",
-              lineHeight: "24px",
-            }}
-          >
-            {"R"}
-          </div>
-          <div
-            style={{
-              flex: "1",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "16px",
-                lineHeight: "24px",
-                fontWeight: "800",
-              }}
-            >
-              {"Rohan"}
-            </div>
-            <div
-              style={{
-                fontSize: "14px",
-                color: "#5B6579",
-                lineHeight: "20px",
-              }}
-            >
-              {"Added from your words"}
-            </div>
-          </div>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            padding: "12px",
-            marginBottom: "10px",
-            background: "#fff",
-            borderRadius: "24px",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-          }}
-        >
-          <div
-            style={{
-              width: "48px",
-              height: "48px",
+              gap: "12px",
+              padding: "12px",
+              marginBottom: "10px",
+              background: "#fff",
               borderRadius: "24px",
-              background: "#F8E6BF",
-              color: "#7A5200",
-              fontSize: "16px",
-              fontWeight: "800",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+            }}
+          >
+            <div
+              style={{
+                width: "48px",
+                height: "48px",
+                borderRadius: "24px",
+                background: "#D3EDDB",
+                color: "#1F6B3A",
+                fontSize: "16px",
+                fontWeight: "800",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flex: "none",
+                lineHeight: "24px",
+              }}
+            >
+              {"R"}
+            </div>
+            <div
+              style={{
+                flex: "1",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: "16px",
+                  lineHeight: "24px",
+                  fontWeight: "800",
+                }}
+              >
+                {"Rohan"}
+              </div>
+              <div
+                style={{
+                  fontSize: "14px",
+                  color: "#5B6579",
+                  lineHeight: "20px",
+                }}
+              >
+                {"Added from your words"}
+              </div>
+            </div>
+          </div>
+          <div
+            style={{
               display: "flex",
               alignItems: "center",
-              justifyContent: "center",
-              flex: "none",
-              lineHeight: "24px",
-            }}
-          >
-            {"D"}
-          </div>
-          <div
-            style={{
-              flex: "1",
+              gap: "12px",
+              padding: "12px",
+              marginBottom: "10px",
+              background: "#fff",
+              borderRadius: "24px",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
             }}
           >
             <div
               style={{
+                width: "48px",
+                height: "48px",
+                borderRadius: "24px",
+                background: "#F8E6BF",
+                color: "#7A5200",
                 fontSize: "16px",
-                lineHeight: "24px",
                 fontWeight: "800",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flex: "none",
+                lineHeight: "24px",
               }}
             >
-              {"Dadi"}
+              {"D"}
             </div>
             <div
               style={{
-                fontSize: "14px",
-                color: "#5B6579",
-                lineHeight: "20px",
+                flex: "1",
               }}
             >
-              {"Added from your words"}
+              <div
+                style={{
+                  fontSize: "16px",
+                  lineHeight: "24px",
+                  fontWeight: "800",
+                }}
+              >
+                {"Dadi"}
+              </div>
+              <div
+                style={{
+                  fontSize: "14px",
+                  color: "#5B6579",
+                  lineHeight: "20px",
+                }}
+              >
+                {"Added from your words"}
+              </div>
             </div>
           </div>
-        </div>
+          </>
+        )}
       </div>
       <div
         style={{

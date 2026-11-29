@@ -1,83 +1,83 @@
-import { Card, Header, Label, Lead, Page } from "../components/Ui";
-import { colors } from "../design/tokens";
+import { useState } from "react";
+import type { MouseEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import GeneratedLanguage from "../design/generated/Language";
 import { useTasks } from "../store/tasks";
 
-const LANGUAGES = ["English", "Hindi", "Gujarati", "Marathi", "Tamil", "Bengali"] as const;
+const LANGUAGES = ["Hindi", "English", "Gujarati", "Marathi", "Tamil", "Bengali"] as const;
 
-/** The languages your family speaks. The app's screens stay in English. */
+/** The design's "I speak" screen (F4). Choices are kept when Save is tapped. */
 export default function LanguageScreen() {
+  const navigate = useNavigate();
   const { prefs, updatePrefs } = useTasks();
+  const [chosen, setChosen] = useState<readonly string[]>(prefs.languages);
 
   function toggle(language: string) {
-    const selected = prefs.languages.includes(language);
-    if (selected && prefs.languages.length === 1) {
-      return;
-    }
-    updatePrefs({
-      languages: selected ? prefs.languages.filter((item) => item !== language) : [...prefs.languages, language],
+    setChosen((current) => {
+      const selected = current.includes(language);
+      // At least one language stays selected.
+      if (selected && current.length === 1) {
+        return current;
+      }
+      return selected ? current.filter((item) => item !== language) : [...current, language];
     });
   }
 
+  function save(event: MouseEvent<HTMLElement>) {
+    event.preventDefault();
+    updatePrefs({ languages: [...chosen] });
+    navigate("/settings");
+  }
+
   return (
-    <Page>
-      <Header title="Languages" backTo="/settings" />
-      <div style={{ padding: "8px 24px 0", display: "flex", flexDirection: "column", gap: "12px" }}>
-        <Lead>Pick every language your family uses. At least one stays selected.</Lead>
-        <Label>I speak</Label>
-        <Card style={{ padding: 0, overflow: "hidden" }}>
-          {LANGUAGES.map((language, index) => {
-            const selected = prefs.languages.includes(language);
-            return (
-              <button
-                key={language}
-                type="button"
-                role="checkbox"
-                aria-checked={selected}
-                onClick={() => toggle(language)}
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "16px",
-                  border: 0,
-                  borderTop: index === 0 ? "none" : `1px solid ${colors.hairline}`,
-                  background: "#fff",
-                  fontSize: "16px",
-                  fontWeight: 700,
-                  fontFamily: "inherit",
-                  color: colors.ink,
-                  cursor: "pointer",
-                  textAlign: "left",
-                }}
-              >
-                {language}
-                <span
-                  aria-hidden="true"
+    <GeneratedLanguage
+      slots={{
+        "language-list": (
+          <>
+            {LANGUAGES.map((language, index) => {
+              const selected = chosen.includes(language);
+              return (
+                <button
+                  key={language}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={selected}
+                  onClick={() => toggle(language)}
                   style={{
-                    width: "24px",
-                    height: "24px",
-                    borderRadius: "8px",
-                    border: `2px solid ${selected ? colors.success : colors.hairline}`,
-                    background: selected ? colors.successSoft : "#fff",
-                    color: colors.success,
+                    width: "100%",
                     display: "flex",
                     alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: "14px",
-                    fontWeight: 800,
+                    minHeight: "60px",
+                    padding: "0 16px",
+                    border: 0,
+                    borderBottom: index === LANGUAGES.length - 1 ? "none" : "1px solid #E3E7F0",
+                    background: "#fff",
+                    fontSize: "16px",
+                    fontWeight: 700,
+                    lineHeight: "24px",
+                    fontFamily: "inherit",
+                    color: "#0F1B33",
+                    cursor: "pointer",
+                    textAlign: "left",
                   }}
                 >
-                  {selected ? "✓" : ""}
-                </span>
-              </button>
-            );
-          })}
-        </Card>
-        <p style={{ margin: 0, fontSize: "13px", lineHeight: "18px", color: colors.muted }}>
-          The app's screens stay in English for now. Voice input listens in English.
-        </p>
-      </div>
-    </Page>
+                  <span style={{ flex: 1 }}>{language}</span>
+                  {selected ? (
+                    <span style={{ width: "26px", height: "26px", borderRadius: "8px", background: "#14284B", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 12l5 5 9-10" />
+                      </svg>
+                    </span>
+                  ) : (
+                    <span style={{ width: "26px", height: "26px", borderRadius: "8px", border: "2px solid #E3E7F0", boxSizing: "border-box" }} />
+                  )}
+                </button>
+              );
+            })}
+          </>
+        ),
+      }}
+      actions={{ save }}
+    />
   );
 }

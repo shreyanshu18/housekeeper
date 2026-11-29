@@ -15,17 +15,55 @@
   {
     "file": "FamilyIntro",
     "path": "/onboarding/family",
-    "title": "Your family"
+    "title": "Your family",
+    "slots": [
+      {
+        "name": "heard",
+        "match": "background:#fff;border-radius:24px;padding:20px;box-shadow"
+      }
+    ],
+    "actions": [
+      {
+        "name": "finish",
+        "match": "width:84px;height:84px;border-radius:42px"
+      }
+    ]
   },
   {
     "file": "FamilyConfirm",
     "path": "/onboarding/confirm",
-    "title": "Confirm family"
+    "title": "Confirm family",
+    "slots": [
+      {
+        "name": "confirm-list",
+        "match": "flex:1;padding:24px 24px 0"
+      }
+    ]
   },
   {
     "file": "InviteAuto",
     "path": "/onboarding/invite",
-    "title": "Invite each person"
+    "title": "Invite each person",
+    "slots": [
+      {
+        "name": "invite-list",
+        "match": "flex:1;padding:24px 24px 0"
+      }
+    ],
+    "actions": [
+      {
+        "name": "back",
+        "match": "width:44px;height:44px;border-radius:22px;background:#fff"
+      },
+      {
+        "name": "continue",
+        "match": "width:100%;height:56px;border-radius:16px;background:#14284B"
+      },
+      {
+        "name": "later",
+        "match": "height:44px;background:transparent;border:0;color:#5B6579"
+      }
+    ]
   },
   {
     "file": "FirstTask",
@@ -272,7 +310,16 @@
   {
     "file": "Family",
     "path": "/family",
-    "title": "Family"
+    "title": "Family",
+    "slots": [
+      {
+        "name": "family-list",
+        "match": "flex:1;padding:20px 24px 0;overflow:hidden"
+      }
+    ],
+    "linkTargets": {
+      "InviteAuto.dc.html": "/onboarding/invite?from=family"
+    }
   },
   {
     "file": "HowAssign",
@@ -282,12 +329,30 @@
   {
     "file": "Settings",
     "path": "/settings",
-    "title": "Settings"
+    "title": "Settings",
+    "slots": [
+      {
+        "name": "settings-body",
+        "match": "flex:1;padding:0 20px;overflow:hidden"
+      }
+    ]
   },
   {
     "file": "Language",
     "path": "/settings/language",
-    "title": "Language"
+    "title": "Language",
+    "slots": [
+      {
+        "name": "language-list",
+        "match": "background:#fff;border-radius:24px;overflow:hidden;box-shadow"
+      }
+    ],
+    "actions": [
+      {
+        "name": "save",
+        "match": "width:100%;height:56px;border-radius:16px;background:#14284B"
+      }
+    ]
   },
   {
     "file": "Message",

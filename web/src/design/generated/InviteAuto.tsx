@@ -1,8 +1,19 @@
 // Generated from design-source/InviteAuto.dc.html by scripts/generate-screens.mjs.
 // Do not edit by hand: change the design or scripts/screens.json and regenerate.
 import { Link } from "react-router-dom";
+import type { ReactNode, MouseEvent } from "react";
 
-export default function InviteAutoScreen() {
+export interface InviteAutoSlots {
+  readonly "invite-list"?: ReactNode;
+}
+
+export interface InviteAutoActions {
+  readonly "back"?: (event: MouseEvent<HTMLElement>) => void;
+  readonly "continue"?: (event: MouseEvent<HTMLElement>) => void;
+  readonly "later"?: (event: MouseEvent<HTMLElement>) => void;
+}
+
+export default function InviteAutoScreen({ slots, actions }: { readonly slots?: InviteAutoSlots; readonly actions?: InviteAutoActions }) {
   return (
     <div
       style={{
@@ -38,6 +49,7 @@ export default function InviteAutoScreen() {
             boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
           }}
           to="/onboarding/confirm"
+          onClick={actions?.["back"]}
         >
           <svg
             width="20"
@@ -134,227 +146,231 @@ export default function InviteAutoScreen() {
           padding: "24px 24px 0",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            padding: "12px",
-            marginBottom: "10px",
-            background: "#fff",
-            borderRadius: "24px",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-          }}
-        >
+        {slots?.["invite-list"] ?? (
+          <>
           <div
             style={{
-              width: "48px",
-              height: "48px",
-              borderRadius: "24px",
-              background: "#FAD9D5",
-              color: "#8A2E26",
-              fontSize: "16px",
-              fontWeight: "800",
               display: "flex",
               alignItems: "center",
-              justifyContent: "center",
-              flex: "none",
-              lineHeight: "24px",
-            }}
-          >
-            {"M"}
-          </div>
-          <div
-            style={{
-              flex: "1",
+              gap: "12px",
+              padding: "12px",
+              marginBottom: "10px",
+              background: "#fff",
+              borderRadius: "24px",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
             }}
           >
             <div
               style={{
+                width: "48px",
+                height: "48px",
+                borderRadius: "24px",
+                background: "#FAD9D5",
+                color: "#8A2E26",
                 fontSize: "16px",
                 fontWeight: "800",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flex: "none",
                 lineHeight: "24px",
               }}
             >
-              {"Mum"}
+              {"M"}
             </div>
             <div
               style={{
+                flex: "1",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: "16px",
+                  fontWeight: "800",
+                  lineHeight: "24px",
+                }}
+              >
+                {"Mum"}
+              </div>
+              <div
+                style={{
+                  fontSize: "14px",
+                  color: "#5B6579",
+                  lineHeight: "20px",
+                }}
+              >
+                {"Link opens with her name ready"}
+              </div>
+            </div>
+            <span
+              style={{
                 fontSize: "14px",
                 color: "#5B6579",
+                fontWeight: "700",
                 lineHeight: "20px",
               }}
             >
-              {"Link opens with her name ready"}
-            </div>
+              {"Sent"}
+            </span>
           </div>
-          <span
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              padding: "12px",
+              marginBottom: "10px",
+              background: "#fff",
+              borderRadius: "24px",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+            }}
+          >
+            <div
+              style={{
+                width: "48px",
+                height: "48px",
+                borderRadius: "24px",
+                background: "#D3EDDB",
+                color: "#1F6B3A",
+                fontSize: "16px",
+                fontWeight: "800",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flex: "none",
+                lineHeight: "24px",
+              }}
+            >
+              {"R"}
+            </div>
+            <div
+              style={{
+                flex: "1",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: "16px",
+                  fontWeight: "800",
+                  lineHeight: "24px",
+                }}
+              >
+                {"Rohan"}
+              </div>
+              <div
+                style={{
+                  fontSize: "14px",
+                  color: "#5B6579",
+                  lineHeight: "20px",
+                }}
+              >
+                {"Link opens with his name ready"}
+              </div>
+            </div>
+            <button
+              style={{
+                height: "44px",
+                padding: "0 16px",
+                borderRadius: "22px",
+                border: "0",
+                background: "#14284B",
+                color: "#fff",
+                fontSize: "14px",
+                fontWeight: "700",
+                fontFamily: "inherit",
+                cursor: "pointer",
+                lineHeight: "20px",
+              }}
+              type="button"
+            >
+              {"Send"}
+            </button>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              padding: "12px",
+              marginBottom: "10px",
+              background: "#fff",
+              borderRadius: "24px",
+              boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+            }}
+          >
+            <div
+              style={{
+                width: "48px",
+                height: "48px",
+                borderRadius: "24px",
+                background: "#F8E6BF",
+                color: "#7A5200",
+                fontSize: "16px",
+                fontWeight: "800",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flex: "none",
+                lineHeight: "24px",
+              }}
+            >
+              {"D"}
+            </div>
+            <div
+              style={{
+                flex: "1",
+              }}
+            >
+              <div
+                style={{
+                  fontSize: "16px",
+                  fontWeight: "800",
+                  lineHeight: "24px",
+                }}
+              >
+                {"Dadi"}
+              </div>
+              <div
+                style={{
+                  fontSize: "14px",
+                  color: "#5B6579",
+                  lineHeight: "20px",
+                }}
+              >
+                {"Shares a phone? Add her to Mum's"}
+              </div>
+            </div>
+            <button
+              style={{
+                height: "44px",
+                padding: "0 16px",
+                borderRadius: "22px",
+                border: "0",
+                background: "#14284B",
+                color: "#fff",
+                fontSize: "14px",
+                fontWeight: "700",
+                fontFamily: "inherit",
+                cursor: "pointer",
+                lineHeight: "20px",
+              }}
+              type="button"
+            >
+              {"Send"}
+            </button>
+          </div>
+          <div
             style={{
               fontSize: "14px",
+              lineHeight: "20px",
               color: "#5B6579",
-              fontWeight: "700",
-              lineHeight: "20px",
+              margin: "12px 4px",
             }}
           >
-            {"Sent"}
-          </span>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            padding: "12px",
-            marginBottom: "10px",
-            background: "#fff",
-            borderRadius: "24px",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-          }}
-        >
-          <div
-            style={{
-              width: "48px",
-              height: "48px",
-              borderRadius: "24px",
-              background: "#D3EDDB",
-              color: "#1F6B3A",
-              fontSize: "16px",
-              fontWeight: "800",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flex: "none",
-              lineHeight: "24px",
-            }}
-          >
-            {"R"}
+            {"Tasks for anyone who has not joined yet are sent to them as messages."}
           </div>
-          <div
-            style={{
-              flex: "1",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "16px",
-                fontWeight: "800",
-                lineHeight: "24px",
-              }}
-            >
-              {"Rohan"}
-            </div>
-            <div
-              style={{
-                fontSize: "14px",
-                color: "#5B6579",
-                lineHeight: "20px",
-              }}
-            >
-              {"Link opens with his name ready"}
-            </div>
-          </div>
-          <button
-            style={{
-              height: "44px",
-              padding: "0 16px",
-              borderRadius: "22px",
-              border: "0",
-              background: "#14284B",
-              color: "#fff",
-              fontSize: "14px",
-              fontWeight: "700",
-              fontFamily: "inherit",
-              cursor: "pointer",
-              lineHeight: "20px",
-            }}
-            type="button"
-          >
-            {"Send"}
-          </button>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            padding: "12px",
-            marginBottom: "10px",
-            background: "#fff",
-            borderRadius: "24px",
-            boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
-          }}
-        >
-          <div
-            style={{
-              width: "48px",
-              height: "48px",
-              borderRadius: "24px",
-              background: "#F8E6BF",
-              color: "#7A5200",
-              fontSize: "16px",
-              fontWeight: "800",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flex: "none",
-              lineHeight: "24px",
-            }}
-          >
-            {"D"}
-          </div>
-          <div
-            style={{
-              flex: "1",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "16px",
-                fontWeight: "800",
-                lineHeight: "24px",
-              }}
-            >
-              {"Dadi"}
-            </div>
-            <div
-              style={{
-                fontSize: "14px",
-                color: "#5B6579",
-                lineHeight: "20px",
-              }}
-            >
-              {"Shares a phone? Add her to Mum's"}
-            </div>
-          </div>
-          <button
-            style={{
-              height: "44px",
-              padding: "0 16px",
-              borderRadius: "22px",
-              border: "0",
-              background: "#14284B",
-              color: "#fff",
-              fontSize: "14px",
-              fontWeight: "700",
-              fontFamily: "inherit",
-              cursor: "pointer",
-              lineHeight: "20px",
-            }}
-            type="button"
-          >
-            {"Send"}
-          </button>
-        </div>
-        <div
-          style={{
-            fontSize: "14px",
-            lineHeight: "20px",
-            color: "#5B6579",
-            margin: "12px 4px",
-          }}
-        >
-          {"Tasks for anyone who has not joined yet are sent to them as messages."}
-        </div>
+          </>
+        )}
       </div>
       <div
         style={{
@@ -386,6 +402,7 @@ export default function InviteAutoScreen() {
             textDecoration: "none",
           }}
           to="/onboarding/first-task"
+          onClick={actions?.["continue"]}
         >
           {"Continue"}
         </Link>
@@ -407,6 +424,7 @@ export default function InviteAutoScreen() {
             textDecoration: "none",
           }}
           to="/onboarding/first-task"
+          onClick={actions?.["later"]}
         >
           {"Do this later"}
         </Link>
