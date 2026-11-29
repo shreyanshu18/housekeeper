@@ -57,7 +57,7 @@ function SavedCard({ task, now }: { readonly task: Task; readonly now: Date }) {
           }}
         >
           <SparkIcon size={16} color={colors.blue} />
-          {`You said "${task.owner}"`}
+          {`Owner: ${task.owner}`}
         </div>
       ) : null}
     </div>

@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { generatedScreens } from "./design/generated";
 import AccountScreen from "./screens/AccountScreen";
 import InvitePage from "./screens/InvitePage";
+import NotFoundScreen from "./screens/NotFoundScreen";
 import SignInScreen from "./screens/SignInScreen";
 import SignUpScreen from "./screens/SignUpScreen";
 import { overrides } from "./screens/overrides";
@@ -19,24 +21,27 @@ function isPublic(path: string): boolean {
 
 /**
  * Every design screen is routed. A screen with a hand-written override (for live data
- * and actions) renders the override; the rest render the design as generated. Pages
- * that need an account are wrapped in RequireAuth.
+ * and actions) renders the override; the rest render the design as generated. Each
+ * screen loads on first visit. Pages that need an account are wrapped in RequireAuth.
  */
 export default function App() {
   return (
     <AppFrame>
       <ErrorBoundary>
-        <Routes>
-          {generatedScreens.map(({ path, Component }) => {
-            const Override = overrides[path];
-            const page = Override ? <Override /> : <Component />;
-            return <Route key={path} path={path} element={isPublic(path) ? page : <RequireAuth>{page}</RequireAuth>} />;
-          })}
-          <Route path="/i/:token" element={<ErrorBoundary><InvitePage /></ErrorBoundary>} />
-          <Route path="/account/sign-up" element={<SignUpScreen />} />
-          <Route path="/account/sign-in" element={<SignInScreen />} />
-          <Route path="/account" element={<RequireAuth><AccountScreen /></RequireAuth>} />
-        </Routes>
+        <Suspense fallback={null}>
+          <Routes>
+            {generatedScreens.map(({ path, Component }) => {
+              const Override = overrides[path];
+              const page = Override ? <Override /> : <Component />;
+              return <Route key={path} path={path} element={isPublic(path) ? page : <RequireAuth>{page}</RequireAuth>} />;
+            })}
+            <Route path="/i/:token" element={<InvitePage />} />
+            <Route path="/account/sign-up" element={<SignUpScreen />} />
+            <Route path="/account/sign-in" element={<SignInScreen />} />
+            <Route path="/account" element={<RequireAuth><AccountScreen /></RequireAuth>} />
+            <Route path="*" element={<NotFoundScreen />} />
+          </Routes>
+        </Suspense>
       </ErrorBoundary>
     </AppFrame>
   );
