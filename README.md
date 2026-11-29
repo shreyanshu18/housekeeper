@@ -80,14 +80,23 @@ The design calls the app "Ghar Saathi". The name is changed to Housekeeper in th
 
 ```powershell
 cd web
-npm test          # 54 tests: sentence rules, sync rules, accounts, two devices against the real API
+npm test          # 98 tests: sentence rules, Hinglish, voice fragments, sync rules, accounts
 npm run check     # TypeScript, strict mode
 npm run build     # type check and production build
 
 cd ..\server
-npm test          # 26 tests: the HTTP API, sign-in, limits, account deletion
+npm test          # 31 tests: the HTTP API, sign-in, family invites, limits, account deletion
 npm run typecheck
 ```
+
+## Voice
+
+- Tap the mic on the Speak screen and allow the microphone when Chrome asks. Tap again to finish, or stop speaking: once a task is saved, the screen closes by itself.
+- Each finished sentence is saved at once. The board shows an Undo bar for 10 seconds.
+- Fillers such as "um" are removed, and "7 p.m." is read as 7pm.
+- A fragment that ends mid-sentence ("tell Dadi to") waits briefly for the rest.
+- English, Hinglish and Devanagari instructions for a named family member become tasks for that person. For example, "Rohan को 8 बजे खेलने जाना है" becomes "Go to play for Rohan", due at 8pm.
+- Speech recognition is English (India). Chrome, Edge and Safari support it; other browsers get the typing screen.
 
 ## Sharing a task
 
@@ -101,8 +110,9 @@ Open a task, tap **Send … a link**, then copy it. The person who opens it need
 
 See `docs/REVIEW.md` for the full review. The main open items:
 
-- Some design-only screens (family, settings, week, reminders, summary) show sample content.
-- Speech input works in Chrome, Edge and Safari, in English only.
+- Reminders are not sent yet: a task's time is saved, but no notification is shown when it is due.
+- Speech input is English (India) recognition. Hindi words work only when the recogniser writes them as Latin or Devanagari text.
+- Ambiguous times such as "8 baje" are read as 8pm.
 - No password reset.
 
 ## Licence

@@ -2,6 +2,7 @@
 import type { MouseEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import GeneratedSpeak from "../design/generated/Speak";
+import { needsMoreWords } from "../domain/fragments";
 import { formatDue } from "../domain/format";
 import { DEFAULT_MEMBERS } from "../domain/owners";
 import { useTasks } from "../store/tasks";
@@ -16,6 +17,10 @@ const CLOCK = "\\b\\d{1,2}(?::\\d{2})?\\s?(?:am|pm)\\b|\\b(?:at\\s+)?\\d{1,2}:\\
 const FEEDBACK_MS = 6000;
 /** After a sentence is acted on, this much quiet finishes the session by itself. */
 const FINISH_AFTER_QUIET_MS = 2000;
+/** A fragment that looks unfinished waits this long for the rest of the sentence. */
+const JOIN_PAUSE_MS = 1500;
+/** With the mic on and nothing heard for this long, listening stops. */
+const SILENCE_MS = 8000;
 
 interface Feedback {
   readonly text: string;
@@ -88,6 +93,7 @@ export default function SpeakScreen() {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const mountedRef = useRef(true);
   const finishTimerRef = useRef<number | null>(null);
+  const pendingRef = useRef<{ readonly text: string; readonly timer: number } | null>(null);
 
   const cancelFinish = useCallback(() => {
     if (finishTimerRef.current !== null) {
@@ -96,15 +102,7 @@ export default function SpeakScreen() {
     }
   }, []);
 
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      cancelFinish();
-    };
-  }, [cancelFinish]);
-
-  const handleUtterance = useCallback(
+  const processUtterance = useCallback(
     (utterance: string) => {
       cancelFinish();
       const outcome = capture(utterance);
@@ -129,6 +127,48 @@ export default function SpeakScreen() {
     [capture, navigate, cancelFinish],
   );
 
+  // A fragment that ends mid-sentence waits briefly; the next result joins it.
+  const handleUtterance = useCallback(
+    (utterance: string) => {
+      const pending = pendingRef.current;
+      if (pending !== null) {
+        window.clearTimeout(pending.timer);
+        pendingRef.current = null;
+      }
+      const joined = pending !== null ? `${pending.text} ${utterance}` : utterance;
+      if (needsMoreWords(joined)) {
+        const timer = window.setTimeout(() => {
+          pendingRef.current = null;
+          processUtterance(joined);
+        }, JOIN_PAUSE_MS);
+        pendingRef.current = { text: joined, timer };
+        return;
+      }
+      processUtterance(joined);
+    },
+    [processUtterance],
+  );
+
+  const processRef = useRef(processUtterance);
+  useEffect(() => {
+    processRef.current = processUtterance;
+  }, [processUtterance]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      cancelFinish();
+      // Leaving with a fragment still waiting: save what was said rather than lose it.
+      const pending = pendingRef.current;
+      if (pending !== null) {
+        window.clearTimeout(pending.timer);
+        pendingRef.current = null;
+        processRef.current(pending.text);
+      }
+    };
+  }, [cancelFinish]);
+
   const speech = useSpeech(handleUtterance);
   const names = useMemo(() => [...new Set([...DEFAULT_MEMBERS, ...members])], [members]);
 
@@ -146,6 +186,19 @@ export default function SpeakScreen() {
     const timer = window.setTimeout(() => setFeedback(null), FEEDBACK_MS);
     return () => window.clearTimeout(timer);
   }, [feedback]);
+
+  // Mic on but nothing heard for a while: stop, and say so.
+  const stopListening = speech.stop;
+  useEffect(() => {
+    if (!speech.listening) {
+      return undefined;
+    }
+    const timer = window.setTimeout(() => {
+      stopListening();
+      setFeedback({ text: "I didn't hear anything. Tap the mic to try again.", undoable: false });
+    }, SILENCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [speech.listening, speech.transcript, feedback, stopListening]);
 
   useEffect(() => {
     if (speech.error === "not-allowed") {
@@ -182,7 +235,9 @@ export default function SpeakScreen() {
         </>
       ) : (
         <span style={{ color: "#B9C6E0" }}>
-          {speech.listening ? "Say a task. For example: remind Rohan to buy milk this evening." : "Tap the mic, then say a task."}
+          {speech.listening
+            ? "Say a task. For example: remind Rohan to buy milk this evening."
+            : "Tap the mic. Choose Allow when Chrome asks for the microphone."}
         </span>
       )}
       {feedback !== null ? (

@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import GeneratedBoard from "../design/generated/Board";
 import { colors, shadows } from "../design/tokens";
@@ -174,10 +174,22 @@ function ScopeSwitch({ value, onChange }: { readonly value: Scope; readonly onCh
   );
 }
 
+/** How long the Undo bar stays on the board after a save. */
+const UNDO_ON_BOARD_MS = 10_000;
+
 /** The design's Board, with live tasks, progress and greeting. */
 export default function BoardScreen() {
-  const { tasks, toggleDone, me, setMe, members } = useTasks();
+  const { tasks, toggleDone, me, setMe, members, lastSavedIds, undoLastSaved } = useTasks();
   const { session } = useAuth();
+  // A save from the voice or typing screen can be undone here for a short time.
+  const [undoOpen, setUndoOpen] = useState(lastSavedIds.length > 0);
+  useEffect(() => {
+    if (!undoOpen) {
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setUndoOpen(false), UNDO_ON_BOARD_MS);
+    return () => window.clearTimeout(timer);
+  }, [undoOpen]);
   // Until the person picks a scope, show their own tasks once they have chosen who they are.
   const [chosenScope, setScope] = useState<Scope | null>(null);
   const scope: Scope = chosenScope ?? (me !== null ? "mine" : "everyone");
@@ -191,6 +203,7 @@ export default function BoardScreen() {
   const percent = total === 0 ? 0 : Math.round((doneCount / total) * 100);
 
   return (
+    <>
     <GeneratedBoard
       slots={{
         scope: <ScopeSwitch value={scope} onChange={setScope} />,
@@ -263,6 +276,41 @@ export default function BoardScreen() {
         ),
       }}
     />
+    {undoOpen && lastSavedIds.length > 0 ? (
+      <div
+        role="status"
+        style={{
+          position: "fixed",
+          left: "50%",
+          transform: "translateX(-50%)",
+          bottom: "96px",
+          width: "min(92vw, 360px)",
+          display: "flex",
+          alignItems: "center",
+          gap: "12px",
+          padding: "12px 14px",
+          borderRadius: "16px",
+          background: colors.navy,
+          color: "#fff",
+          boxShadow: shadows.card,
+          fontSize: "15px",
+          zIndex: 10,
+        }}
+      >
+        <span style={{ flex: 1 }}>{lastSavedIds.length === 1 ? "Saved a task." : `Saved ${lastSavedIds.length} tasks.`}</span>
+        <button
+          type="button"
+          onClick={() => {
+            undoLastSaved();
+            setUndoOpen(false);
+          }}
+          style={{ border: 0, background: "transparent", color: colors.gold, fontSize: "15px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}
+        >
+          Undo
+        </button>
+      </div>
+    ) : null}
+    </>
   );
 }
 
