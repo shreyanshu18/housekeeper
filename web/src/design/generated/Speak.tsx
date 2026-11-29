@@ -4,7 +4,9 @@ import { Link } from "react-router-dom";
 import type { ReactNode, MouseEvent } from "react";
 
 export interface SpeakSlots {
+  readonly "status-badge"?: ReactNode;
   readonly "transcript"?: ReactNode;
+  readonly "mic-label"?: ReactNode;
 }
 
 export interface SpeakActions {
@@ -85,15 +87,19 @@ export default function SpeakScreen({ slots, actions }: { readonly slots?: Speak
             lineHeight: "20px",
           }}
         >
-          <span
-            style={{
-              width: "8px",
-              height: "8px",
-              borderRadius: "4px",
-              background: "#FF6B6B",
-            }}
-          />
-          {"Listening"}
+          {slots?.["status-badge"] ?? (
+            <>
+            <span
+              style={{
+                width: "8px",
+                height: "8px",
+                borderRadius: "4px",
+                background: "#FF6B6B",
+              }}
+            />
+            {"Listening"}
+            </>
+          )}
         </div>
       </div>
       <div
@@ -326,7 +332,11 @@ export default function SpeakScreen({ slots, actions }: { readonly slots?: Speak
             lineHeight: "20px",
           }}
         >
-          {"Tap to finish"}
+          {slots?.["mic-label"] ?? (
+            <>
+            {"Tap to finish"}
+            </>
+          )}
         </div>
         <Link
           style={{

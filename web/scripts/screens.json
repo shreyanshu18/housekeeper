@@ -126,6 +126,14 @@
       {
         "name": "transcript",
         "match": "font-size:32px;line-height:38px;font-weight:800;letter-spacing:-.8px"
+      },
+      {
+        "name": "status-badge",
+        "match": "display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:18px;background:rgba(255,255,255,.12)"
+      },
+      {
+        "name": "mic-label",
+        "match": "font-size:14px;font-weight:700;color:#B9C6E0;line-height:20px"
       }
     ],
     "actions": [

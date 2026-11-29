@@ -303,5 +303,22 @@ export default function SpeakScreen() {
     </>
   );
 
-  return <GeneratedSpeak slots={{ transcript: transcriptNode }} actions={{ stop: handleMic }} />;
+  return (
+    <GeneratedSpeak
+      slots={{
+        transcript: transcriptNode,
+        "status-badge": (
+          <>
+            <span
+              aria-hidden="true"
+              style={{ width: "8px", height: "8px", borderRadius: "4px", background: speech.listening ? "#FF6B6B" : "#8592AB" }}
+            />
+            <span role="status">{speech.listening ? "Listening" : "Mic off"}</span>
+          </>
+        ),
+        "mic-label": speech.listening ? "Tap to finish" : "Tap to speak",
+      }}
+      actions={{ stop: handleMic }}
+    />
+  );
 }
