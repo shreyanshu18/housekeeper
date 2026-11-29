@@ -67,7 +67,10 @@ export default function TaskScreen() {
           <span style={{ display: "inline-flex", alignItems: "center", height: "28px", padding: "0 8px", borderRadius: "14px", background: colors.goldSoft, color: "#6B4500", border: `1px solid ${colors.goldSoft}`, fontSize: "12px", fontWeight: 700, lineHeight: "16px" }}>
             {task.dueAt !== null && task.dueAt < now.getTime() ? "Overdue" : "Due soon"}
           </span>
-        ) : null,
+        ) : (
+          // An empty fragment, not null: null would show the design's placeholder chip.
+          <></>
+        ),
         details: (
           <>
             <div style={detailRow}>

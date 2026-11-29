@@ -1,16 +1,26 @@
-﻿import { useEffect, useMemo } from "react";
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import GeneratedSpeak from "../design/generated/Speak";
+import { formatDue } from "../domain/format";
 import { DEFAULT_MEMBERS } from "../domain/owners";
 import { useTasks } from "../store/tasks";
 import { useSpeech } from "../voice/useSpeech";
-import { useCapture } from "./useCapture";
+import { routeFor, useCapture, type Outcome } from "./useCapture";
 
 /* Non-capturing groups only: String.split keeps capture groups, which would break the odd/even check below. */
 const TIME_WORDS =
   "\\b(?:today|tonight|tomorrow|morning|afternoon|evening|night|monday|tuesday|wednesday|thursday|friday|saturday|sunday|noon|midnight)\\b";
 const CLOCK = "\\b\\d{1,2}(?::\\d{2})?\\s?(?:am|pm)\\b|\\b(?:at\\s+)?\\d{1,2}:\\d{2}\\b";
+/** How long the line about the last saved sentence stays on screen. */
+const FEEDBACK_MS = 6000;
+/** After a sentence is acted on, this much quiet finishes the session by itself. */
+const FINISH_AFTER_QUIET_MS = 2000;
+
+interface Feedback {
+  readonly text: string;
+  readonly undoable: boolean;
+}
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -48,13 +58,94 @@ function Transcript({ text, names }: { readonly text: string; readonly names: re
   );
 }
 
-/** The design's Speak screen, listening through the browser's speech recogniser. */
+/** One short line describing what a sentence did. */
+function describe(outcome: Outcome, now: Date): Feedback {
+  switch (outcome.kind) {
+    case "saved": {
+      if (outcome.tasks.length > 1) {
+        return { text: `Saved ${outcome.tasks.length} tasks`, undoable: true };
+      }
+      const task = outcome.tasks[0];
+      const parts = [task.title, task.owner, task.dueAt !== null ? formatDue(task.dueAt, now) : null].filter(Boolean);
+      return { text: `Saved: ${parts.join(" · ")}`, undoable: true };
+    }
+    case "done":
+      return { text: `Marked done: ${outcome.task.title}`, undoable: false };
+    case "assigned":
+      return { text: `${outcome.task.title} is now with ${outcome.owner}`, undoable: false };
+    case "delete":
+      return { text: "Are you sure?", undoable: false };
+    case "unclear":
+      return { text: "Didn't catch that. Try again.", undoable: false };
+  }
+}
+
+/** The design's Speak screen. Each sentence is saved as soon as it is heard. */
 export default function SpeakScreen() {
   const navigate = useNavigate();
-  const { members } = useTasks();
+  const { members, undoLastSaved } = useTasks();
   const capture = useCapture();
-  const speech = useSpeech(true);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const mountedRef = useRef(true);
+  const finishTimerRef = useRef<number | null>(null);
+
+  const cancelFinish = useCallback(() => {
+    if (finishTimerRef.current !== null) {
+      window.clearTimeout(finishTimerRef.current);
+      finishTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      cancelFinish();
+    };
+  }, [cancelFinish]);
+
+  const handleUtterance = useCallback(
+    (utterance: string) => {
+      cancelFinish();
+      const outcome = capture(utterance);
+      // Deleting always asks first, and only from a screen the person is still on.
+      if (outcome.kind === "delete") {
+        if (mountedRef.current) {
+          navigate(routeFor(outcome));
+        }
+        return;
+      }
+      setFeedback(describe(outcome, new Date()));
+      // Something was acted on: once the person goes quiet, the task is done and we leave.
+      if (outcome.kind !== "unclear") {
+        finishTimerRef.current = window.setTimeout(() => {
+          finishTimerRef.current = null;
+          if (mountedRef.current) {
+            navigate("/board", { replace: true });
+          }
+        }, FINISH_AFTER_QUIET_MS);
+      }
+    },
+    [capture, navigate, cancelFinish],
+  );
+
+  const speech = useSpeech(handleUtterance);
   const names = useMemo(() => [...new Set([...DEFAULT_MEMBERS, ...members])], [members]);
+
+  // Still talking: keep the session open.
+  useEffect(() => {
+    if (speech.transcript.length > 0) {
+      cancelFinish();
+    }
+  }, [speech.transcript, cancelFinish]);
+
+  useEffect(() => {
+    if (feedback === null) {
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setFeedback(null), FEEDBACK_MS);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
 
   useEffect(() => {
     if (speech.error === "not-allowed") {
@@ -66,24 +157,64 @@ export default function SpeakScreen() {
     }
   }, [speech.error, navigate]);
 
-  function handleStop(event: MouseEvent<HTMLElement>) {
+  /** The big button: a tap starts listening, and a tap while listening finishes. */
+  function handleMic(event: MouseEvent<HTMLElement>) {
     event.preventDefault();
-    speech.stop();
-    capture(speech.transcript);
+    if (speech.listening) {
+      speech.stop();
+      navigate("/board");
+    } else {
+      speech.start();
+    }
   }
 
-  const transcriptNode =
-    speech.transcript.length > 0 ? (
-      <>
-        <Transcript text={speech.transcript} names={names} />
-        {speech.listening ? <span style={{ color: "#F0B94D" }}>|</span> : null}
-      </>
-    ) : (
-      <span style={{ color: "#B9C6E0" }}>
-        {speech.listening ? "Say a task. For example: remind Rohan to buy milk this evening." : "Starting the microphone…"}
-      </span>
-    );
+  function handleUndo() {
+    undoLastSaved();
+    setFeedback({ text: "Undone", undoable: false });
+  }
 
-  return <GeneratedSpeak slots={{ transcript: transcriptNode }} actions={{ stop: handleStop }} />;
+  const transcriptNode = (
+    <>
+      {speech.transcript.length > 0 ? (
+        <>
+          <Transcript text={speech.transcript} names={names} />
+          {speech.listening ? <span style={{ color: "#F0B94D" }}>|</span> : null}
+        </>
+      ) : (
+        <span style={{ color: "#B9C6E0" }}>
+          {speech.listening ? "Say a task. For example: remind Rohan to buy milk this evening." : "Tap the mic, then say a task."}
+        </span>
+      )}
+      {feedback !== null ? (
+        <div
+          role="status"
+          style={{
+            marginTop: "20px",
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            padding: "12px 14px",
+            borderRadius: "16px",
+            background: "rgba(255,255,255,.1)",
+            color: "#fff",
+            fontSize: "15px",
+            lineHeight: "20px",
+          }}
+        >
+          <span style={{ flex: 1 }}>{feedback.text}</span>
+          {feedback.undoable ? (
+            <button
+              type="button"
+              onClick={handleUndo}
+              style={{ border: 0, background: "transparent", color: "#F0B94D", fontSize: "15px", fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}
+            >
+              Undo
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </>
+  );
+
+  return <GeneratedSpeak slots={{ transcript: transcriptNode }} actions={{ stop: handleMic }} />;
 }
-

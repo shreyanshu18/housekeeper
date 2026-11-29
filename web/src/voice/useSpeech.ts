@@ -43,35 +43,40 @@ export type SpeechError = "not-allowed" | "unsupported" | "other";
 export interface SpeechState {
   readonly supported: boolean;
   readonly listening: boolean;
+  /** The words being said right now, before the sentence is finished. */
   readonly transcript: string;
   readonly error: SpeechError | null;
+  /** Starts listening. Call it from a tap, so the browser can ask for the microphone. */
+  readonly start: () => void;
+  /** Stops listening. A sentence already being heard is still delivered. */
   readonly stop: () => void;
 }
 
 /**
- * Live speech-to-text with the browser's built-in recogniser. Works in Chrome,
- * Edge and Safari. Browsers without it report `unsupported` so the app can offer typing.
+ * Live speech-to-text with the browser's built-in recogniser. Listening starts and stops
+ * only when the person asks, so the browser's microphone prompt appears from a tap. Each
+ * finished sentence is passed to `onUtterance` straight away, so it can be saved at once.
+ * Browsers without the recogniser report `unsupported` so the app can offer typing.
  */
-export function useSpeech(autoStart: boolean): SpeechState {
+export function useSpeech(onUtterance?: (text: string) => void): SpeechState {
   const Recognition = getConstructor();
   const supported = Recognition !== null;
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [error, setError] = useState<SpeechError | null>(supported ? null : "unsupported");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
-  const finalRef = useRef("");
-  const stoppedByUserRef = useRef(false);
-
-  const stop = useCallback(() => {
-    stoppedByUserRef.current = true;
-    recognitionRef.current?.stop();
-    setListening(false);
-  }, []);
+  const stoppedByUserRef = useRef(true);
+  const onUtteranceRef = useRef(onUtterance);
 
   useEffect(() => {
-    if (!autoStart || Recognition === null) {
+    onUtteranceRef.current = onUtterance;
+  }, [onUtterance]);
+
+  const start = useCallback(() => {
+    if (Recognition === null) {
       return;
     }
+    recognitionRef.current?.abort();
     const recognition = new Recognition();
     recognition.lang = "en-IN";
     recognition.continuous = true;
@@ -83,13 +88,16 @@ export function useSpeech(autoStart: boolean): SpeechState {
       let interim = "";
       for (let index = event.resultIndex; index < event.results.length; index += 1) {
         const result = event.results[index];
+        const said = result[0].transcript.trim();
         if (result.isFinal) {
-          finalRef.current = `${finalRef.current} ${result[0].transcript}`.trim();
+          if (said.length > 0) {
+            onUtteranceRef.current?.(said);
+          }
         } else {
           interim += result[0].transcript;
         }
       }
-      setTranscript(`${finalRef.current} ${interim}`.trim());
+      setTranscript(interim.trim());
     };
     recognition.onstart = () => setListening(true);
     recognition.onerror = (event) => {
@@ -101,33 +109,42 @@ export function useSpeech(autoStart: boolean): SpeechState {
       setListening(false);
     };
     recognition.onend = () => {
-      // Chrome ends a session after silence; restart unless the person tapped stop.
-      if (!stoppedByUserRef.current && recognitionRef.current === recognition) {
+      if (recognitionRef.current !== recognition) {
+        return;
+      }
+      // Chrome ends a session after silence; carry on unless the person stopped.
+      if (!stoppedByUserRef.current) {
         try {
           recognition.start();
+          return;
         } catch {
-          setListening(false);
+          // Fall through and stop listening.
         }
-      } else {
-        setListening(false);
       }
+      recognitionRef.current = null;
+      setListening(false);
+      setTranscript("");
     };
 
-    // Start once the effect has returned, so any state change happens outside the effect body.
-    queueMicrotask(() => {
-      try {
-        recognition.start();
-      } catch {
-        setError("other");
-      }
-    });
+    try {
+      recognition.start();
+    } catch {
+      setError("other");
+    }
+  }, [Recognition]);
 
+  const stop = useCallback(() => {
+    stoppedByUserRef.current = true;
+    recognitionRef.current?.stop();
+  }, []);
+
+  // Leaving the screen stops listening, but a sentence already being heard is still delivered.
+  useEffect(() => {
     return () => {
       stoppedByUserRef.current = true;
-      recognitionRef.current = null;
-      recognition.abort();
+      recognitionRef.current?.stop();
     };
-  }, [autoStart, Recognition]);
+  }, []);
 
-  return { supported, listening, transcript, error, stop };
+  return { supported, listening, transcript, error, start, stop };
 }

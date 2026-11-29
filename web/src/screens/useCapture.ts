@@ -1,55 +1,71 @@
 ﻿import { useCallback } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { parseCommand } from "../domain/commands";
 import { hasHinglishTarget } from "../domain/hinglish";
+import { polishUtterance } from "../domain/polish";
+import type { Task } from "../domain/task";
 import { useTasks } from "../store/tasks";
 
+/** What one spoken or typed sentence did. The caller decides what to show. */
+export type Outcome =
+  | { readonly kind: "saved"; readonly tasks: readonly Task[] }
+  | { readonly kind: "done"; readonly task: Task }
+  | { readonly kind: "assigned"; readonly task: Task; readonly owner: string }
+  | { readonly kind: "delete"; readonly task: Task }
+  | { readonly kind: "unclear" };
+
+/** The screen a typed sentence leads to. */
+export function routeFor(outcome: Outcome): string {
+  switch (outcome.kind) {
+    case "saved":
+      return "/speak/saved";
+    case "delete":
+      return `/task/delete?id=${encodeURIComponent(outcome.task.id)}`;
+    case "done":
+    case "assigned":
+      return "/board";
+    case "unclear":
+      return "/states/not-understood";
+  }
+}
+
 /**
- * Returns the function every input screen uses. It runs a spoken or typed
- * sentence through the rules, then moves to the screen that matches the result:
- * a command acts on an existing task, a new task is saved, and anything
- * unclear goes to the "not understood" state.
+ * Returns the function every input uses. It cleans the sentence, then acts on it: a command
+ * changes an existing task, anything else is saved as new tasks. Nothing navigates here.
  */
-export function useCapture(): (sentence: string) => void {
+export function useCapture(): (sentence: string) => Outcome {
   const { tasks, members, me, lastSavedIds, captureSentence, toggleDone, setOwner } = useTasks();
-  const navigate = useNavigate();
   const location = useLocation();
   // On a task's own screen, "this" means that task.
   const currentTaskId = location.pathname === "/task" ? new URLSearchParams(location.search).get("id") : null;
 
   return useCallback(
-    (sentence: string) => {
-      const text = sentence.trim();
+    (sentence: string): Outcome => {
+      const text = polishUtterance(sentence);
       if (text.length === 0) {
-        navigate("/states/not-understood");
-        return;
+        return { kind: "unclear" };
       }
 
       const command = parseCommand(text, tasks, members, me, { currentTaskId, recentTaskIds: lastSavedIds });
       // An unclear command that speaks to a family member in Hinglish is a new task instead.
       if (command.kind === "unclear" && !hasHinglishTarget(text, members)) {
-        navigate("/states/not-understood");
-        return;
+        return { kind: "unclear" };
       }
       if (command.kind === "delete") {
-        navigate(`/task/delete?id=${encodeURIComponent(command.task.id)}`);
-        return;
+        return { kind: "delete", task: command.task };
       }
       if (command.kind === "done") {
         toggleDone(command.task.id);
-        navigate("/board");
-        return;
+        return { kind: "done", task: command.task };
       }
       if (command.kind === "assign") {
         setOwner(command.task.id, command.owner);
-        navigate("/board");
-        return;
+        return { kind: "assigned", task: command.task, owner: command.owner };
       }
 
       const saved = captureSentence(text);
-      navigate(saved.length > 0 ? "/speak/saved" : "/states/not-understood");
+      return saved.length > 0 ? { kind: "saved", tasks: saved } : { kind: "unclear" };
     },
-    [tasks, members, me, lastSavedIds, currentTaskId, captureSentence, toggleDone, setOwner, navigate],
+    [tasks, members, me, lastSavedIds, currentTaskId, captureSentence, toggleDone, setOwner],
   );
 }
-

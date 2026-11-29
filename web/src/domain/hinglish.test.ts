@@ -35,6 +35,31 @@ describe("refineHinglishTask", () => {
   });
 });
 
+describe("Devanagari and play instructions", () => {
+  it("turns a Hindi sentence about Rohan going to play into a task for Rohan at 8", () => {
+    expect(refineHinglishTask("Rohan को 8 बजे खेलने जाना है", OPTIONS)).toEqual({
+      title: "Go to play for Rohan",
+      owner: "Rohan",
+      dueAt: new Date(2026, 10, 29, 20, 0).getTime(),
+    });
+  });
+
+  it("gives the same result for the romanised form", () => {
+    expect(refineHinglishTask("Rohan ko 8 baje khelne jana hai", OPTIONS)).toMatchObject({
+      title: "Go to play for Rohan",
+      owner: "Rohan",
+    });
+  });
+
+  it("reads a Devanagari name and cooking instruction for Dadi", () => {
+    expect(refineHinglishTask("दादी को खाना बनाना है", OPTIONS)).toMatchObject({ title: "Cook food for Dadi", owner: "Dadi" });
+  });
+
+  it("spots a Devanagari family member for the hasHinglishTarget check", () => {
+    expect(hasHinglishTarget("रोहन को बुलाओ", ["Rohan"])).toBe(true);
+  });
+});
+
 describe("hasHinglishTarget", () => {
   it("finds a family member addressed with ko", () => {
     expect(hasHinglishTarget("Mum ko bata do", ["Mum"])).toBe(true);
