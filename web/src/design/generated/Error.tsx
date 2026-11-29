@@ -110,7 +110,7 @@ export default function ErrorScreen() {
             boxSizing: "border-box",
             textDecoration: "none",
           }}
-          to="/speak/working"
+          to="/speak"
         >
           {"Try again"}
         </Link>

@@ -190,7 +190,7 @@ export default function FirstTaskScreen() {
               boxSizing: "border-box",
               textDecoration: "none",
             }}
-            to="/speak/working"
+            to="/speak"
           >
             <svg
               width="40"

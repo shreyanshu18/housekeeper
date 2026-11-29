@@ -13,6 +13,8 @@ const FamilyIntroScreen = lazy(() => import("./OnboardingScreens").then((module)
 const FamilyConfirmScreen = lazy(() => import("./OnboardingScreens").then((module) => ({ default: module.FamilyConfirmScreen })));
 const InviteAutoScreen = lazy(() => import("./OnboardingScreens").then((module) => ({ default: module.InviteAutoScreen })));
 const LanguageScreen = lazy(() => import("./LanguageScreen"));
+const MicPrimerScreen = lazy(() => import("./MicPrimerScreen"));
+const MicBlockedScreen = lazy(() => import("./MicBlockedScreen"));
 const ReminderScreen = lazy(() => import("./ReminderScreen"));
 const RepeatScreen = lazy(() => import("./RepeatScreen"));
 const SavedScreen = lazy(() => import("./SavedScreen"));
@@ -51,6 +53,8 @@ export const overrides: Readonly<Record<string, ComponentType>> = {
   "/summary": SummaryScreen,
   "/reminder": ReminderScreen,
   "/suggestion": SuggestionScreen,
+  "/onboarding/microphone": MicPrimerScreen,
+  "/states/mic-blocked": MicBlockedScreen,
   "/onboarding/family": FamilyIntroScreen,
   "/onboarding/confirm": FamilyConfirmScreen,
   "/onboarding/invite": InviteAutoScreen,

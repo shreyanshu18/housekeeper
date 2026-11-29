@@ -10,7 +10,13 @@
   {
     "file": "MicPrimer",
     "path": "/onboarding/microphone",
-    "title": "Microphone"
+    "title": "Microphone",
+    "actions": [
+      {
+        "name": "allow",
+        "match": "width:100%;height:56px;border-radius:16px;background:#14284B;color:#fff;border:0;box-shadow"
+      }
+    ]
   },
   {
     "file": "FamilyIntro",
@@ -68,7 +74,10 @@
   {
     "file": "FirstTask",
     "path": "/onboarding/first-task",
-    "title": "First task"
+    "title": "First task",
+    "linkTargets": {
+      "Working.dc.html": "/speak"
+    }
   },
   {
     "file": "Board",
@@ -470,7 +479,20 @@
   {
     "file": "MicBlocked",
     "path": "/states/mic-blocked",
-    "title": "Mic blocked"
+    "title": "Mic blocked",
+    "slots": [
+      {
+        "name": "blocked-help",
+        "match": "font-size:16px;line-height:24px;color:#5B6579;margin-top:8px"
+      },
+      {
+        "name": "blocked-button",
+        "match": "width:100%;height:56px;border-radius:16px;background:#14284B;color:#fff;border:0;box-shadow"
+      }
+    ],
+    "linkTargets": {
+      "MicPrimer.dc.html": "/speak"
+    }
   },
   {
     "file": "NotUnderstood",
@@ -485,6 +507,9 @@
   {
     "file": "Error",
     "path": "/states/error",
-    "title": "Error"
+    "title": "Error",
+    "linkTargets": {
+      "Working.dc.html": "/speak"
+    }
   }
 ]

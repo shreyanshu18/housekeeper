@@ -1,8 +1,13 @@
 // Generated from design-source/MicPrimer.dc.html by scripts/generate-screens.mjs.
 // Do not edit by hand: change the design or scripts/screens.json and regenerate.
 import { Link } from "react-router-dom";
+import type { MouseEvent } from "react";
 
-export default function MicPrimerScreen() {
+export interface MicPrimerActions {
+  readonly "allow"?: (event: MouseEvent<HTMLElement>) => void;
+}
+
+export default function MicPrimerScreen({ actions }: { readonly actions?: MicPrimerActions }) {
   return (
     <div
       style={{
@@ -312,6 +317,7 @@ export default function MicPrimerScreen() {
             textDecoration: "none",
           }}
           to="/onboarding/family"
+          onClick={actions?.["allow"]}
         >
           {"Allow microphone"}
         </Link>

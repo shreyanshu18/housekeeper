@@ -1,8 +1,14 @@
 // Generated from design-source/MicBlocked.dc.html by scripts/generate-screens.mjs.
 // Do not edit by hand: change the design or scripts/screens.json and regenerate.
 import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
 
-export default function MicBlockedScreen() {
+export interface MicBlockedSlots {
+  readonly "blocked-help"?: ReactNode;
+  readonly "blocked-button"?: ReactNode;
+}
+
+export default function MicBlockedScreen({ slots }: { readonly slots?: MicBlockedSlots }) {
   return (
     <div
       style={{
@@ -82,7 +88,11 @@ export default function MicBlockedScreen() {
             marginTop: "8px",
           }}
         >
-          {"Turn it on in Settings to add tasks by speaking."}
+          {slots?.["blocked-help"] ?? (
+            <>
+            {"Turn it on in Settings to add tasks by speaking."}
+            </>
+          )}
         </div>
       </div>
       <div
@@ -114,9 +124,13 @@ export default function MicBlockedScreen() {
             boxSizing: "border-box",
             textDecoration: "none",
           }}
-          to="/onboarding/microphone"
+          to="/speak"
         >
-          {"Open Settings"}
+          {slots?.["blocked-button"] ?? (
+            <>
+            {"Open Settings"}
+            </>
+          )}
         </Link>
         <Link
           style={{
