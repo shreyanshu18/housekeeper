@@ -14,9 +14,8 @@ export default function WelcomeScreen() {
         color: "#fff",
         display: "flex",
         flexDirection: "column",
+        overflow: "hidden",
         position: "relative",
-        overflowX: "hidden",
-        overflowY: "auto",
       }}
     >
       <div

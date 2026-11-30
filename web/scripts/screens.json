@@ -144,12 +144,26 @@
       {
         "name": "mic-label",
         "match": "font-size:14px;font-weight:700;color:#B9C6E0;line-height:20px"
+      },
+      {
+        "name": "waveform",
+        "matchTag": "svg"
+      },
+      {
+        "name": "mic-button",
+        "match": "width:84px;height:84px;border-radius:42px",
+        "dropLabel": true
       }
     ],
     "actions": [
       {
         "name": "stop",
-        "match": "width:84px;height:84px;border-radius:42px"
+        "match": "width:84px;height:84px;border-radius:42px",
+        "dropLabel": true
+      },
+      {
+        "name": "cancel",
+        "match": "height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.25)"
       }
     ]
   },

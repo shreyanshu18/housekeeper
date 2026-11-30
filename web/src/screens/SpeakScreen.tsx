@@ -9,6 +9,7 @@ import type { AssignRule } from "../domain/rules";
 import type { Repeat } from "../domain/task";
 import { useTasks } from "../store/tasks";
 import { useSpeech } from "../voice/useSpeech";
+import { MicButtonFace, Waveform, type MicState } from "./speak/MicVisuals";
 import { routeFor, useCapture, type Outcome } from "./useCapture";
 
 /* Non-capturing groups only: String.split keeps capture groups, which would break the odd/even check below. */
@@ -23,6 +24,13 @@ const FINISH_AFTER_QUIET_MS = 2000;
 const JOIN_PAUSE_MS = 1500;
 /** With the mic on and nothing heard for this long, listening stops. */
 const SILENCE_MS = 8000;
+/** After Finish, how long to wait for the last words before leaving anyway. */
+const LAST_WORDS_MS = 2500;
+
+/** A short buzz when listening starts and stops, where the phone supports it. */
+function buzz() {
+  navigator.vibrate?.(20);
+}
 
 interface Feedback {
   readonly text: string;
@@ -127,6 +135,10 @@ export default function SpeakScreen() {
   const mountedRef = useRef(true);
   const finishTimerRef = useRef<number | null>(null);
   const pendingRef = useRef<{ readonly text: string; readonly timer: number } | null>(null);
+  const cancelledRef = useRef(false);
+  const finishingRef = useRef(false);
+  /** True once the person (or silence) turned the mic off; until then it is starting or on. */
+  const [stopped, setStopped] = useState(false);
 
   const cancelFinish = useCallback(() => {
     if (finishTimerRef.current !== null) {
@@ -165,13 +177,16 @@ export default function SpeakScreen() {
   // A fragment that ends mid-sentence waits briefly; the next result joins it.
   const handleUtterance = useCallback(
     (utterance: string) => {
+      if (cancelledRef.current) {
+        return;
+      }
       const pending = pendingRef.current;
       if (pending !== null) {
         window.clearTimeout(pending.timer);
         pendingRef.current = null;
       }
       const joined = pending !== null ? `${pending.text} ${utterance}` : utterance;
-      if (needsMoreWords(joined)) {
+      if (needsMoreWords(joined) && !finishingRef.current) {
         const timer = window.setTimeout(() => {
           pendingRef.current = null;
           processUtterance(joined);
@@ -199,13 +214,29 @@ export default function SpeakScreen() {
       if (pending !== null) {
         window.clearTimeout(pending.timer);
         pendingRef.current = null;
-        processRef.current(pending.text);
+        if (!cancelledRef.current) {
+          processRef.current(pending.text);
+        }
       }
     };
   }, [cancelFinish]);
 
   const speech = useSpeech(handleUtterance);
   const names = useMemo(() => [...new Set([...DEFAULT_MEMBERS, ...members])], [members]);
+
+  // One tap is enough: opening this screen starts listening.
+  const startListening = speech.start;
+  useEffect(() => {
+    startListening();
+  }, [startListening]);
+
+  const wasListeningRef = useRef(false);
+  useEffect(() => {
+    if (speech.listening !== wasListeningRef.current) {
+      wasListeningRef.current = speech.listening;
+      buzz();
+    }
+  }, [speech.listening]);
 
   // Still talking: keep the session open.
   useEffect(() => {
@@ -230,6 +261,7 @@ export default function SpeakScreen() {
     }
     const timer = window.setTimeout(() => {
       stopListening();
+      setStopped(true);
       setFeedback({ text: "I didn't hear anything. Tap the mic to try again.", undo: null });
     }, SILENCE_MS);
     return () => window.clearTimeout(timer);
@@ -245,15 +277,67 @@ export default function SpeakScreen() {
     }
   }, [speech.error, navigate]);
 
-  /** The big button: a tap starts listening, and a tap while listening finishes. */
+  const micState: MicState = speech.listening ? "listening" : stopped ? "off" : "starting";
+
+  /** Discards what is being said. Tasks already saved stay, with Undo on the board. */
+  const discard = useCallback(() => {
+    cancelledRef.current = true;
+    cancelFinish();
+    speech.cancel();
+  }, [cancelFinish, speech]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        discard();
+        navigate("/board");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [discard, navigate]);
+
+  /** Finish: stop the mic, wait for the last words, show what was saved, then go to the board. */
+  function finish() {
+    finishingRef.current = true;
+    const unfinished = speech.transcript.length > 0;
+    speech.stop();
+    setStopped(true);
+    const pending = pendingRef.current;
+    if (pending !== null) {
+      window.clearTimeout(pending.timer);
+      pendingRef.current = null;
+      processUtterance(pending.text);
+      return;
+    }
+    if (unfinished) {
+      // The recogniser still owes the final words; leave anyway if they never come.
+      cancelFinish();
+      finishTimerRef.current = window.setTimeout(() => navigate("/board", { replace: true }), LAST_WORDS_MS);
+      return;
+    }
+    // Nothing left to hear: go now, unless a saved line is about to leave by itself.
+    if (finishTimerRef.current === null) {
+      navigate("/board");
+    }
+  }
+
+  /** The big button: while on it finishes; while off it starts again. */
   function handleMic(event: MouseEvent<HTMLElement>) {
     event.preventDefault();
-    if (speech.listening) {
-      speech.stop();
-      navigate("/board");
-    } else {
+    if (micState === "off") {
+      finishingRef.current = false;
+      setStopped(false);
+      setFeedback(null);
       speech.start();
+      return;
     }
+    finish();
+  }
+
+  function handleCancel() {
+    // The link itself goes to the board.
+    discard();
   }
 
   function handleUndo() {
@@ -271,9 +355,11 @@ export default function SpeakScreen() {
         </>
       ) : (
         <span style={{ color: "#B9C6E0" }}>
-          {speech.listening
+          {micState === "listening"
             ? "Say a task. For example: remind Rohan to buy milk this evening."
-            : "Tap the mic. Choose Allow when Chrome asks for the microphone."}
+            : micState === "starting"
+              ? "Starting… Allow the microphone if your browser asks."
+              : "Tap the mic to speak."}
         </span>
       )}
       {feedback !== null ? (
@@ -315,14 +401,16 @@ export default function SpeakScreen() {
           <>
             <span
               aria-hidden="true"
-              style={{ width: "8px", height: "8px", borderRadius: "4px", background: speech.listening ? "#FF6B6B" : "#8592AB" }}
+              style={{ width: "8px", height: "8px", borderRadius: "4px", background: micState === "listening" ? "#FF6B6B" : "#8592AB" }}
             />
-            <span role="status">{speech.listening ? "Listening" : "Mic off"}</span>
+            <span role="status">{micState === "listening" ? "Listening" : micState === "starting" ? "Starting" : "Mic off"}</span>
           </>
         ),
-        "mic-label": speech.listening ? "Tap to finish" : "Tap to speak",
+        "mic-label": micState === "off" ? "Tap to speak" : "Tap to finish",
+        waveform: <Waveform state={micState} hearing={speech.transcript.length > 0} />,
+        "mic-button": <MicButtonFace state={micState} />,
       }}
-      actions={{ stop: handleMic }}
+      actions={{ stop: handleMic, cancel: handleCancel }}
     />
   );
 }

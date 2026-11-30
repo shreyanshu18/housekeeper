@@ -50,6 +50,8 @@ export interface SpeechState {
   readonly start: () => void;
   /** Stops listening. A sentence already being heard is still delivered. */
   readonly stop: () => void;
+  /** Stops listening and throws away anything not yet delivered. */
+  readonly cancel: () => void;
 }
 
 /**
@@ -138,6 +140,18 @@ export function useSpeech(onUtterance?: (text: string) => void): SpeechState {
     recognitionRef.current?.stop();
   }, []);
 
+  const cancel = useCallback(() => {
+    stoppedByUserRef.current = true;
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    if (recognition !== null) {
+      recognition.onresult = null;
+      recognition.abort();
+    }
+    setListening(false);
+    setTranscript("");
+  }, []);
+
   // Leaving the screen stops listening, but a sentence already being heard is still delivered.
   useEffect(() => {
     return () => {
@@ -146,5 +160,5 @@ export function useSpeech(onUtterance?: (text: string) => void): SpeechState {
     };
   }, []);
 
-  return { supported, listening, transcript, error, start, stop };
+  return { supported, listening, transcript, error, start, stop, cancel };
 }

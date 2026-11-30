@@ -60,7 +60,7 @@ function applyMarks(artboardRoot, { slots = [], actions = [] }, file) {
   const mark = (entry, kind) => {
     const matches = [];
     walk(artboardRoot, (node) => {
-      if (node.tagName && styleAttribute(node).includes(entry.match)) {
+      if (node.tagName && (entry.matchTag ? node.tagName === entry.matchTag : styleAttribute(node).includes(entry.match))) {
         matches.push(node);
       }
     });
@@ -68,7 +68,7 @@ function applyMarks(artboardRoot, { slots = [], actions = [] }, file) {
       throw new Error(`${kind} "${entry.name}" in ${file}.dc.html matched ${matches.length} elements, expected 1`);
     }
     const existing = marks.get(matches[0]) ?? {};
-    marks.set(matches[0], { ...existing, [kind]: entry.name });
+    marks.set(matches[0], { ...existing, [kind]: entry.name, ...(entry.dropLabel ? { dropLabel: true } : {}) });
   };
   slots.forEach((entry) => mark(entry, "slot"));
   actions.forEach((entry) => mark(entry, "action"));
@@ -114,7 +114,9 @@ function layoutPatch(node, entries, context) {
     if (get("height") === "844px") {
       set("height", "var(--screen-height, 844px)");
     }
-    if (get("overflow") === "hidden") {
+    // A glow or shape hanging past an edge stays clipped; the flexible area still scrolls.
+    const bleeds = (node.childNodes ?? []).some((child) => child.tagName && /position:\s*absolute[^"]*(?:bottom|top|left|right):\s*-/.test(styleAttribute(child)));
+    if (get("overflow") === "hidden" && !bleeds) {
       remove("overflow");
       set("overflowX", "hidden");
       set("overflowY", "auto");
@@ -198,6 +200,12 @@ function toJsx(node, depth, context) {
   const attributes = [];
   let href = null;
   for (const attribute of node.attrs ?? []) {
+    const marked = context.marks.get(node);
+    if (attribute.name === "aria-label" && marked?.dropLabel && marked.slot !== undefined) {
+      // The app's content names the control; the design's own label stays without it.
+      attributes.push(`${pad}  aria-label={slots?.[${quoteText(marked.slot)}] === undefined ? ${quoteText(attribute.value)} : undefined}`);
+      continue;
+    }
     if (attribute.name === "style") {
       const entries = styleEntries(attribute.value);
       layoutPatch(node, entries, context);

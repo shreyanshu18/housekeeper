@@ -6,10 +6,13 @@ import type { ReactNode, MouseEvent } from "react";
 export interface SpeakSlots {
   readonly "status-badge"?: ReactNode;
   readonly "transcript"?: ReactNode;
+  readonly "waveform"?: ReactNode;
+  readonly "mic-button"?: ReactNode;
   readonly "mic-label"?: ReactNode;
 }
 
 export interface SpeakActions {
+  readonly "cancel"?: (event: MouseEvent<HTMLElement>) => void;
   readonly "stop"?: (event: MouseEvent<HTMLElement>) => void;
 }
 
@@ -25,9 +28,8 @@ export default function SpeakScreen({ slots, actions }: { readonly slots?: Speak
         color: "#fff",
         display: "flex",
         flexDirection: "column",
+        overflow: "hidden",
         position: "relative",
-        overflowX: "hidden",
-        overflowY: "auto",
       }}
     >
       <div
@@ -72,6 +74,7 @@ export default function SpeakScreen({ slots, actions }: { readonly slots?: Speak
             textDecoration: "none",
           }}
           to="/board"
+          onClick={actions?.["cancel"]}
         >
           {"Cancel"}
         </Link>
@@ -205,104 +208,108 @@ export default function SpeakScreen({ slots, actions }: { readonly slots?: Speak
           viewBox="0 0 260 48"
           aria-hidden="true"
         >
-          <g
-            fill="#F0B94D"
-          >
-            <rect
-              x="6"
-              y="18"
-              width="5"
-              height="12"
-              rx="2.500"
-            />
-            <rect
-              x="26"
-              y="10"
-              width="5"
-              height="28"
-              rx="2.500"
-            />
-            <rect
-              x="46"
-              y="4"
-              width="5"
-              height="40"
-              rx="2.500"
-            />
-            <rect
-              x="66"
-              y="14"
-              width="5"
-              height="20"
-              rx="2.500"
-            />
-            <rect
-              x="86"
-              y="8"
-              width="5"
-              height="32"
-              rx="2.500"
-            />
-            <rect
-              x="106"
-              y="16"
-              width="5"
-              height="16"
-              rx="2.500"
-            />
-            <rect
-              x="126"
-              y="2"
-              width="5"
-              height="44"
-              rx="2.500"
-            />
-            <rect
-              x="146"
-              y="12"
-              width="5"
-              height="24"
-              rx="2.500"
-            />
-            <rect
-              x="166"
-              y="6"
-              width="5"
-              height="36"
-              rx="2.500"
-            />
-            <rect
-              x="186"
-              y="16"
-              width="5"
-              height="16"
-              rx="2.500"
-            />
-            <rect
-              x="206"
-              y="10"
-              width="5"
-              height="28"
-              rx="2.500"
-            />
-            <rect
-              x="226"
-              y="18"
-              width="5"
-              height="12"
-              rx="2.500"
-            />
-            <rect
-              x="246"
-              y="20"
-              width="5"
-              height="8"
-              rx="2.500"
-            />
-          </g>
+          {slots?.["waveform"] ?? (
+            <>
+            <g
+              fill="#F0B94D"
+            >
+              <rect
+                x="6"
+                y="18"
+                width="5"
+                height="12"
+                rx="2.500"
+              />
+              <rect
+                x="26"
+                y="10"
+                width="5"
+                height="28"
+                rx="2.500"
+              />
+              <rect
+                x="46"
+                y="4"
+                width="5"
+                height="40"
+                rx="2.500"
+              />
+              <rect
+                x="66"
+                y="14"
+                width="5"
+                height="20"
+                rx="2.500"
+              />
+              <rect
+                x="86"
+                y="8"
+                width="5"
+                height="32"
+                rx="2.500"
+              />
+              <rect
+                x="106"
+                y="16"
+                width="5"
+                height="16"
+                rx="2.500"
+              />
+              <rect
+                x="126"
+                y="2"
+                width="5"
+                height="44"
+                rx="2.500"
+              />
+              <rect
+                x="146"
+                y="12"
+                width="5"
+                height="24"
+                rx="2.500"
+              />
+              <rect
+                x="166"
+                y="6"
+                width="5"
+                height="36"
+                rx="2.500"
+              />
+              <rect
+                x="186"
+                y="16"
+                width="5"
+                height="16"
+                rx="2.500"
+              />
+              <rect
+                x="206"
+                y="10"
+                width="5"
+                height="28"
+                rx="2.500"
+              />
+              <rect
+                x="226"
+                y="18"
+                width="5"
+                height="12"
+                rx="2.500"
+              />
+              <rect
+                x="246"
+                y="20"
+                width="5"
+                height="8"
+                rx="2.500"
+              />
+            </g>
+            </>
+          )}
         </svg>
         <Link
-          aria-label="Stop and review"
+          aria-label={slots?.["mic-button"] === undefined ? "Stop and review" : undefined}
           style={{
             width: "84px",
             height: "84px",
@@ -320,14 +327,18 @@ export default function SpeakScreen({ slots, actions }: { readonly slots?: Speak
           to="/speak/working"
           onClick={actions?.["stop"]}
         >
-          <div
-            style={{
-              width: "26px",
-              height: "26px",
-              borderRadius: "8px",
-              background: "#0F1B33",
-            }}
-          />
+          {slots?.["mic-button"] ?? (
+            <>
+            <div
+              style={{
+                width: "26px",
+                height: "26px",
+                borderRadius: "8px",
+                background: "#0F1B33",
+              }}
+            />
+            </>
+          )}
         </Link>
         <div
           style={{

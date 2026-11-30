@@ -80,7 +80,7 @@ The design calls the app "Ghar Saathi". The name is changed to Housekeeper in th
 
 ```powershell
 cd web
-npm test          # 190 tests: sentence rules, Hinglish, voice, sync, screens, accessibility
+npm test          # 194 tests: sentence rules, Hinglish, voice, sync, screens, accessibility
 npm run check     # TypeScript, strict mode
 npm run build     # type check and production build
 
@@ -91,7 +91,7 @@ npm run typecheck
 
 ## Voice
 
-- Tap the mic on the Speak screen and allow the microphone when Chrome asks. Tap again to finish, or stop speaking: once a task is saved, the screen closes by itself.
+- One tap on the mic starts listening (allow the microphone when the browser asks). Tap again to finish, or just stop: once a task is saved the screen closes by itself. Cancel (or Escape) discards what was being said.
 - Each finished sentence is saved at once. The board shows an Undo bar for 10 seconds.
 - Fillers such as "um" are removed, and "7 p.m." is read as 7pm.
 - A fragment that ends mid-sentence ("tell Dadi to") waits briefly for the rest.
