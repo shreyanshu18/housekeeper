@@ -1,134 +1,180 @@
+<p align="center">
+  <img src="docs/banner.png" alt="Housekeeper: Just say it. Home handles it." width="100%">
+</p>
+
+<p align="center">
+  <a href="https://housekeeper-eight.vercel.app"><b>Try the live app</b></a> ·
+  <a href="docs/pitch-deck/Housekeeper-pitch-deck-A-classic.pdf">Pitch deck (PDF)</a> ·
+  <a href="#run-it-locally">Run it locally</a> ·
+  <a href="#how-it-works">How it works</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/shreyanshu18/housekeeper/actions/workflows/ci.yml"><img src="https://github.com/shreyanshu18/housekeeper/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/tests-231%20passing-1F7A4D" alt="231 tests passing">
+  <img src="https://img.shields.io/badge/API%20keys-none%20needed-14284B" alt="No API keys needed">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-F0B94D" alt="MIT licence"></a>
+</p>
+
 # Housekeeper
 
-Say a household task and it gets done. Housekeeper is a voice-first home task manager for families: say "Remind Papa to pay the electricity bill tomorrow at 6pm" and the task is saved, assigned and dated. Tap a checkbox to finish it, or say "delete the milk task" to remove it.
+**A voice-first task manager for the whole family.** Say one sentence, in English or Hinglish, and Housekeeper saves the task, gives it to the right person, sets the time and reminds them. No forms, no email, no paid AI service.
 
-## What is in this repository
+> "Remind Rohan to buy milk this evening, and remind Mum to call the doctor tomorrow at 10am"
+> → two tasks, two owners, two times, saved with Undo.
 
-| Folder | What it is |
+## Why
+
+In most homes one person carries the remembering: the milk, Dadi's medicine, the electricity bill. India's Time Use Survey 2024 found that women spend **289 minutes a day** on unpaid domestic work, against **88 minutes** for men ([ORF summary](https://www.orfonline.org/expert-speak/underlining-the-work-that-women-do-findings-from-time-use-survey-2024)). Family WhatsApp groups bury reminders, and to-do apps ask for forms that grandparents and busy parents skip.
+
+Housekeeper moves that remembering onto a shared board that anyone in the family can simply talk to.
+
+## What it does
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/pitch-deck/screenshots/speak-two-4.png" width="190" alt=""><br><b>Two jobs, one sentence</b><br><sub>Names and times light up as it hears them</sub></td>
+    <td align="center" width="25%"><img src="docs/pitch-deck/screenshots/speak-hinglish-saved.png" width="190" alt=""><br><b>Speaks like your home</b><br><sub>"Dadi ko khana banana hai 9 baje raat" → Cook food for Dadi, 9 PM</sub></td>
+    <td align="center" width="25%"><img src="docs/pitch-deck/screenshots/clarify.png" width="190" alt=""><br><b>Asks only when needed</b><br><sub>Rules, habits and the lightest day come first</sub></td>
+    <td align="center" width="25%"><img src="docs/pitch-deck/screenshots/board.png" width="190" alt=""><br><b>One board for the home</b><br><sub>Progress, a week calendar, every task with an owner</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/pitch-deck/screenshots/week-thursday.png" width="190" alt=""><br><b>See the week</b><br><sub>"What's on Thursday?" Clashes are flagged</sub></td>
+    <td align="center"><img src="docs/pitch-deck/screenshots/reminder.png" width="190" alt=""><br><b>It speaks first</b><br><sub>Reminds the right person before it's due</sub></td>
+    <td align="center"><img src="docs/pitch-deck/screenshots/family.png" width="190" alt=""><br><b>Fair and clear</b><br><sub>What each person handles, and why</sub></td>
+    <td align="center"><img src="docs/pitch-deck/screenshots/receiver.png" width="190" alt=""><br><b>Share one task</b><br><sub>Anyone can finish it from a link, no account</sub></td>
+  </tr>
+</table>
+
+- **Voice first.** One tap on the mic. Several tasks per sentence. Fillers like "um" are dropped, and a sentence split by a pause is joined back together.
+- **English, Hinglish and Devanagari.** "Rohan को 8 बजे खेलने जाना है" becomes *Go to play* for Rohan at 8 PM. Family words such as *dad*, *mummy* and *dadi* map to the right person.
+- **Change things by voice.** "Move the electricity bill to tomorrow", "make it 7pm", "give it to Mum", "mark it done", "delete it". Every change can be undone.
+- **Teach the house rules.** "From now on, Rohan does the milk." Rules are shared by every phone in the family.
+- **Everything has an owner.** It uses the name you say, then a rule, then who usually does it, then whoever has the lightest day, and only then asks one question.
+- **Built for a family.** Invite each person with a one-use link on WhatsApp or by text, with their name ready. Everyone sees *Everyone* or just *Mine*.
+- **Works offline.** Tasks are saved on the phone and synced later. A daily summary can be read aloud.
+- **No email, no keys.** An account is just a family name and a password. Sentence understanding runs on the device with our own rules, not a paid AI API.
+
+## Try it
+
+Open **https://housekeeper-eight.vercel.app** in Chrome or Edge (Android or desktop) or Safari, tap **Get started**, choose a family name and password, and tap the mic. Try:
+
+- `Remind Papa to pay the electricity bill tomorrow at 6pm`
+- `Dadi ko khana banana hai 9 baje raat`
+- `From now on, Rohan does the milk`
+- `What's on Thursday?`
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["🎙️ Speech<br/>(browser, en-IN)"] --> B["Clean up<br/>fillers, 7 p.m. → 7pm,<br/>join fragments"]
+  B --> C{"Command<br/>or new task?"}
+  C -- command --> D["Move · reassign · done ·<br/>delete · teach a rule · ask a day"]
+  C -- task --> E["Parse<br/>title · owner · day · time<br/>English / Hinglish / Devanagari"]
+  E --> F["Pick an owner<br/>name → rule → habit →<br/>lightest day → ask once"]
+  D --> G["Save on the phone<br/>with Undo"]
+  F --> G
+  G --> H["Sync to the family<br/>(Fly.io + SQLite)"]
+```
+
+| Part | Built with |
 | --- | --- |
-| `web/` | The web app (React, Vite, TypeScript). Deploy this folder to Vercel. |
-| `server/` | The sync API (Node, SQLite). Accounts, sign-in and task sync. Deployed on Fly.io. |
-| `docs/` | Pitch decks (PDF and source), screenshots, the [submission pack](docs/SUBMISSION.md), and the review with ratings and open items. |
-| `legacy/` | The earlier Expo app. Not used by the web app. Safe to delete. |
+| Web app | React 19, TypeScript (strict), Vite, React Router. Hosted on Vercel. |
+| Speech | The browser's Web Speech API, English (India). Audio is never stored by Housekeeper. |
+| Understanding | A rule-based parser in [`web/src/domain`](web/src/domain), with no network calls. |
+| Sync server | Node 22 with its built-in SQLite. Scrypt password hashing, hashed access keys, rate limits. Hosted on Fly.io. |
+| Screens | Generated from the design file by [`web/scripts/generate-screens.mjs`](web/scripts/generate-screens.mjs), so they match it exactly. |
 
 ## Run it locally
 
-Requirements: Node.js 22 or newer.
+You need **Node.js 22 or newer**. No API keys, `.env` file or accounts are needed.
 
-Start the sync API (in one terminal):
-
-```powershell
-cd server
-npm install
-npm start
-```
-
-Start the web app (in another terminal). It talks to the live API by default; set `VITE_API_URL` to use a local one:
-
-```powershell
-cd web
+```bash
+git clone https://github.com/shreyanshu18/housekeeper
+cd housekeeper/web
 npm install
 npm run dev
 ```
 
-With a local API, the web app needs `VITE_API_URL=http://127.0.0.1:8787` (the API port is 8787 by default). Open the printed address.
+Open the address it prints. The app talks to the live sync server by default. To run your own server too:
 
-Voice input works in Chrome, Edge and Safari. Browsers without speech recognition get the typing screen.
-
-## Deploy
-
-**Web app on Vercel.** Import this repository on vercel.com, set **Root Directory** to `web`, and deploy. Vercel detects Vite. `web/vercel.json` rewrites deep links such as `/board` to the app. To point the build at another API, set the environment variable `VITE_API_URL`.
-
-**Sync API on Fly.io.** From `server/`, with the Fly CLI signed in:
-
-```powershell
-fly apps create <your-app-name>
-fly volumes create sync_data --region sin --size 1 --app <your-app-name>
-fly deploy --app <your-app-name>
+```bash
+cd server
+npm install
+npm start                      # listens on http://127.0.0.1:8787
 ```
 
-Set `app` in `server/fly.toml` to your app name first. Keep exactly one machine: the database lives on one volume. Back the volume up regularly.
+Then start the web app with `VITE_API_URL=http://127.0.0.1:8787` set.
 
-After deploying the API, check it with `https://<your-app-name>.fly.dev/v1/healthz`, which should return `{"ok":true}`.
+## Tests and quality
 
-## Accounts
+| | |
+| --- | --- |
+| **198 web tests** | Sentence rules, Hinglish, voice capture, sync, screens, and an accessibility check (axe) of every design screen |
+| **33 server tests** | The HTTP API, sign-in, family invites and rules, limits, account deletion |
+| **CI** | Every push runs types, lint, tests and the build ([workflow](.github/workflows/ci.yml)) |
 
-- Choose any account name (3 to 20 letters, numbers or underscores) and a password of at least 6 characters. No email is needed.
-- The same name and password on another phone shows the same tasks.
-- Sign out on a phone to remove the tasks from that phone. Sign in again to bring them back.
-- Delete the account from the account page. This removes its tasks and every sign-in on every device.
-- There is no password reset, because there is no email. A forgotten password cannot be recovered.
-
-## How the screens match the design
-
-- `web/design-source/` holds the design's HTML artboards.
-- `web/scripts/generate-screens.mjs` converts each artboard into a React component. It keeps every inline style value, and turns links between artboards into routes.
-- `web/scripts/screens.json` lists the screens and their routes. Live regions are declared there as **slots** (replaced with live data, with the design's content as the default) and **actions** (click handlers).
-- `web/src/design/generated/` is the output. Regenerate with `npm run generate`. Do not edit it by hand.
-
-The design calls the app "Ghar Saathi". The name is changed to Housekeeper in the generated copy.
-
-## How data works
-
-- Tasks are kept on the phone and synced to the account. The phone works offline; changes go out when it is back online.
-- Each change is stamped with a time that is never earlier than the newest time the phone has seen, so a phone with a slow clock cannot lose its edits.
-- When two phones change the same task, the later change wins. An edit made while a sync is running is kept.
-- Deleting a task leaves a marker, so the deletion reaches other phones.
-- Sentences are parsed by a rule-based parser (`web/src/domain/parseTask.ts`): owner, day, time and title. Several tasks in one sentence are split.
-
-## Tests and checks
-
-```powershell
-cd web
-npm test          # 198 tests: sentence rules, Hinglish, voice, sync, screens, accessibility
-npm run check     # TypeScript, strict mode
-npm run build     # type check and production build
-
-cd ..\server
-npm test          # 33 tests: the HTTP API, sign-in, family invites and rules, limits, account deletion
-npm run typecheck
+```bash
+cd web && npm test && npm run check && npm run build
+cd ../server && npm test && npm run typecheck
 ```
 
-## Voice
+## Project structure
 
-- One tap on the mic starts listening (allow the microphone when the browser asks). Tap again to finish, or just stop: once a task is saved the screen closes by itself. Cancel (or Escape) discards what was being said.
-- Each finished sentence is saved at once. The board opens on Everyone with the new tasks first under "Just added", and shows an Undo bar for 10 seconds.
-- Fillers such as "um" are removed, and "7 p.m." is read as 7pm.
-- A fragment that ends mid-sentence ("tell Dadi to") waits briefly for the rest.
-- English, Hinglish and Devanagari instructions for a named family member become tasks for that person. For example, "Rohan को 8 बजे खेलने जाना है" becomes "Go to play for Rohan", due at 8pm.
-- Fix by voice: "move the milk to tomorrow", "make it 7pm", "make it monthly", "give it to Mum", "mark it done", "delete it". Each change can be undone.
-- Ask by voice: "What's on Thursday?" opens that day in the Week view.
-- Owners, as the design's "How I assign tasks" says: the name you say, else a rule you taught, else who usually does a similar task, else whoever has clearly the lightest day, else one question. The Board suggests someone for anything left without an owner.
-- Teach rules by voice: "From now on, Rohan does the milk" (or "give the milk to Rohan from now on"). The family shares them across phones, and the newest rule for a thing wins.
-- Answer by voice: say "yes", "no" or a name on the suggestion sheet, and "yes, delete" or "keep it" on the delete sheet.
-- The app speaks first: a reminder opens when a task is due within 15 minutes (not in quiet hours), and the morning summary opens the first time the Board is opened each morning.
-- Speech recognition is English (India). Chrome, Edge and Safari support it; other browsers get the typing screen.
+```
+web/                 the app
+  src/domain/        sentence parsing, Hinglish, owners, days and times (pure, tested)
+  src/voice/         speech recognition hooks
+  src/screens/       live screens built on the generated design screens
+  src/store/         accounts, tasks and sync
+  design-source/     the design's artboards
+  scripts/           the design-to-React generator
+server/              the sync API (Node, SQLite)
+docs/                pitch decks, screenshots and the submission pack
+```
 
-## Family
+<details>
+<summary><b>More detail: accounts, data and sync, deployment</b></summary>
 
-- An invite link carries the person's name, so joining sets who they are and their tasks show under Mine.
-- Send on the invite screen makes the link, then offers WhatsApp, a text message, Copy link or the phone's share sheet. The person is marked sent once one is used.
-- The family's member list and rules are kept on the server and shared by every phone. Each phone shows the family's name and greets the person.
-- The first-time "Tell me about your family" step sets the family to exactly the names said.
-- The Board shows an offline note and a count of waiting changes when the server can't be reached.
+### Accounts
 
-## Sharing a task
+- An account is a family name (3 to 20 letters, numbers or underscores) and a password of at least 6 characters. No email.
+- The same name and password on another phone shows the same tasks. Signing out removes them from that phone.
+- Deleting the account removes its tasks and every sign-in on every device.
+- There is no password reset, because there is no email.
 
-Open a task, tap **Send … a link**, then copy it. The person who opens it needs no account. They can see the task and mark it done. The link works for 14 days. The "Mine / Everyone" switch on the board shows the tasks of the person chosen on the account page.
+### Data and sync
 
-## Continuous integration
+- Tasks live on the phone and sync to the account. Changes made offline go out when the phone is back online.
+- Each change is stamped with a time never earlier than the newest the phone has seen, so a phone with a slow clock cannot lose its edits.
+- When two phones change the same task, the later change wins. An edit made while a sync runs is kept. Deletions leave a marker so they reach other phones.
+- A shared task link works for 14 days and shows only that task.
 
-`.github/workflows/ci.yml` runs on every push to `main` and every pull request: web checks (types, lint, tests, build) and server checks (types, tests).
+### Deploy your own
+
+- **Web app on Vercel:** import the repository, set **Root Directory** to `web`, and deploy. Set `VITE_API_URL` to use your own server.
+- **Sync API on Fly.io:** set `app` in `server/fly.toml`, then from `server/` run `fly apps create <name>`, `fly volumes create sync_data --region sin --size 1 --app <name>` and `fly deploy --app <name>`. Keep exactly one machine, since the database lives on one volume. Check `https://<name>.fly.dev/v1/healthz`.
+
+### How the screens match the design
+
+`web/design-source/` holds the design's HTML artboards. `npm run generate` turns each into a React component in `web/src/design/generated/`, keeping every style value. `web/scripts/screens.json` declares where live data goes (**slots**) and what buttons do (**actions**). The design's working name, "Ghar Saathi", is replaced with Housekeeper; the sync server's address still uses it.
+
+</details>
 
 ## Known limits
 
-See `docs/REVIEW.md` for the full review. The main open items:
+- Reminders appear while the app is open. Notifications when it is closed are next.
+- Speech recognition is English (India). Hindi works when the recogniser writes it in Latin or Devanagari script.
+- An unclear time such as "8 baje" is read as 8 PM.
+- No password reset, by design (no email).
 
-- Reminders appear only while the app is open on the Board. There are no notifications when it is closed.
-- Speech input is English (India) recognition. Hindi words work only when the recogniser writes them as Latin or Devanagari text.
-- Ambiguous times such as "8 baje" are read as 8pm.
-- No password reset.
+## What's next
+
+1. Install to the home screen, with notifications when the app is closed.
+2. A pilot with 20 families, interviewed weekly.
+3. Hindi speech recognition and more Indian languages.
 
 ## Licence
 
-No licence has been chosen yet. Add one before publishing (for example MIT).
+[MIT](LICENSE)

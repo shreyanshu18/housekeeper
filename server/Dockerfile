@@ -1,4 +1,4 @@
-# Production image for the Ghar Saathi sync server.
+# Production image for the Housekeeper sync server.
 FROM node:22-alpine
 
 WORKDIR /app

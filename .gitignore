@@ -27,3 +27,9 @@ Thumbs.db
 *.db
 *.db-shm
 *.db-wal
+
+# Local editor and assistant settings
+.claude/
+
+# The earlier Expo app, kept only on this computer
+/legacy/

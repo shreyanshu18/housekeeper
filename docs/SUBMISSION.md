@@ -19,7 +19,7 @@ Everything to copy into the hackathon form.
 | `docs/pitch-deck/Housekeeper-pitch-deck-B-story.pdf` | A day with one family (15 slides) | Judges care most about users and impact. |
 | `docs/pitch-deck/Housekeeper-pitch-deck-C-technical.pdf` | Voice pipeline, architecture, tests, limits (10 slides) | Judges are engineers. |
 
-`Housekeeper-pitch-deck.pdf` is the older deck. Do not submit it.
+
 
 ## Pick one video
 
