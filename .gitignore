@@ -19,6 +19,9 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
+# Demo videos: large, uploaded to YouTube instead
+/deliverables/
+
 # Local databases created by running the API
 /data/
 *.db

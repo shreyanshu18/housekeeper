@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Housekeeper pitch deck C</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Manrope, "Segoe UI", system-ui, sans-serif; color: #0F1B33; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+a { color: inherit; }
+.s { width: 1280px; height: 720px; position: relative; overflow: hidden; page-break-after: always; padding: 60px 76px; display: flex; flex-direction: column; justify-content: center; background: #F7F8FC; }
+.s:last-child { page-break-after: auto; }
+.dark { background: linear-gradient(165deg, #14284B, #0A1730); color: #fff; }
+.k { font-size: 15px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: #8A6410; margin-bottom: 14px; }
+.dark .k { color: #F0B94D; }
+h1 { font-size: 74px; line-height: 78px; font-weight: 800; letter-spacing: -2px; }
+h2 { font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: -1px; margin-bottom: 24px; max-width: 900px; }
+h3 { font-size: 22px; line-height: 28px; font-weight: 800; margin-bottom: 8px; }
+p, li { font-size: 19px; line-height: 29px; }
+.lead { font-size: 23px; line-height: 34px; color: #4A5470; max-width: 640px; }
+.dark .lead, .dark .muted { color: #B9C6E0; }
+.muted { color: #5B6579; }
+.gold { color: #F0B94D; }
+ul { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+li { padding-left: 24px; position: relative; }
+li::before { content: ""; position: absolute; left: 0; top: 11px; width: 9px; height: 9px; border-radius: 5px; background: #F0B94D; }
+.row { display: flex; gap: 22px; align-items: stretch; }
+.card { background: #fff; border-radius: 22px; padding: 24px 26px; flex: 1; box-shadow: 0 1px 2px rgba(15,27,51,.06), 0 10px 30px rgba(15,27,51,.07); }
+.card p { font-size: 17px; line-height: 25px; color: #4A5470; }
+.dark .card { background: rgba(255,255,255,.08); box-shadow: none; }
+.dark .card p { color: #C9D4EA; }
+.big { font-size: 84px; line-height: 90px; font-weight: 800; letter-spacing: -3px; }
+.phone { border-radius: 34px; overflow: hidden; border: 8px solid #0F1B33; box-shadow: 0 24px 60px rgba(15,27,51,.25); aspect-ratio: 390/844; background: #0F1B33; flex: none; }
+.dark .phone { border-color: #2B3C63; }
+.phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.phones { display: flex; gap: 34px; justify-content: center; align-items: flex-start; }
+.cap { text-align: center; font-size: 15px; line-height: 22px; margin-top: 12px; color: #5B6579; max-width: 260px; margin-left: auto; margin-right: auto; font-weight: 700; }
+.dark .cap { color: #B9C6E0; }
+.split { display: flex; gap: 60px; align-items: center; justify-content: space-between; }
+.split > .text { flex: 1; min-width: 0; }
+.quote { background: #fff; color: #0F1B33; border-radius: 20px; padding: 18px 22px; font-size: 24px; line-height: 33px; font-weight: 800; box-shadow: 0 10px 30px rgba(15,27,51,.12); }
+.src { font-size: 13px; line-height: 18px; color: #5B6579; margin-top: 18px; }
+.dark .src { color: #8FA0C2; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 18px; overflow: hidden; font-size: 16px; }
+td, th { text-align: left; padding: 11px 16px; border-bottom: 1px solid #E3E7F0; vertical-align: top; line-height: 23px; }
+th { font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: #5B6579; background: #EEF2FA; }
+.dark table { color: #0F1B33; }
+.flow { display: flex; gap: 12px; align-items: stretch; }
+.flow > div { flex: 1; background: #fff; color: #0F1B33; border-radius: 18px; padding: 18px; border-top: 6px solid #14284B; }
+.flow p { font-size: 15px; line-height: 22px; color: #4A5470; }
+.pill { display: inline-block; background: #14284B; color: #fff; font-weight: 800; font-size: 14px; border-radius: 20px; padding: 6px 14px; }
+.pill.g { background: #F0B94D; color: #0F1B33; }
+.foot { position: absolute; left: 76px; right: 76px; bottom: 22px; display: flex; justify-content: space-between; font-size: 13px; color: #8890A6; }
+.logo { display: inline-flex; width: 54px; height: 54px; border-radius: 16px; background: #F0B94D; align-items: center; justify-content: center; margin-bottom: 22px; }
+</style></head><body><section class="s dark"><div class="split"><div class="text"><span class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0F1B33" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><h1>Housekeeper</h1><p class="lead" style="margin-top:18px">A working voice-first family task manager: speak, and the app decides what, who and when.</p><p class="muted" style="margin-top:28px">housekeeper-eight.vercel.app<br>github.com/shreyanshu18/housekeeper</p></div><figure class="phone" style="height:610px;"><img src="screenshots/board.png" alt=""></figure></div></section>
+<section class="s"><div class="k">Problem and users</div><h2>Coordination, not chores, is the bottleneck</h2><div class="row"><div class="card"><h3>Problem</h3><p>Household tasks are spread across memory and chats. One person, often a woman (289 vs 88 minutes of unpaid domestic work a day), carries the remembering.</p></div><div class="card"><h3>Primary user</h3><p>The family coordinator who hands out work while doing other things, so voice beats typing.</p></div><div class="card"><h3>Also</h3><p>Grandparents who avoid forms, children who need only their list, and helpers who just need one link.</p></div></div><p class="src">Source: Time Use Survey 2024, MoSPI (all persons aged 6+), as reported by <a href="https://www.orfonline.org/expert-speak/underlining-the-work-that-women-do-findings-from-time-use-survey-2024">ORF</a>.</p><div class="foot"><span>Housekeeper</span><span>2 / 10</span></div></section>
+<section class="s"><div class="k">How a sentence becomes a task</div><h2>From speech to task, with no AI API</h2><div class="flow"><div><h3>1 Listen</h3><p>One tap. Browser speech recognition (en-IN). Fragments split at pauses are joined.</p></div><div><h3>2 Clean</h3><p>Fillers removed, "7 p.m." becomes 7pm.</p></div><div><h3>3 Understand</h3><p>Command or new task? English, Hinglish and Devanagari rules; owner, day, time.</p></div><div><h3>4 Decide owner</h3><p>Name → family rule → who usually does it → lightest day → ask once.</p></div><div><h3>5 Save and sync</h3><p>Saved locally first, with Undo; synced to the family in the background.</p></div></div><div class="quote" style="margin-top:26px">"Dadi ko khana banana hai 9 baje raat" → { title: "Cook food for Dadi", owner: "Dadi", due: 21:00 }</div><div class="foot"><span>Housekeeper</span><span>3 / 10</span></div></section>
+<section class="s"><div class="k">Working today</div><h2>Everything in these screens is the live app</h2><div class="phones"><div><figure class="phone" style="height:430px;"><img src="screenshots/speak-two-4.png" alt=""></figure><p class="cap">Highlights as it hears</p></div><div><figure class="phone" style="height:430px;"><img src="screenshots/board-undo.png" alt=""></figure><p class="cap">Saved with Undo</p></div><div><figure class="phone" style="height:430px;"><img src="screenshots/week-thursday.png" alt=""></figure><p class="cap">Clash warning</p></div><div><figure class="phone" style="height:430px;"><img src="screenshots/task.png" alt=""></figure><p class="cap">Reassign, share, delete</p></div></div><div class="foot"><span>Housekeeper</span><span>4 / 10</span></div></section>
+<section class="s"><div class="k">Family and trust</div><h2>Built for more than one phone</h2><div class="phones"><div><figure class="phone" style="height:430px;"><img src="screenshots/invite-sent.png" alt=""></figure><p class="cap">One-use invite with name ready</p></div><div><figure class="phone" style="height:430px;"><img src="screenshots/receiver.png" alt=""></figure><p class="cap">Task link, no account</p></div><div><figure class="phone" style="height:430px;"><img src="screenshots/offline.png" alt=""></figure><p class="cap">Works offline, syncs later</p></div><div><figure class="phone" style="height:430px;"><img src="screenshots/delete.png" alt=""></figure><p class="cap">Deletes ask first, then Undo</p></div></div><div class="foot"><span>Housekeeper</span><span>5 / 10</span></div></section>
+<section class="s"><div class="k">Architecture</div><h2>Local-first web app, small sync server</h2><div class="row"><div class="card"><h3>Web (Vercel)</h3><p>React 19, TypeScript strict, Vite. Screens generated from the design file so they match it. Each screen loads when first opened.</p></div><div class="card"><h3>Sync (Fly.io)</h3><p>Node 22 and SQLite. Scrypt password hashing, hashed access keys, rate limits, per-family data.</p></div><div class="card"><h3>Sync rules</h3><p>Offline-first. Newest change wins; deletions leave markers; edits made during a sync are kept.</p></div></div><div class="foot"><span>Housekeeper</span><span>6 / 10</span></div></section>
+<section class="s"><div class="k">Quality</div><h2>Tested, checked and honest about limits</h2><div class="row"><div class="card"><div class="big">227</div><p>automated tests: 194 web (parser, voice, screens, accessibility of every design screen) and 33 server.</p></div><div class="card"><h3>CI on every push</h3><p>Types, lint, tests and build. Public repository, no secret keys needed to run.</p></div><div class="card"><h3>Known limits</h3><ul><li>Reminders only while the app is open</li><li>Speech recognition is English (India)</li><li>No password reset (no email)</li></ul></div></div><div class="foot"><span>Housekeeper</span><span>7 / 10</span></div></section>
+<section class="s"><div class="k">Dependencies</div><h2>What it relies on, and the fallback</h2><table><tr><th>Depends on</th><th>Used for</th><th>If it fails</th></tr>
+<tr><td><b>Browser speech recognition</b> (Web Speech API)</td><td>Turning speech into text. Chrome and Edge send audio to their own recognition service; Housekeeper never stores audio.</td><td>Typing screen works everywhere</td></tr>
+<tr><td><b>Rule-based parser</b> (our code)</td><td>Owner, day, time, commands, Hinglish. No paid AI API and no key needed.</td><td>Asks one question or says it did not understand</td></tr>
+<tr><td><b>Vercel</b></td><td>Hosting the web app</td><td>Any static host</td></tr>
+<tr><td><b>Fly.io + SQLite</b></td><td>Accounts and sync between phones</td><td>Phones keep working offline and sync later</td></tr>
+<tr><td><b>React, Vite, TypeScript, Node 22</b></td><td>App and server</td><td>All open source</td></tr></table><div class="foot"><span>Housekeeper</span><span>8 / 10</span></div></section>
+<section class="s"><div class="k">Launch plan</div><h2>Next six months</h2><div class="flow">
+<div><span class="pill g">Now</span><h3 style="margin-top:12px">Live prototype</h3><p>Web app and sync server live. Public code. Voice, family, invites, calendar, offline.</p></div>
+<div><span class="pill">Month 1</span><h3 style="margin-top:12px">Make reminders reach people</h3><p>Install to home screen, notifications when the app is closed, real-device voice testing on Android and iPhone.</p></div>
+<div><span class="pill">Months 2–3</span><h3 style="margin-top:12px">Pilot with 20 families</h3><p>Recruit through parents' groups and housing societies. Interview weekly. Fix what blocks daily use.</p></div>
+<div><span class="pill">Months 4–6</span><h3 style="margin-top:12px">Grow what works</h3><p>Hindi recognition, WhatsApp sharing, more languages. Test a paid plan for larger households.</p></div></div>
+<p class="muted" style="margin-top:22px"><b>Pilot targets (not yet measured):</b> 60% of families add a task in week 4 · 3 or more members active per family · 80% of spoken tasks need no correction.</p><div class="foot"><span>Housekeeper</span><span>9 / 10</span></div></section>
+<section class="s dark"><span class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0F1B33" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><h1>Try it in <span class="gold">one tap</span></h1><p class="lead" style="margin-top:24px">housekeeper-eight.vercel.app<br>github.com/shreyanshu18/housekeeper</p><div class="foot"><span>Housekeeper</span><span>10 / 10</span></div></section></body></html>

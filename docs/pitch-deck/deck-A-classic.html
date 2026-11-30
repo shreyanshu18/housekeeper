@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Housekeeper pitch deck A</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Manrope, "Segoe UI", system-ui, sans-serif; color: #0F1B33; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+a { color: inherit; }
+.s { width: 1280px; height: 720px; position: relative; overflow: hidden; page-break-after: always; padding: 60px 76px; display: flex; flex-direction: column; justify-content: center; background: #F7F8FC; }
+.s:last-child { page-break-after: auto; }
+.dark { background: linear-gradient(165deg, #14284B, #0A1730); color: #fff; }
+.k { font-size: 15px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: #8A6410; margin-bottom: 14px; }
+.dark .k { color: #F0B94D; }
+h1 { font-size: 74px; line-height: 78px; font-weight: 800; letter-spacing: -2px; }
+h2 { font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: -1px; margin-bottom: 24px; max-width: 900px; }
+h3 { font-size: 22px; line-height: 28px; font-weight: 800; margin-bottom: 8px; }
+p, li { font-size: 19px; line-height: 29px; }
+.lead { font-size: 23px; line-height: 34px; color: #4A5470; max-width: 640px; }
+.dark .lead, .dark .muted { color: #B9C6E0; }
+.muted { color: #5B6579; }
+.gold { color: #F0B94D; }
+ul { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+li { padding-left: 24px; position: relative; }
+li::before { content: ""; position: absolute; left: 0; top: 11px; width: 9px; height: 9px; border-radius: 5px; background: #F0B94D; }
+.row { display: flex; gap: 22px; align-items: stretch; }
+.card { background: #fff; border-radius: 22px; padding: 24px 26px; flex: 1; box-shadow: 0 1px 2px rgba(15,27,51,.06), 0 10px 30px rgba(15,27,51,.07); }
+.card p { font-size: 17px; line-height: 25px; color: #4A5470; }
+.dark .card { background: rgba(255,255,255,.08); box-shadow: none; }
+.dark .card p { color: #C9D4EA; }
+.big { font-size: 84px; line-height: 90px; font-weight: 800; letter-spacing: -3px; }
+.phone { border-radius: 34px; overflow: hidden; border: 8px solid #0F1B33; box-shadow: 0 24px 60px rgba(15,27,51,.25); aspect-ratio: 390/844; background: #0F1B33; flex: none; }
+.dark .phone { border-color: #2B3C63; }
+.phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.phones { display: flex; gap: 34px; justify-content: center; align-items: flex-start; }
+.cap { text-align: center; font-size: 15px; line-height: 22px; margin-top: 12px; color: #5B6579; max-width: 260px; margin-left: auto; margin-right: auto; font-weight: 700; }
+.dark .cap { color: #B9C6E0; }
+.split { display: flex; gap: 60px; align-items: center; justify-content: space-between; }
+.split > .text { flex: 1; min-width: 0; }
+.quote { background: #fff; color: #0F1B33; border-radius: 20px; padding: 18px 22px; font-size: 24px; line-height: 33px; font-weight: 800; box-shadow: 0 10px 30px rgba(15,27,51,.12); }
+.src { font-size: 13px; line-height: 18px; color: #5B6579; margin-top: 18px; }
+.dark .src { color: #8FA0C2; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 18px; overflow: hidden; font-size: 16px; }
+td, th { text-align: left; padding: 11px 16px; border-bottom: 1px solid #E3E7F0; vertical-align: top; line-height: 23px; }
+th { font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: #5B6579; background: #EEF2FA; }
+.dark table { color: #0F1B33; }
+.flow { display: flex; gap: 12px; align-items: stretch; }
+.flow > div { flex: 1; background: #fff; color: #0F1B33; border-radius: 18px; padding: 18px; border-top: 6px solid #14284B; }
+.flow p { font-size: 15px; line-height: 22px; color: #4A5470; }
+.pill { display: inline-block; background: #14284B; color: #fff; font-weight: 800; font-size: 14px; border-radius: 20px; padding: 6px 14px; }
+.pill.g { background: #F0B94D; color: #0F1B33; }
+.foot { position: absolute; left: 76px; right: 76px; bottom: 22px; display: flex; justify-content: space-between; font-size: 13px; color: #8890A6; }
+.logo { display: inline-flex; width: 54px; height: 54px; border-radius: 16px; background: #F0B94D; align-items: center; justify-content: center; margin-bottom: 22px; }
+</style></head><body><section class="s dark"><div class="split"><div class="text"><span class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0F1B33" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><h1>Just say it.<br><span class="gold">Home handles it.</span></h1><p class="lead" style="margin-top:22px">Housekeeper is a voice-first task manager for families. Speak a task and it is saved, given to the right person and timed.</p><p class="muted" style="margin-top:30px">Live: housekeeper-eight.vercel.app · Code: github.com/shreyanshu18/housekeeper</p></div><figure class="phone" style="height:610px;"><img src="screenshots/welcome.png" alt=""></figure></div></section>
+<section class="s"><div class="k">The problem</div><h2>Household work lives in one person's head</h2><div class="row"><div class="card"><div class="big">289<span style="font-size:30px"> min</span></div><p>a day that women in India spend on unpaid domestic work. Men: <b>88 minutes</b>.</p></div><div class="card"><h3>Remembering is work too</h3><p>Who is buying milk? Who gives Dadi her medicine? Whose turn is the electricity bill? Someone has to hold all of it.</p></div><div class="card"><h3>The tools do not fit</h3><p>WhatsApp messages scroll away. To-do apps want forms, menus and typing, so grandparents and busy parents give up.</p></div></div><p class="src">Source: Time Use Survey 2024, MoSPI (all persons aged 6+), as reported by <a href="https://www.orfonline.org/expert-speak/underlining-the-work-that-women-do-findings-from-time-use-survey-2024">ORF</a>.</p><div class="foot"><span>Housekeeper</span><span>2 / 11</span></div></section>
+<section class="s"><div class="split"><div class="text"><div class="k">The solution</div><h2>One spoken sentence does the whole job</h2><div class="quote">"Remind Rohan to buy milk this evening, and remind Mum to call the doctor tomorrow at 10am"</div><ul style="margin-top:26px"><li>Two tasks, each with a clean title</li><li>Given to Rohan and Mum</li><li>Timed, saved, synced to the family</li><li>Undo for 10 seconds. No forms.</li></ul></div><figure class="phone" style="height:600px;"><img src="screenshots/speak-two-4.png" alt=""></figure><figure class="phone" style="height:600px;"><img src="screenshots/board-undo.png" alt=""></figure></div><div class="foot"><span>Housekeeper</span><span>3 / 11</span></div></section>
+<section class="s"><div class="k">Who it is for</div><h2>Families who share the work</h2><div class="row"><div class="card"><h3>The coordinator</h3><p>Usually a parent who plans everything. Wants to hand work out in seconds and see that it is done.</p></div><div class="card"><h3>Older family members</h3><p>Can say what needs doing but find typing and menus hard. One big mic button and plain screens.</p></div><div class="card"><h3>Everyone else at home</h3><p>See "Mine", tick it off, and stop asking "did you already do it?" Joining takes one link, a name and a password.</p></div></div><div class="foot"><span>Housekeeper</span><span>4 / 11</span></div></section>
+<section class="s"><div class="k">The product</div><h2>Voice first, with a board everyone understands</h2><div class="phones"><div><figure class="phone" style="height:430px;"><img src="screenshots/board.png" alt=""></figure><p class="cap">Board with a week calendar</p></div><div><figure class="phone" style="height:430px;"><img src="screenshots/week-thursday.png" alt=""></figure><p class="cap">Week view flags clashes</p></div><div><figure class="phone" style="height:430px;"><img src="screenshots/clarify.png" alt=""></figure><p class="cap">Asks one question only when needed</p></div><div><figure class="phone" style="height:430px;"><img src="screenshots/family.png" alt=""></figure><p class="cap">What each person handles</p></div></div><div class="foot"><span>Housekeeper</span><span>5 / 11</span></div></section>
+<section class="s"><div class="split"><div class="text"><div class="k">Speaks like your home</div><h2>English, Hinglish and everyday family words</h2><ul><li>"Dadi ko khana banana hai 9 baje raat" → <b>Cook food for Dadi</b>, 9 PM</li><li>"Tell dad to bring milk" → <b>Bring milk</b>, for Papa</li><li>"Move the electricity bill to tomorrow"</li><li>"From now on, Rohan does the milk"</li><li>"What's on Thursday?"</li></ul></div><figure class="phone" style="height:600px;"><img src="screenshots/speak-hinglish-saved.png" alt=""></figure><figure class="phone" style="height:600px;"><img src="screenshots/speak-rule.png" alt=""></figure></div><div class="foot"><span>Housekeeper</span><span>6 / 11</span></div></section>
+<section class="s"><div class="k">Everything has an owner</div><h2>Nobody has to pick one</h2><div class="split"><div class="text"><ul><li><b>The name you say</b></li><li><b>A rule</b> the family taught by voice</li><li><b>Who usually does it</b></li><li><b>Who has the lightest day</b></li><li><b>One question</b> if it still cannot tell</li></ul></div><figure class="phone" style="height:500px;"><img src="screenshots/how-assign.png" alt=""></figure><figure class="phone" style="height:500px;"><img src="screenshots/clarify.png" alt=""></figure></div><div class="foot"><span>Housekeeper</span><span>7 / 11</span></div></section>
+<section class="s"><div class="k">Compared with today</div><h2>Why not a group chat or a to-do app?</h2><table><tr><th></th><th>WhatsApp group</th><th>To-do apps</th><th>Voice assistants</th><th>Housekeeper</th></tr><tr><td><b>Add a task</b></td><td>Type or voice note</td><td>Form with fields</td><td>Speak, one person's list</td><td><b>One sentence</b></td></tr><tr><td><b>Who owns it</b></td><td>Unclear</td><td>Pick manually</td><td>Usually the speaker</td><td><b>Worked out for you</b></td></tr><tr><td><b>Hinglish</b></td><td>Anything, unread</td><td>Typed only</td><td>Limited</td><td><b>Common family phrases</b></td></tr><tr><td><b>Elders</b></td><td>Messages get lost</td><td>Hard</td><td>Device setup</td><td><b>One big button, no email</b></td></tr></table><p class="src">Comparison is our own assessment of typical products, not measured data.</p><div class="foot"><span>Housekeeper</span><span>8 / 11</span></div></section>
+<section class="s"><div class="k">Dependencies</div><h2>Small, cheap, replaceable parts</h2><table><tr><th>Depends on</th><th>Used for</th><th>If it fails</th></tr>
+<tr><td><b>Browser speech recognition</b> (Web Speech API)</td><td>Turning speech into text. Chrome and Edge send audio to their own recognition service; Housekeeper never stores audio.</td><td>Typing screen works everywhere</td></tr>
+<tr><td><b>Rule-based parser</b> (our code)</td><td>Owner, day, time, commands, Hinglish. No paid AI API and no key needed.</td><td>Asks one question or says it did not understand</td></tr>
+<tr><td><b>Vercel</b></td><td>Hosting the web app</td><td>Any static host</td></tr>
+<tr><td><b>Fly.io + SQLite</b></td><td>Accounts and sync between phones</td><td>Phones keep working offline and sync later</td></tr>
+<tr><td><b>React, Vite, TypeScript, Node 22</b></td><td>App and server</td><td>All open source</td></tr></table><p class="muted" style="margin-top:18px">Runs with no API keys. The repository builds and starts as cloned.</p><div class="foot"><span>Housekeeper</span><span>9 / 11</span></div></section>
+<section class="s"><div class="k">Launch plan</div><h2>From prototype to daily habit</h2><div class="flow">
+<div><span class="pill g">Now</span><h3 style="margin-top:12px">Live prototype</h3><p>Web app and sync server live. Public code. Voice, family, invites, calendar, offline.</p></div>
+<div><span class="pill">Month 1</span><h3 style="margin-top:12px">Make reminders reach people</h3><p>Install to home screen, notifications when the app is closed, real-device voice testing on Android and iPhone.</p></div>
+<div><span class="pill">Months 2–3</span><h3 style="margin-top:12px">Pilot with 20 families</h3><p>Recruit through parents' groups and housing societies. Interview weekly. Fix what blocks daily use.</p></div>
+<div><span class="pill">Months 4–6</span><h3 style="margin-top:12px">Grow what works</h3><p>Hindi recognition, WhatsApp sharing, more languages. Test a paid plan for larger households.</p></div></div>
+<p class="muted" style="margin-top:22px"><b>Pilot targets (not yet measured):</b> 60% of families add a task in week 4 · 3 or more members active per family · 80% of spoken tasks need no correction.</p><div class="foot"><span>Housekeeper</span><span>10 / 11</span></div></section>
+<section class="s dark"><span class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0F1B33" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><h1>Say it once.<br><span class="gold">It's handled.</span></h1><p class="lead" style="margin-top:24px">Try it: housekeeper-eight.vercel.app<br>Code: github.com/shreyanshu18/housekeeper</p><div class="foot"><span>Housekeeper</span><span>11 / 11</span></div></section></body></html>

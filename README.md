@@ -8,7 +8,7 @@ Say a household task and it gets done. Housekeeper is a voice-first home task ma
 | --- | --- |
 | `web/` | The web app (React, Vite, TypeScript). Deploy this folder to Vercel. |
 | `server/` | The sync API (Node, SQLite). Accounts, sign-in and task sync. Deployed on Fly.io. |
-| `docs/` | Pitch deck (PDF and source), screenshots, and the review with ratings and open items. |
+| `docs/` | Pitch decks (PDF and source), screenshots, the [submission pack](docs/SUBMISSION.md), and the review with ratings and open items. |
 | `legacy/` | The earlier Expo app. Not used by the web app. Safe to delete. |
 
 ## Run it locally
