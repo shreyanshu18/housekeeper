@@ -35,6 +35,19 @@ describe("refineHinglishTask", () => {
   });
 });
 
+describe("medicine a person takes", () => {
+  it("names it as theirs, at the time said", () => {
+    const result = refineHinglishTask("Dadi ko dawai leni hai 9 baje raat", OPTIONS);
+    expect(result?.title).toBe("Dadi's medicine");
+    expect(result?.owner).toBe("Dadi");
+    expect(new Date(result?.dueAt ?? 0).getHours()).toBe(21);
+  });
+
+  it("reads it in Devanagari, and without a time", () => {
+    expect(refineHinglishTask("दादी को दवाई लेनी है", OPTIONS)).toEqual({ title: "Dadi's medicine", owner: "Dadi", dueAt: null });
+  });
+});
+
 describe("Devanagari and play instructions", () => {
   it("turns a Hindi sentence about Rohan going to play into a task for Rohan at 8", () => {
     expect(refineHinglishTask("Rohan को 8 बजे खेलने जाना है", OPTIONS)).toEqual({

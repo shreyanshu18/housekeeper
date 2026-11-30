@@ -102,6 +102,10 @@ describe("saying a task, end to end through the real store", () => {
     expect(say("Dadi ko khana banana hai 9 baje raat").kind).toBe("saved");
     expect(task("Cook food for Dadi")?.owner).toBe("Dadi");
 
+    expect(say("Dadi ko dawai leni hai 9 baje raat").kind).toBe("saved");
+    expect(task("Dadi's medicine")?.owner).toBe("Dadi");
+    expect(new Date(task("Dadi's medicine")?.dueAt ?? 0).getHours()).toBe(21);
+
     expect(say("Tell dad to bring milk").kind).toBe("saved");
     expect(task("Bring milk")?.owner).toBe("Papa");
   });

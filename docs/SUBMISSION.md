@@ -52,7 +52,7 @@ Families join with one-use invite links. A single task can be shared with someon
 
 **Who it is for:** families who share household work: the person who coordinates, grandparents who would rather speak than type, and children or helpers who only need their own jobs.
 
-**How it is built:** React 19, TypeScript and Vite on Vercel. A Node 22 server with SQLite on Fly.io. Speech-to-text uses the browser's Web Speech API (English, India). Understanding sentences is our own rule-based parser, so there is no AI API and no key. Screens are generated from the design file. 198 web tests and 33 server tests run in CI.
+**How it is built:** React 19, TypeScript and Vite on Vercel. A Node 22 server with SQLite on Fly.io. Speech-to-text uses the browser's Web Speech API (English, India). Understanding sentences is our own rule-based parser, so there is no AI API and no key. Screens are generated from the design file. 200 web tests and 33 server tests run in CI.
 
 **What it depends on:** the browser's speech recognition (typing works without it; Chrome and Edge send audio to their own recognition service), Vercel, Fly.io, and open-source libraries.
 

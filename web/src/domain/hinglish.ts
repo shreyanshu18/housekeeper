@@ -26,6 +26,9 @@ const DEVANAGARI: Readonly<Record<string, string>> = {
   बनाया: "banaya",
   बना: "bana",
   दवाई: "dawai",
+  लेनी: "leni",
+  लेना: "lena",
+  खानी: "khani",
   दवा: "dawa",
   दूध: "doodh",
   पानी: "paani",
@@ -59,6 +62,14 @@ const DEVANAGARI: Readonly<Record<string, string>> = {
   माँ: "Mum",
   मां: "Mum",
 };
+
+/**
+ * Things a person does for themselves, named as theirs: "Dadi ko dawai leni hai"
+ * ("Dadi has to take her medicine") becomes "Dadi's medicine".
+ */
+const OWN_TASKS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\bdawai?\s+(?:leni|lena|le\s+leni|khani|khana)\b/i, "medicine"],
+];
 
 /** The English task a Hinglish action means. Checked before the single verbs below. */
 const ACTIONS: ReadonlyArray<readonly [RegExp, string]> = [
@@ -146,6 +157,12 @@ export function refineHinglishTask(sentence: string, options: ParseOptions): Par
   const target = findTarget(text, names);
   if (target === null) {
     return null;
+  }
+
+  const own = OWN_TASKS.find(([pattern]) => pattern.test(text))?.[1] ?? null;
+  if (own !== null) {
+    const timed = parseTask(normaliseHindiTime(text), options);
+    return { title: `${target}'s ${own}`, owner: target, dueAt: timed?.dueAt ?? null };
   }
 
   // A Hinglish action phrase ("khelne jana" = go to play) is used as it is.
