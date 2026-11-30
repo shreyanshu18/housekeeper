@@ -1,6 +1,6 @@
 ﻿import { useEffect } from "react";
 import type { MouseEvent } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import GeneratedTask from "../design/generated/TaskDetail";
 import { colors } from "../design/tokens";
 import { ClockIcon, SparkIcon } from "../components/icons";
@@ -177,6 +177,15 @@ export default function TaskScreen() {
               </div>
             ) : null}
             {task.doneAt === null ? <ShareLink taskId={taskId} recipient={task.owner ?? "there"} /> : null}
+            <Link
+              to={`/task/delete?id=${encodeURIComponent(taskId)}`}
+              style={{ height: "48px", flex: "none", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", borderRadius: "16px", border: "1px solid #E3E7F0", background: "#fff", color: "#B3261E", fontSize: "16px", fontWeight: 700, textDecoration: "none" }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B3261E" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+              </svg>
+              Delete task
+            </Link>
           </>
         ),
       }}
