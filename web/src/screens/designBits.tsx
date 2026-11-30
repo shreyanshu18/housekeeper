@@ -91,6 +91,7 @@ export function DesignSwitch({ on, label, onChange }: { readonly on: boolean; re
   return (
     <button
       type="button"
+      className="hk-hit"
       role="switch"
       aria-checked={on}
       aria-label={label}

@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/shreyanshu18/housekeeper/actions/workflows/ci.yml"><img src="https://github.com/shreyanshu18/housekeeper/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/tests-233%20passing-1F7A4D" alt="233 tests passing">
+  <img src="https://img.shields.io/badge/tests-241%20passing-1F7A4D" alt="241 tests passing">
   <img src="https://img.shields.io/badge/API%20keys-none%20needed-14284B" alt="No API keys needed">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-F0B94D" alt="MIT licence"></a>
 </p>
@@ -113,7 +113,7 @@ Then start the web app with `VITE_API_URL=http://127.0.0.1:8787` set.
 
 | | |
 | --- | --- |
-| **200 web tests** | Sentence rules, Hinglish, voice capture, sync, screens, and an accessibility check (axe) of every design screen |
+| **208 web tests** | Sentence rules, Hinglish, voice capture, sync, screens, and an accessibility check (axe) of every design screen |
 | **33 server tests** | The HTTP API, sign-in, family invites and rules, limits, account deletion |
 | **CI** | Every push runs types, lint, tests and the build ([workflow](.github/workflows/ci.yml)) |
 

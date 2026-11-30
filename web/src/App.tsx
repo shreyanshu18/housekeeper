@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { lazy, Suspense, type ReactNode } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { generatedScreens } from "./design/generated";
 import { overrides } from "./screens/overrides";
@@ -18,6 +18,16 @@ import { RequireAuth } from "./shell/RequireAuth";
 const PUBLIC_PATHS = new Set(["/", "/account/sign-up", "/account/sign-in"]);
 const PUBLIC_PREFIXES = ["/onboarding/", "/invite/", "/states/"];
 
+/** Each new screen settles in softly (see .hk-screen in index.css), so moving around feels smooth. */
+function ScreenChange({ children }: { readonly children: ReactNode }) {
+  const { pathname } = useLocation();
+  return (
+    <div className="hk-screen" key={pathname}>
+      {children}
+    </div>
+  );
+}
+
 function isPublic(path: string): boolean {
   return PUBLIC_PATHS.has(path) || PUBLIC_PREFIXES.some((prefix) => path.startsWith(prefix));
 }
@@ -32,6 +42,7 @@ export default function App() {
     <AppFrame>
       <ErrorBoundary>
         <Suspense fallback={null}>
+          <ScreenChange>
           <Routes>
             {generatedScreens.map(({ path, Component }) => {
               const Override = overrides[path];
@@ -45,6 +56,7 @@ export default function App() {
             <Route path="/account" element={<RequireAuth><AccountScreen /></RequireAuth>} />
             <Route path="*" element={<NotFoundScreen />} />
           </Routes>
+          </ScreenChange>
         </Suspense>
       </ErrorBoundary>
     </AppFrame>

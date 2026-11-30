@@ -28,8 +28,12 @@ const SILENCE_MS = 8000;
 const LAST_WORDS_MS = 2500;
 
 /** A short buzz when listening starts and stops, where the phone supports it. */
+/** A short buzz, only once the person has touched the page (browsers block it before). */
 function buzz() {
-  navigator.vibrate?.(20);
+  const activation = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  if (activation === undefined || activation.hasBeenActive) {
+    navigator.vibrate?.(20);
+  }
 }
 
 interface Feedback {
@@ -277,7 +281,11 @@ export default function SpeakScreen() {
     }
   }, [speech.error, navigate]);
 
-  const micState: MicState = speech.listening ? "listening" : stopped ? "off" : "starting";
+  // No microphone (busy in another app): say so here, and let the mic be tapped again.
+  const noMicrophone = speech.error === "no-microphone";
+  const micState: MicState = speech.listening ? "listening" : stopped || noMicrophone ? "off" : "starting";
+  const shownFeedback: Feedback | null =
+    feedback ?? (noMicrophone ? { text: "I can't reach the microphone. Close other apps using it, then tap the mic.", undo: null } : null);
 
   /** Discards what is being said. Tasks already saved stay, with Undo on the board. */
   const discard = useCallback(() => {
@@ -362,7 +370,7 @@ export default function SpeakScreen() {
               : "Tap the mic to speak."}
         </span>
       )}
-      {feedback !== null ? (
+      {shownFeedback !== null ? (
         <div
           role="status"
           style={{
@@ -378,8 +386,8 @@ export default function SpeakScreen() {
             lineHeight: "20px",
           }}
         >
-          <span style={{ flex: 1 }}>{feedback.text}</span>
-          {feedback.undo !== null ? (
+          <span style={{ flex: 1 }}>{shownFeedback.text}</span>
+          {shownFeedback.undo !== null ? (
             <button
               type="button"
               onClick={handleUndo}

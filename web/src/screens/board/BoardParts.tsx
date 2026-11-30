@@ -9,6 +9,7 @@ export function ScopeSwitch({ value, onChange }: { readonly value: Scope; readon
     return (
       <button
         type="button"
+        className="hk-hit"
         aria-pressed={active}
         onClick={() => onChange(scope)}
         style={{

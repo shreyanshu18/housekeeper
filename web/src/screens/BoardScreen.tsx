@@ -86,7 +86,7 @@ export default function BoardScreen() {
           scope: <ScopeSwitch value={scope} onChange={setScope} />,
           greeting: me !== null ? `${greeting(now)}, ${me}` : greeting(now),
           "family-name": (
-            <Link to="/settings" style={{ color: "inherit", textDecoration: "none" }}>
+            <Link to="/settings" className="hk-hit" style={{ color: "inherit", textDecoration: "none" }}>
               {householdName}
             </Link>
           ),

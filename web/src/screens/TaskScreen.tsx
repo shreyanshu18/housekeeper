@@ -110,7 +110,7 @@ export default function TaskScreen() {
                 aria-label="Assign this task to"
                 value={task.owner ?? ""}
                 onChange={(event) => setOwner(taskId, event.target.value === "" ? null : event.target.value)}
-                style={{ maxWidth: "55%", border: 0, background: "transparent", color: colors.ink, fontSize: "16px", fontWeight: 700, lineHeight: "24px", fontFamily: "inherit", textAlign: "right", cursor: "pointer" }}
+                style={{ maxWidth: "55%", padding: "10px 0", margin: "-10px 0", border: 0, background: "transparent", color: colors.ink, fontSize: "16px", fontWeight: 700, lineHeight: "24px", fontFamily: "inherit", textAlign: "right", cursor: "pointer" }}
               >
                 <option value="">Anyone</option>
                 {members.map((member) => (

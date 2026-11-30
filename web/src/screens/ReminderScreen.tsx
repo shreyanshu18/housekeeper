@@ -55,7 +55,7 @@ export default function ReminderScreen() {
       <div style={{ ...raised, flex: 1 }}>
         <div style={{ fontSize: "16px", lineHeight: "24px", fontWeight: 800 }}>{message}</div>
         <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
-          <button type="button" style={{ ...chip, background: "#14284B", color: "#fff" }} onClick={() => navigate(prefs.remindersOn ? "/board" : "/settings")}>
+          <button type="button" className="hk-hit" style={{ ...chip, background: "#14284B", color: "#fff" }} onClick={() => navigate(prefs.remindersOn ? "/board" : "/settings")}>
             {prefs.remindersOn ? "Open the board" : "Open settings"}
           </button>
         </div>

@@ -42,23 +42,24 @@ export function WeekStrip({
   return (
     <>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
-        <button type="button" aria-label="Previous week" onClick={() => onChange(addDays(day, -7))} style={weekArrow}>
+        <button type="button" className="hk-hit" aria-label="Previous week" onClick={() => onChange(addDays(day, -7))} style={weekArrow}>
           ‹
         </button>
         <Link
           to={`/week?day=${day}`}
           aria-label={`${monthLabel(days)}. Open the week view`}
+          className="hk-hit"
           style={{ fontSize: "14px", fontWeight: 800, lineHeight: "20px", color: "#0F1B33", textDecoration: "none" }}
         >
           {monthLabel(days)}
         </Link>
         <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
           {days.includes(today) ? null : (
-            <button type="button" onClick={() => onChange(today)} style={{ ...weekArrow, width: "auto", padding: "0 10px", fontSize: "12px", fontWeight: 800 }}>
+            <button type="button" className="hk-hit" onClick={() => onChange(today)} style={{ ...weekArrow, width: "auto", padding: "0 10px", fontSize: "12px", fontWeight: 800 }}>
               Today
             </button>
           )}
-          <button type="button" aria-label="Next week" onClick={() => onChange(addDays(day, 7))} style={weekArrow}>
+          <button type="button" className="hk-hit" aria-label="Next week" onClick={() => onChange(addDays(day, 7))} style={weekArrow}>
             ›
           </button>
         </div>

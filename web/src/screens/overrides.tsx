@@ -65,4 +65,6 @@ export const overrides: Readonly<Record<string, ComponentType>> = {
   "/invite/reassigned": toStart,
   "/invite/done": toStart,
   "/invite/expired": toStart,
+  // A design sample of the offline state; the board shows the real one.
+  "/states/offline": () => <Navigate to="/board" replace />,
 };

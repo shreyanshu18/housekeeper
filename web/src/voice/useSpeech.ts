@@ -38,7 +38,21 @@ function getConstructor(): SpeechRecognitionConstructor | null {
   return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;
 }
 
-export type SpeechError = "not-allowed" | "unsupported" | "other";
+export type SpeechError = "not-allowed" | "no-microphone" | "unsupported" | "other";
+
+/** Brief recognition faults in a row that are retried before the error is reported. */
+const MAX_FAULTS = 2;
+/** The same sentence again within this time is the recogniser repeating itself. */
+const REPEAT_WINDOW_MS = 4000;
+
+function normalise(text: string): string {
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+/** True when Android Chrome delivers a sentence it has just delivered. */
+export function isRepeat(last: { readonly text: string; readonly at: number } | null, said: string, now = Date.now()): boolean {
+  return last !== null && now - last.at < REPEAT_WINDOW_MS && normalise(last.text) === normalise(said);
+}
 
 export interface SpeechState {
   readonly supported: boolean;
@@ -69,6 +83,10 @@ export function useSpeech(onUtterance?: (text: string) => void): SpeechState {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const stoppedByUserRef = useRef(true);
   const onUtteranceRef = useRef(onUtterance);
+  /** The last sentence delivered and when, so a repeat of it is not saved twice. */
+  const lastDeliveredRef = useRef<{ readonly text: string; readonly at: number } | null>(null);
+  /** Brief faults (network, no microphone yet) in a row, retried before giving up. */
+  const faultsRef = useRef(0);
 
   useEffect(() => {
     onUtteranceRef.current = onUtterance;
@@ -85,6 +103,10 @@ export function useSpeech(onUtterance?: (text: string) => void): SpeechState {
     recognition.interimResults = true;
     recognitionRef.current = recognition;
     stoppedByUserRef.current = false;
+    faultsRef.current = 0;
+    setError(null);
+    /** Results already delivered in this session. Android repeats finished results. */
+    const delivered = new Set<number>();
 
     recognition.onresult = (event) => {
       let interim = "";
@@ -92,7 +114,9 @@ export function useSpeech(onUtterance?: (text: string) => void): SpeechState {
         const result = event.results[index];
         const said = result[0].transcript.trim();
         if (result.isFinal) {
-          if (said.length > 0) {
+          if (said.length > 0 && !delivered.has(index) && !isRepeat(lastDeliveredRef.current, said)) {
+            delivered.add(index);
+            lastDeliveredRef.current = { text: said, at: Date.now() };
             onUtteranceRef.current?.(said);
           }
         } else {
@@ -101,14 +125,28 @@ export function useSpeech(onUtterance?: (text: string) => void): SpeechState {
       }
       setTranscript(interim.trim());
     };
-    recognition.onstart = () => setListening(true);
+    recognition.onstart = () => {
+      faultsRef.current = 0;
+      setListening(true);
+    };
     recognition.onerror = (event) => {
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        stoppedByUserRef.current = true;
         setError("not-allowed");
-      } else if (event.error !== "no-speech" && event.error !== "aborted") {
-        setError("other");
+        setListening(false);
+        return;
       }
-      setListening(false);
+      if (event.error === "no-speech" || event.error === "aborted") {
+        return;
+      }
+      // A network blip or a microphone that is busy for a moment: try again quietly
+      // (the session restarts when it ends), and only give up after a few in a row.
+      faultsRef.current += 1;
+      if (faultsRef.current > MAX_FAULTS) {
+        stoppedByUserRef.current = true;
+        setError(event.error === "audio-capture" ? "no-microphone" : "other");
+        setListening(false);
+      }
     };
     recognition.onend = () => {
       if (recognitionRef.current !== recognition) {
@@ -131,7 +169,17 @@ export function useSpeech(onUtterance?: (text: string) => void): SpeechState {
     try {
       recognition.start();
     } catch {
-      setError("other");
+      // Usually a session that has not finished closing; one more try a moment later.
+      window.setTimeout(() => {
+        if (recognitionRef.current !== recognition) {
+          return;
+        }
+        try {
+          recognition.start();
+        } catch {
+          setError("other");
+        }
+      }, 300);
     }
   }, [Recognition]);
 

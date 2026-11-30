@@ -67,6 +67,59 @@ button {
   font: inherit;
 }
 
+/* Taps: no grey/blue flash on Android, and a small press so every tap is felt. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+  transition: scale 120ms ease, filter 120ms ease;
+}
+
+a:active,
+button:active:not(:disabled),
+[role="button"]:active {
+  scale: 0.97;
+  filter: brightness(0.96);
+}
+
+/*
+ * Controls the design draws smaller than a fingertip get an invisible touch area of at
+ * least 44 × 44 px, so they look the same but are easy to hit.
+ */
+.hk-hit {
+  position: relative;
+}
+
+.hk-hit::before {
+  content: "";
+  position: absolute;
+  top: min(0px, calc((100% - 44px) / 2));
+  bottom: min(0px, calc((100% - 44px) / 2));
+  left: min(0px, calc((100% - 44px) / 2));
+  right: min(0px, calc((100% - 44px) / 2));
+}
+
+/*
+ * Moving to another screen: it settles in softly instead of snapping. Opacity only, never
+ * a movement, so no strip of the frame shows at the edges of dark screens.
+ */
+.hk-screen {
+  animation: hk-screen-in 160ms ease-out both;
+}
+
+@keyframes hk-screen-in {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 :focus-visible {
   outline: 3px solid #f0b94d;
   outline-offset: 2px;
@@ -138,4 +191,7 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .hk-wave-bar, .hk-ping { animation: none !important; }
   .hk-welcome *, .hk-welcome > div > * { animation: none !important; }
+  .hk-screen { animation: none; }
+  a, button, [role="button"] { transition: none; }
+  a:active, button:active, [role="button"]:active { scale: none; }
 }

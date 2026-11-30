@@ -108,6 +108,7 @@ export default function FamilyScreen() {
             </Link>
             <Link
               to="/onboarding/family?from=family"
+              className="hk-hit"
               style={{ display: "block", textAlign: "center", margin: "14px 0 0", fontSize: "14px", fontWeight: 700, lineHeight: "20px", color: "#25488A", textDecoration: "none" }}
             >
               Add someone by voice
