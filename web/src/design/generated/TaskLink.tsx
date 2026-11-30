@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import type { ReactNode, MouseEvent } from "react";
 
 export interface TaskLinkSlots {
+  readonly "invite-avatar"?: ReactNode;
   readonly "invite-greeting"?: ReactNode;
   readonly "invite-title"?: ReactNode;
   readonly "invite-chips"?: ReactNode;
@@ -121,7 +122,11 @@ export default function TaskLinkScreen({ slots, actions }: { readonly slots?: Ta
                 lineHeight: "20px",
               }}
             >
-              {"R"}
+              {slots?.["invite-avatar"] ?? (
+                <>
+                {"R"}
+                </>
+              )}
             </div>
             <div
               style={{

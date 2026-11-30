@@ -451,6 +451,10 @@
     "title": "Task link",
     "slots": [
       {
+        "name": "invite-avatar",
+        "match": "width:40px;height:40px;border-radius:20px;background:#D3EDDB"
+      },
+      {
         "name": "invite-greeting",
         "match": "font-size:16px;font-weight:700;line-height:24px"
       },
