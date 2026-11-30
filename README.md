@@ -80,7 +80,7 @@ The design calls the app "Ghar Saathi". The name is changed to Housekeeper in th
 
 ```powershell
 cd web
-npm test          # 196 tests: sentence rules, Hinglish, voice, sync, screens, accessibility
+npm test          # 198 tests: sentence rules, Hinglish, voice, sync, screens, accessibility
 npm run check     # TypeScript, strict mode
 npm run build     # type check and production build
 
@@ -107,6 +107,7 @@ npm run typecheck
 ## Family
 
 - An invite link carries the person's name, so joining sets who they are and their tasks show under Mine.
+- Send on the invite screen makes the link, then offers WhatsApp, a text message, Copy link or the phone's share sheet. The person is marked sent once one is used.
 - The family's member list and rules are kept on the server and shared by every phone. Each phone shows the family's name and greets the person.
 - The first-time "Tell me about your family" step sets the family to exactly the names said.
 - The Board shows an offline note and a count of waiting changes when the server can't be reached.

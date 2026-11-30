@@ -83,6 +83,59 @@ button {
   100% { transform: scale(1.3); opacity: 0; }
 }
 
+/*
+ * The Welcome screen. Children of the generated root, in order: glow, logo row,
+ * the three task cards, the headline, the buttons. `translate` and `scale` are used
+ * (not `transform`) so each card keeps the design's tilt.
+ */
+.hk-welcome { display: contents; }
+.hk-welcome > div > :nth-child(1) { animation: hk-glow 9s ease-in-out infinite; }
+.hk-welcome > div > :nth-child(2) { animation: hk-rise 600ms ease-out both; }
+.hk-welcome > div > :nth-child(2) > div { animation: hk-listen 2.4s ease-out 1.2s infinite; }
+.hk-welcome > div > :nth-child(3) > div {
+  animation: hk-arrive 650ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both, hk-float 5s ease-in-out infinite;
+  box-shadow: 0 12px 30px rgba(5, 12, 30, 0.35);
+}
+.hk-welcome > div > :nth-child(3) > div:nth-child(1) { animation-delay: 250ms, 900ms; }
+.hk-welcome > div > :nth-child(3) > div:nth-child(2) { animation-delay: 650ms, 1.6s; animation-duration: 650ms, 6s; }
+.hk-welcome > div > :nth-child(3) > div:nth-child(3) { animation-delay: 1.05s, 2.2s; animation-duration: 650ms, 5.5s; }
+.hk-welcome > div > :nth-child(3) > div:nth-child(2) svg { animation: hk-twinkle 2.8s ease-in-out 1.6s infinite; }
+.hk-welcome > div > :nth-child(4) > div { animation: hk-rise 700ms ease-out both; }
+.hk-welcome > div > :nth-child(4) > div:nth-child(1) { animation-delay: 1.3s; }
+.hk-welcome > div > :nth-child(4) > div:nth-child(2) { animation-delay: 1.5s; }
+.hk-welcome > div > :nth-child(5) { animation: hk-rise 700ms ease-out 1.7s both; }
+.hk-welcome > div > :nth-child(5) > a:first-child { animation: hk-glow-button 2.6s ease-in-out 2.6s infinite; }
+
+@keyframes hk-arrive {
+  from { opacity: 0; scale: 0.7; translate: 0 26px; }
+  to { opacity: 1; scale: 1; translate: 0 0; }
+}
+@keyframes hk-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+@keyframes hk-rise {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes hk-glow {
+  0%, 100% { scale: 1; translate: 0 0; }
+  50% { scale: 1.25; translate: 30px 20px; }
+}
+@keyframes hk-listen {
+  0% { box-shadow: 0 0 0 0 rgba(240, 185, 77, 0.6); }
+  100% { box-shadow: 0 0 0 14px rgba(240, 185, 77, 0); }
+}
+@keyframes hk-twinkle {
+  0%, 100% { rotate: 0deg; scale: 1; }
+  50% { rotate: 18deg; scale: 1.15; }
+}
+@keyframes hk-glow-button {
+  0%, 100% { box-shadow: 0 4px 12px rgba(240, 185, 77, 0.22); }
+  50% { box-shadow: 0 6px 26px rgba(240, 185, 77, 0.55); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hk-wave-bar, .hk-ping { animation: none !important; }
+  .hk-welcome *, .hk-welcome > div > * { animation: none !important; }
 }

@@ -3,11 +3,9 @@ import type { MouseEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import GeneratedFamilyConfirm from "../design/generated/FamilyConfirm";
 import GeneratedFamilyIntro from "../design/generated/FamilyIntro";
-import GeneratedInviteAuto from "../design/generated/InviteAuto";
-import { useAuth } from "../store/auth";
 import { useTasks } from "../store/tasks";
 import { useSpeech } from "../voice/useSpeech";
-import { MemberAvatar, designCard, designPill } from "./designBits";
+import { MemberAvatar, designCard } from "./designBits";
 
 /** Names from one sentence: "I'm Papa. Mum, Rohan and Dadi live with me" -> four names. */
 export function namesFrom(sentence: string): string[] {
@@ -144,125 +142,6 @@ export function FamilyConfirmScreen() {
           </>
         ),
       }}
-    />
-  );
-}
-
-type SendState = "idle" | "busy" | "sent" | "copied" | "shown" | "failed";
-
-/**
- * The design's "Send each person a link" (V5). Each Send makes a one-use join link and
- * opens the phone's share sheet (or copies it). The person picks their own name and
- * password when they open it.
- */
-export function InviteAutoScreen() {
-  const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const fromFamily = params.get("from") === "family";
-  const { members, me, prefs, setMembers } = useTasks();
-  const { session, api } = useAuth();
-  const [state, setState] = useState<Readonly<Record<string, SendState>>>({});
-  const [links, setLinks] = useState<Readonly<Record<string, string>>>({});
-  const others = members.filter((member) => member !== me);
-  const mark = (member: string, next: SendState) => setState((current) => ({ ...current, [member]: next }));
-
-  async function send(member: string) {
-    if (session === null) {
-      return;
-    }
-    mark(member, "busy");
-    // Save the family as shown first: the invitation adds a name to the server's list, which
-    // would otherwise become the whole family.
-    if (prefs.members.length === 0) {
-      setMembers(members);
-    }
-    let url: string;
-    try {
-      // One link per person, reused if Send is tapped again.
-      // The link carries their name, so joining sets who they are.
-      url = links[member] ?? `${window.location.origin}/join/${await api.createFamilyInvite(session.key, member)}`;
-      setLinks((current) => ({ ...current, [member]: url }));
-    } catch {
-      mark(member, "failed");
-      return;
-    }
-    const share = (navigator as Navigator & { share?: (data: ShareData) => Promise<void> }).share;
-    if (typeof share === "function") {
-      try {
-        await share.call(navigator, { title: "Join our family on Housekeeper", text: `${member}, join our family on Housekeeper:`, url });
-        mark(member, "sent");
-      } catch (error) {
-        // Closing the share sheet is not an error: the link is kept for the next tap.
-        mark(member, error instanceof DOMException && error.name === "AbortError" ? "idle" : "shown");
-      }
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      mark(member, "copied");
-    } catch {
-      // No share sheet and no clipboard: show the link so it can be copied by hand.
-      mark(member, "shown");
-    }
-  }
-
-  const next = (event: MouseEvent<HTMLElement>) => {
-    event.preventDefault();
-    navigate(fromFamily ? "/family" : "/onboarding/first-task");
-  };
-
-  const back = (event: MouseEvent<HTMLElement>) => {
-    event.preventDefault();
-    navigate(fromFamily ? "/family" : "/onboarding/confirm");
-  };
-
-  return (
-    <GeneratedInviteAuto
-      slots={{
-        "invite-list": (
-          <>
-            {others.map((member) => {
-              const status = state[member] ?? "idle";
-              const note =
-                status === "copied"
-                  ? `Link copied. Paste it in a message to ${member}.`
-                  : status === "failed"
-                    ? "Couldn't make a link. Try again."
-                    : "Link opens with their name ready";
-              return (
-                <div key={member} style={designCard}>
-                  <MemberAvatar name={member} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: "16px", fontWeight: 800, lineHeight: "24px" }}>{member}</div>
-                    {status === "shown" ? (
-                      <input
-                        readOnly
-                        value={links[member] ?? ""}
-                        aria-label={`Join link for ${member}`}
-                        onFocus={(event) => event.currentTarget.select()}
-                        style={{ width: "100%", boxSizing: "border-box", height: "32px", marginTop: "2px", borderRadius: "10px", border: "1px solid #E3E7F0", padding: "0 8px", fontSize: "13px", fontFamily: "inherit", color: "#0F1B33", background: "#F3F5FA" }}
-                      />
-                    ) : (
-                      <div style={{ fontSize: "14px", color: status === "failed" ? "#B3261E" : "#5B6579", lineHeight: "20px" }}>{note}</div>
-                    )}
-                  </div>
-                  {status === "sent" || status === "copied" || status === "shown" ? (
-                    <span style={{ fontSize: "14px", color: "#5B6579", fontWeight: 700, lineHeight: "20px" }}>{status === "shown" ? "Copy" : "Sent"}</span>
-                  ) : (
-                    <button type="button" disabled={status === "busy"} onClick={() => void send(member)} style={{ ...designPill, opacity: status === "busy" ? 0.6 : 1 }}>
-                      {status === "busy" ? "…" : "Send"}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-            <div style={{ fontSize: "14px", lineHeight: "20px", color: "#5B6579", margin: "12px 4px" }}>
-              Each link works once. They choose their own name and password, and see the family's tasks.
-            </div>
-          </>
-        ),
-      }}
-      actions={{ back, continue: next, later: next }}
     />
   );
 }

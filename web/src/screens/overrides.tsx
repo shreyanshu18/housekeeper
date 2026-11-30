@@ -11,7 +11,7 @@ const DeleteScreen = lazy(() => import("./DeleteScreen"));
 const FamilyScreen = lazy(() => import("./FamilyScreen"));
 const FamilyIntroScreen = lazy(() => import("./OnboardingScreens").then((module) => ({ default: module.FamilyIntroScreen })));
 const FamilyConfirmScreen = lazy(() => import("./OnboardingScreens").then((module) => ({ default: module.FamilyConfirmScreen })));
-const InviteAutoScreen = lazy(() => import("./OnboardingScreens").then((module) => ({ default: module.InviteAutoScreen })));
+const InviteAutoScreen = lazy(() => import("./InviteScreen"));
 const LanguageScreen = lazy(() => import("./LanguageScreen"));
 const MicPrimerScreen = lazy(() => import("./MicPrimerScreen"));
 const MicBlockedScreen = lazy(() => import("./MicBlockedScreen"));
@@ -25,6 +25,7 @@ const SummaryScreen = lazy(() => import("./SummaryScreen"));
 const TaskScreen = lazy(() => import("./TaskScreen"));
 const TypeScreen = lazy(() => import("./TypeScreen"));
 const WeekScreen = lazy(() => import("./WeekScreen"));
+const WelcomeScreen = lazy(() => import("./WelcomeScreen"));
 const WorkingScreen = lazy(() => import("./WorkingScreen"));
 
 /** Sends a screen that has no place in the app to the start, so no sample content is ever shown. */
@@ -35,6 +36,7 @@ const toStart: ComponentType = () => <Navigate to="/" replace />;
  * design as generated, for screens that are only a design view.
  */
 export const overrides: Readonly<Record<string, ComponentType>> = {
+  "/": WelcomeScreen,
   "/board": BoardScreen,
   "/board/saved": () => <Navigate to="/board" replace />,
   "/speak": SpeakScreen,
