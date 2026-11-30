@@ -80,7 +80,7 @@ The design calls the app "Ghar Saathi". The name is changed to Housekeeper in th
 
 ```powershell
 cd web
-npm test          # 194 tests: sentence rules, Hinglish, voice, sync, screens, accessibility
+npm test          # 196 tests: sentence rules, Hinglish, voice, sync, screens, accessibility
 npm run check     # TypeScript, strict mode
 npm run build     # type check and production build
 
@@ -92,7 +92,7 @@ npm run typecheck
 ## Voice
 
 - One tap on the mic starts listening (allow the microphone when the browser asks). Tap again to finish, or just stop: once a task is saved the screen closes by itself. Cancel (or Escape) discards what was being said.
-- Each finished sentence is saved at once. The board shows an Undo bar for 10 seconds.
+- Each finished sentence is saved at once. The board opens on Everyone with the new tasks first under "Just added", and shows an Undo bar for 10 seconds.
 - Fillers such as "um" are removed, and "7 p.m." is read as 7pm.
 - A fragment that ends mid-sentence ("tell Dadi to") waits briefly for the rest.
 - English, Hinglish and Devanagari instructions for a named family member become tasks for that person. For example, "Rohan को 8 बजे खेलने जाना है" becomes "Go to play for Rohan", due at 8pm.

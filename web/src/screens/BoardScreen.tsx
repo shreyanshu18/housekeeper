@@ -8,6 +8,7 @@ import { useAuth } from "../store/auth";
 import { useTasks } from "../store/tasks";
 import { ScopeSwitch, WhoAreYou, emptyNote, type Scope } from "./board/BoardParts";
 import { displayName, dueLabel, greeting, pickUndo, sortForBoard } from "./board/boardLogic";
+import { JustAdded, NewMark } from "./board/JustAdded";
 import { OfflineBanner, WaitingNote } from "./board/OfflineBanner";
 import { UndoBar, useCountdown } from "./board/UndoBar";
 import { useAppSpeaksFirst } from "./board/useAppSpeaksFirst";
@@ -34,9 +35,13 @@ export default function BoardScreen() {
 
   useAppSpeaksFirst({ username: session?.username ?? null, me, tasks, prefs, paused: undoOpen });
 
-  // Until the person picks a scope, show their own tasks once they have chosen who they are.
+  // What was just saved, whoever it is for and whenever it is due.
+  const justAdded = undoKind === "saved" ? sortForBoard(tasks.filter((task) => lastSavedIds.includes(task.id))) : [];
+
+  // Until the person picks a scope: everyone right after a save, so new tasks for others
+  // are seen, and otherwise their own tasks once they have chosen who they are.
   const [chosenScope, setScope] = useState<Scope | null>(null);
-  const scope: Scope = chosenScope ?? (me !== null ? "mine" : "everyone");
+  const scope: Scope = chosenScope ?? (me !== null && justAdded.length === 0 ? "mine" : "everyone");
   // The day shown on the board. Starts on today; the week calendar moves it.
   const [chosenDay, setChosenDay] = useState<string | null>(null);
 
@@ -45,7 +50,13 @@ export default function BoardScreen() {
   const day = chosenDay ?? today;
   const mineOnly = scope === "mine" && me !== null;
   const dayTasks = sortForBoard(tasksForDay(tasks, day, now));
-  const shown = mineOnly ? dayTasks.filter((task) => task.owner === me) : dayTasks;
+  const scopedDayTasks = mineOnly ? dayTasks.filter((task) => task.owner === me) : dayTasks;
+  // The new tasks head the list until the person moves to Mine or to another day.
+  const added = !mineOnly && chosenDay === null ? justAdded : [];
+  const shown = scopedDayTasks.filter((task) => !added.some((one) => one.id === task.id));
+  const card = (task: (typeof tasks)[number]) => (
+    <DesignTaskCard key={task.id} task={task} when={dueLabel(task, now)} onToggle={() => toggleDone(task.id)} />
+  );
   // The calendar's dots follow the Everyone / Mine choice.
   const scopedTasks = mineOnly ? tasks.filter((task) => task.owner === me) : tasks;
   const total = dayTasks.length;
@@ -115,9 +126,16 @@ export default function BoardScreen() {
                   <GoldNote icon={<SparkleIcon />} title={`"${waiting.title}" has no owner`} line={`Give it to ${lightest}? Tap to decide.`} />
                 </Link>
               ) : null}
+              {added.length > 0 ? (
+                <JustAdded>
+                  {added.map((task) => (
+                    <NewMark key={task.id}>{card(task)}</NewMark>
+                  ))}
+                </JustAdded>
+              ) : null}
               {scope === "mine" && me === null ? (
                 <div style={emptyNote}>Pick your name above to see your tasks.</div>
-              ) : shown.length === 0 ? (
+              ) : shown.length === 0 && added.length > 0 ? null : shown.length === 0 ? (
                 <div style={emptyNote}>
                   {scope === "mine"
                     ? `Nothing assigned to ${me} on this day.`
@@ -126,7 +144,7 @@ export default function BoardScreen() {
                       : "Nothing planned for this day."}
                 </div>
               ) : (
-                shown.map((task) => <DesignTaskCard key={task.id} task={task} when={dueLabel(task, now)} onToggle={() => toggleDone(task.id)} />)
+                shown.map(card)
               )}
               {offline ? <WaitingNote count={pendingCount} /> : null}
             </>

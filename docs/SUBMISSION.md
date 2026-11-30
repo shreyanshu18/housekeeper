@@ -30,7 +30,7 @@ Everything to copy into the hackathon form.
 
 The `deliverables/` folder stays on this computer; it is not in git.
 
-Both videos show the real app running against a local copy of the server. The narration is a computer voice (Windows), and the spoken commands are scripted: the text is fed to the app in place of the microphone. The videos say so on screen. If judges expect live voice, record 20 to 30 seconds of yourself using the mic on the live site and add it at the start (YouTube Studio or Clipchamp can join clips). Keep the total under 3 minutes.
+Both videos show the real app running against a local copy of the server. The narration is a computer voice (Microsoft neural Indian voices in video A, Windows voices in video B), and the spoken commands are scripted: the text is fed to the app in place of the microphone. The videos say so on screen. If judges expect live voice, record 20 to 30 seconds of yourself using the mic on the live site and add it at the start (YouTube Studio or Clipchamp can join clips). Keep the total under 3 minutes.
 
 ## Form text
 
@@ -52,7 +52,7 @@ Families join with one-use invite links. A single task can be shared with someon
 
 **Who it is for:** families who share household work: the person who coordinates, grandparents who would rather speak than type, and children or helpers who only need their own jobs.
 
-**How it is built:** React 19, TypeScript and Vite on Vercel. A Node 22 server with SQLite on Fly.io. Speech-to-text uses the browser's Web Speech API (English, India). Understanding sentences is our own rule-based parser, so there is no AI API and no key. Screens are generated from the design file. 194 web tests and 33 server tests run in CI.
+**How it is built:** React 19, TypeScript and Vite on Vercel. A Node 22 server with SQLite on Fly.io. Speech-to-text uses the browser's Web Speech API (English, India). Understanding sentences is our own rule-based parser, so there is no AI API and no key. Screens are generated from the design file. 196 web tests and 33 server tests run in CI.
 
 **What it depends on:** the browser's speech recognition (typing works without it; Chrome and Edge send audio to their own recognition service), Vercel, Fly.io, and open-source libraries.
 
