@@ -1,8 +1,4 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Housekeeper: Just say it. Home handles it." width="100%">
-</p>
-
-<p align="center">
   <a href="https://housekeeper-eight.vercel.app"><b>Try the live app</b></a> ·
   <a href="https://youtu.be/1OoFjP1vsao"><b>Watch the demo (2:46)</b></a> ·
   <a href="docs/pitch-deck/Housekeeper-pitch-deck-A-classic.pdf">Pitch deck (PDF)</a> ·
