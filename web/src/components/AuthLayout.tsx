@@ -15,7 +15,7 @@ export function AuthLayout({
   readonly children: ReactNode;
 }) {
   return (
-    <div style={{ minHeight: "844px", background: colors.surface, display: "flex", flexDirection: "column" }}>
+    <div style={{ minHeight: "var(--screen-height, 844px)", background: colors.surface, display: "flex", flexDirection: "column" }}>
       <div style={{ padding: "56px 24px 8px", display: "flex", alignItems: "center" }}>
         <Link
           to={backTo}

@@ -16,15 +16,16 @@ export default function FamilyIntroScreen({ slots, actions }: { readonly slots?:
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "#F3F5FA",
         fontFamily: "'Manrope',sans-serif",
         color: "#0F1B33",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -32,6 +33,7 @@ export default function FamilyIntroScreen({ slots, actions }: { readonly slots?:
           padding: "56px 24px 8px",
           display: "flex",
           alignItems: "center",
+          flexShrink: "0",
         }}
       >
         <Link
@@ -114,6 +116,7 @@ export default function FamilyIntroScreen({ slots, actions }: { readonly slots?:
       <div
         style={{
           padding: "24px 24px 0",
+          flexShrink: "0",
         }}
       >
         <div
@@ -141,6 +144,8 @@ export default function FamilyIntroScreen({ slots, actions }: { readonly slots?:
         style={{
           flex: "1",
           padding: "24px 24px 0",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         <div
@@ -244,6 +249,7 @@ export default function FamilyIntroScreen({ slots, actions }: { readonly slots?:
           flexDirection: "column",
           alignItems: "center",
           gap: "16px",
+          flexShrink: "0",
         }}
       >
         <svg

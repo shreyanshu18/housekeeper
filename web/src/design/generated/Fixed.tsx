@@ -7,15 +7,16 @@ export default function FixedScreen() {
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "#F3F5FA",
         fontFamily: "'Manrope',sans-serif",
         color: "#0F1B33",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -24,6 +25,7 @@ export default function FixedScreen() {
           display: "flex",
           alignItems: "center",
           gap: "12px",
+          flexShrink: "0",
         }}
       >
         <div
@@ -68,6 +70,7 @@ export default function FixedScreen() {
       <div
         style={{
           padding: "20px 24px 0",
+          flexShrink: "0",
         }}
       >
         <div
@@ -95,6 +98,8 @@ export default function FixedScreen() {
         style={{
           flex: "1",
           padding: "24px 24px 0",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         <div
@@ -204,6 +209,7 @@ export default function FixedScreen() {
           display: "flex",
           flexDirection: "column",
           gap: "12px",
+          flexShrink: "0",
         }}
       >
         <Link

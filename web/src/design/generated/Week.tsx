@@ -13,15 +13,16 @@ export default function WeekScreen({ slots }: { readonly slots?: WeekSlots }) {
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "#F3F5FA",
         fontFamily: "'Manrope',sans-serif",
         color: "#0F1B33",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -30,6 +31,7 @@ export default function WeekScreen({ slots }: { readonly slots?: WeekSlots }) {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
+          flexShrink: "0",
         }}
       >
         <div
@@ -98,6 +100,7 @@ export default function WeekScreen({ slots }: { readonly slots?: WeekSlots }) {
           alignItems: "center",
           gap: "12px",
           boxShadow: "0 1px 2px rgba(15,27,51,.05),0 8px 24px rgba(15,27,51,.06)",
+          flexShrink: "0",
         }}
       >
         <div
@@ -163,6 +166,7 @@ export default function WeekScreen({ slots }: { readonly slots?: WeekSlots }) {
           padding: "12px 12px 0",
           display: "flex",
           gap: "4px",
+          flexShrink: "0",
         }}
       >
         {slots?.["week-days"] ?? (
@@ -553,7 +557,8 @@ export default function WeekScreen({ slots }: { readonly slots?: WeekSlots }) {
         style={{
           flex: "1",
           padding: "24px 24px 0",
-          overflow: "hidden",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         {slots?.["week-list"] ?? (
@@ -859,6 +864,7 @@ export default function WeekScreen({ slots }: { readonly slots?: WeekSlots }) {
           display: "flex",
           alignItems: "center",
           boxShadow: "0 -1px 2px rgba(15,27,51,.05),0 -8px 24px rgba(15,27,51,.06)",
+          flexShrink: "0",
         }}
       >
         <Link

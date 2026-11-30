@@ -95,7 +95,7 @@ export default function InvitePage() {
   }
   if (stage.kind === "error") {
     return (
-      <div role="alert" style={{ minHeight: "844px", padding: "96px 24px", background: colors.surface }}>
+      <div role="alert" style={{ minHeight: "var(--screen-height, 844px)", padding: "96px 24px", background: colors.surface }}>
         <div style={{ fontSize: "20px", fontWeight: 800, lineHeight: "26px" }}>{stage.message}</div>
       </div>
     );

@@ -12,15 +12,16 @@ export default function SettingsScreen({ slots }: { readonly slots?: SettingsSlo
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "#F3F5FA",
         fontFamily: "'Manrope',sans-serif",
         color: "#0F1B33",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -29,6 +30,7 @@ export default function SettingsScreen({ slots }: { readonly slots?: SettingsSlo
           display: "flex",
           alignItems: "center",
           gap: "4px",
+          flexShrink: "0",
         }}
       >
         <Link
@@ -84,7 +86,8 @@ export default function SettingsScreen({ slots }: { readonly slots?: SettingsSlo
         style={{
           flex: "1",
           padding: "0 20px",
-          overflow: "hidden",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         {slots?.["settings-body"] ?? (

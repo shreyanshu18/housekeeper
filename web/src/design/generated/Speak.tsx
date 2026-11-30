@@ -18,15 +18,16 @@ export default function SpeakScreen({ slots, actions }: { readonly slots?: Speak
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "linear-gradient(170deg,#14284B 0%,#0A1730 100%)",
         fontFamily: "'Manrope',sans-serif",
         color: "#fff",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -48,6 +49,7 @@ export default function SpeakScreen({ slots, actions }: { readonly slots?: Speak
           alignItems: "center",
           justifyContent: "space-between",
           position: "relative",
+          flexShrink: "0",
         }}
       >
         <Link
@@ -107,6 +109,8 @@ export default function SpeakScreen({ slots, actions }: { readonly slots?: Speak
           flex: "1",
           padding: "40px 24px 0",
           position: "relative",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         <div
@@ -192,6 +196,7 @@ export default function SpeakScreen({ slots, actions }: { readonly slots?: Speak
           alignItems: "center",
           gap: "20px",
           position: "relative",
+          flexShrink: "0",
         }}
       >
         <svg

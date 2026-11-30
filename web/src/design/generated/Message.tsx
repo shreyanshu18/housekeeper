@@ -7,15 +7,16 @@ export default function MessageScreen() {
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "#F3F5FA",
         fontFamily: "'Manrope',sans-serif",
         color: "#0F1B33",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -26,6 +27,7 @@ export default function MessageScreen() {
           alignItems: "center",
           gap: "12px",
           boxShadow: "0 1px 0 #E3E7F0",
+          flexShrink: "0",
         }}
       >
         <div
@@ -72,6 +74,8 @@ export default function MessageScreen() {
           flex: "1",
           padding: "20px 16px",
           background: "#EEF2FA",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         <div

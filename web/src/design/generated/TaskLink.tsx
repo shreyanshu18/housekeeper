@@ -18,15 +18,16 @@ export default function TaskLinkScreen({ slots, actions }: { readonly slots?: Ta
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "#F3F5FA",
         fontFamily: "'Manrope',sans-serif",
         color: "#0F1B33",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -39,6 +40,7 @@ export default function TaskLinkScreen({ slots, actions }: { readonly slots?: Ta
           fontWeight: "700",
           color: "#5B6579",
           lineHeight: "20px",
+          flexShrink: "0",
         }}
       >
         <div
@@ -83,7 +85,9 @@ export default function TaskLinkScreen({ slots, actions }: { readonly slots?: Ta
           padding: "0 20px",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
+          justifyContent: "safe center",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         <div
@@ -244,6 +248,7 @@ export default function TaskLinkScreen({ slots, actions }: { readonly slots?: Ta
           display: "flex",
           flexDirection: "column",
           gap: "12px",
+          flexShrink: "0",
         }}
       >
         <Link

@@ -37,7 +37,7 @@ body {
 .app-screen {
   width: 390px;
   max-width: 100%;
-  min-height: 844px;
+  min-height: var(--screen-height, 844px);
   background: #ffffff;
   border-radius: 28px;
   overflow: hidden;
@@ -53,7 +53,7 @@ body {
   .app-screen {
     width: 390px;
     max-width: none;
-    min-height: 100dvh;
+    min-height: var(--screen-height, 100dvh);
     border-radius: 0;
     box-shadow: none;
   }

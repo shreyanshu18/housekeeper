@@ -81,6 +81,7 @@
   },
   {
     "file": "Board",
+    "scrollAll": true,
     "path": "/board",
     "title": "Board",
     "slots": [

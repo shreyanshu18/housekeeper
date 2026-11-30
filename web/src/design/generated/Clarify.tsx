@@ -19,15 +19,16 @@ export default function ClarifyScreen({ slots, actions }: { readonly slots?: Cla
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "#F3F5FA",
         fontFamily: "'Manrope',sans-serif",
         color: "#0F1B33",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -39,6 +40,7 @@ export default function ClarifyScreen({ slots, actions }: { readonly slots?: Cla
           letterSpacing: "1px",
           textTransform: "uppercase",
           lineHeight: "16px",
+          flexShrink: "0",
         }}
       >
         {"One quick question"}
@@ -46,6 +48,7 @@ export default function ClarifyScreen({ slots, actions }: { readonly slots?: Cla
       <div
         style={{
           padding: "12px 24px 0",
+          flexShrink: "0",
         }}
       >
         <div
@@ -109,7 +112,9 @@ export default function ClarifyScreen({ slots, actions }: { readonly slots?: Cla
           display: "grid",
           gridTemplateColumns: "1fr 1fr",
           gap: "8px",
-          alignContent: "center",
+          alignContent: "safe center",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         {slots?.["members"] ?? (
@@ -292,6 +297,7 @@ export default function ClarifyScreen({ slots, actions }: { readonly slots?: Cla
       <div
         style={{
           padding: "0 20px 32px",
+          flexShrink: "0",
         }}
       >
         <Link

@@ -14,20 +14,22 @@ export default function SummaryScreen({ slots }: { readonly slots?: SummarySlots
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "#F3F5FA",
         fontFamily: "'Manrope',sans-serif",
         color: "#0F1B33",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
         style={{
           padding: "56px 24px 0",
+          flexShrink: "0",
         }}
       >
         {slots?.["summary-head"] ?? (
@@ -66,6 +68,7 @@ export default function SummaryScreen({ slots }: { readonly slots?: SummarySlots
           display: "flex",
           alignItems: "center",
           gap: "16px",
+          flexShrink: "0",
         }}
       >
         {slots?.["listen"] ?? (
@@ -129,6 +132,8 @@ export default function SummaryScreen({ slots }: { readonly slots?: SummarySlots
         style={{
           flex: "1",
           padding: "20px 24px 0",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         {slots?.["summary-body"] ?? (
@@ -369,6 +374,7 @@ export default function SummaryScreen({ slots }: { readonly slots?: SummarySlots
           display: "flex",
           flexDirection: "column",
           gap: "8px",
+          flexShrink: "0",
         }}
       >
         <Link

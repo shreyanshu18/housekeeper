@@ -12,15 +12,16 @@ export default function DoneScreen({ slots }: { readonly slots?: DoneSlots }) {
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "#F3F5FA",
         fontFamily: "'Manrope',sans-serif",
         color: "#0F1B33",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -29,9 +30,11 @@ export default function DoneScreen({ slots }: { readonly slots?: DoneSlots }) {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          justifyContent: "center",
+          justifyContent: "safe center",
           padding: "0 24px",
           textAlign: "center",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         <div
@@ -102,6 +105,7 @@ export default function DoneScreen({ slots }: { readonly slots?: DoneSlots }) {
       <div
         style={{
           padding: "0 20px 32px",
+          flexShrink: "0",
         }}
       >
         <div

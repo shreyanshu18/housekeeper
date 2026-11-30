@@ -18,15 +18,16 @@ export default function SavedScreen({ slots, actions }: { readonly slots?: Saved
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "#F3F5FA",
         fontFamily: "'Manrope',sans-serif",
         color: "#0F1B33",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -35,6 +36,7 @@ export default function SavedScreen({ slots, actions }: { readonly slots?: Saved
           display: "flex",
           alignItems: "center",
           gap: "12px",
+          flexShrink: "0",
         }}
       >
         <div
@@ -99,6 +101,8 @@ export default function SavedScreen({ slots, actions }: { readonly slots?: Saved
         style={{
           flex: "1",
           padding: "24px 24px 0",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         {slots?.["saved-list"] ?? (
@@ -330,6 +334,7 @@ export default function SavedScreen({ slots, actions }: { readonly slots?: Saved
           borderRadius: "28px 28px 0 0",
           padding: "20px 24px 32px",
           boxShadow: "0 -1px 2px rgba(15,27,51,.05),0 -8px 24px rgba(15,27,51,.06)",
+          flexShrink: "0",
         }}
       >
         <div

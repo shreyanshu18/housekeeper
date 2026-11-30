@@ -7,15 +7,16 @@ export default function WorkingScreen() {
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "linear-gradient(170deg,#14284B 0%,#0A1730 100%)",
         fontFamily: "'Manrope',sans-serif",
         color: "#fff",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -27,6 +28,7 @@ export default function WorkingScreen() {
           letterSpacing: "1px",
           textTransform: "uppercase",
           lineHeight: "20px",
+          flexShrink: "0",
         }}
       >
         {"Almost there"}
@@ -39,6 +41,7 @@ export default function WorkingScreen() {
           fontWeight: "700",
           opacity: ".8",
           letterSpacing: "-.5px",
+          flexShrink: "0",
         }}
       >
         {"Remind Rohan to buy milk this evening, and Mum has Dadi's medicine at eight"}
@@ -47,6 +50,8 @@ export default function WorkingScreen() {
         style={{
           flex: "1",
           padding: "32px 24px 0",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         <div
@@ -241,6 +246,7 @@ export default function WorkingScreen() {
           fontSize: "14px",
           color: "#B9C6E0",
           lineHeight: "20px",
+          flexShrink: "0",
         }}
       >
         {"This takes a few seconds."}

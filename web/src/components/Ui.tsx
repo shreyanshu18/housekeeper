@@ -7,7 +7,7 @@ import { MicIcon } from "./icons";
 /** The shared look of the real screens: the design's background, cards and buttons. */
 export function Page({ children }: { readonly children: ReactNode }) {
   return (
-    <div style={{ minHeight: "844px", background: colors.surface, display: "flex", flexDirection: "column", color: colors.ink }}>
+    <div style={{ minHeight: "var(--screen-height, 844px)", background: colors.surface, display: "flex", flexDirection: "column", color: colors.ink }}>
       {children}
     </div>
   );

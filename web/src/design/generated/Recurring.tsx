@@ -17,15 +17,16 @@ export default function RecurringScreen({ slots, actions }: { readonly slots?: R
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "#6B7487",
         fontFamily: "'Manrope',sans-serif",
         color: "#0F1B33",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -33,7 +34,9 @@ export default function RecurringScreen({ slots, actions }: { readonly slots?: R
           flex: "1",
           background: "rgba(15,27,51,.5)",
           display: "flex",
-          alignItems: "flex-end",
+          alignItems: "safe flex-end",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         <div

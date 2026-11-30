@@ -17,15 +17,16 @@ export default function ReminderScreen({ slots, actions }: { readonly slots?: Re
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "linear-gradient(170deg,#14284B 0%,#0A1730 100%)",
         fontFamily: "'Manrope',sans-serif",
         color: "#fff",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -33,6 +34,7 @@ export default function ReminderScreen({ slots, actions }: { readonly slots?: Re
           padding: "96px 0 0",
           textAlign: "center",
           color: "#fff",
+          flexShrink: "0",
         }}
       >
         {slots?.["reminder-clock"] ?? (
@@ -63,6 +65,7 @@ export default function ReminderScreen({ slots, actions }: { readonly slots?: Re
       <div
         style={{
           padding: "32px 16px 0",
+          flexShrink: "0",
         }}
       >
         <div

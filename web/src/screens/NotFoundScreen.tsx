@@ -4,7 +4,7 @@ import { colors, shadows } from "../design/tokens";
 /** Shown for an address that does not exist in the app. */
 export default function NotFoundScreen() {
   return (
-    <div style={{ minHeight: "844px", background: colors.surface, padding: "120px 24px 32px", display: "flex", flexDirection: "column", gap: "16px" }}>
+    <div style={{ minHeight: "var(--screen-height, 844px)", background: colors.surface, padding: "120px 24px 32px", display: "flex", flexDirection: "column", gap: "16px" }}>
       <div style={{ fontSize: "32px", lineHeight: "38px", fontWeight: 800, letterSpacing: "-0.8px" }}>Page not found</div>
       <div style={{ fontSize: "16px", lineHeight: "24px", color: colors.muted }}>
         This address does not lead anywhere in Housekeeper. Your tasks are safe.

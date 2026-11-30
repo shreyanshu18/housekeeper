@@ -7,15 +7,16 @@ export default function OfflineScreen() {
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "#F3F5FA",
         fontFamily: "'Manrope',sans-serif",
         color: "#0F1B33",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -31,6 +32,7 @@ export default function OfflineScreen() {
           fontSize: "14px",
           lineHeight: "20px",
           fontWeight: "700",
+          flexShrink: "0",
         }}
       >
         <svg
@@ -62,6 +64,7 @@ export default function OfflineScreen() {
           lineHeight: "30px",
           fontWeight: "800",
           letterSpacing: "-.5px",
+          flexShrink: "0",
         }}
       >
         {"Sharma family"}
@@ -70,6 +73,8 @@ export default function OfflineScreen() {
         style={{
           flex: "1",
           padding: "24px 24px 0",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         <div
@@ -313,6 +318,7 @@ export default function OfflineScreen() {
           display: "flex",
           alignItems: "center",
           boxShadow: "0 -1px 2px rgba(15,27,51,.05),0 -8px 24px rgba(15,27,51,.06)",
+          flexShrink: "0",
         }}
       >
         <Link

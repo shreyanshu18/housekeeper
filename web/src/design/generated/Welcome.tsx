@@ -7,15 +7,16 @@ export default function WelcomeScreen() {
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "linear-gradient(170deg,#14284B 0%,#0A1730 100%)",
         fontFamily: "'Manrope',sans-serif",
         color: "#fff",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -41,6 +42,7 @@ export default function WelcomeScreen() {
           fontWeight: "800",
           color: "#fff",
           lineHeight: "24px",
+          flexShrink: "0",
         }}
       >
         <div
@@ -84,6 +86,7 @@ export default function WelcomeScreen() {
           position: "relative",
           height: "250px",
           marginTop: "32px",
+          flexShrink: "0",
         }}
       >
         <div
@@ -254,6 +257,8 @@ export default function WelcomeScreen() {
           flex: "1",
           padding: "24px 24px 0",
           position: "relative",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         <div
@@ -287,6 +292,7 @@ export default function WelcomeScreen() {
           flexDirection: "column",
           gap: "8px",
           position: "relative",
+          flexShrink: "0",
         }}
       >
         <Link

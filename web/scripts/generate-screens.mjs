@@ -92,6 +92,67 @@ function styleEntries(css) {
     });
 }
 
+/** The artboard is 844px tall and clips. In the app the screen is as tall as the window, and content scrolls. */
+function layoutPatch(node, entries, context) {
+  const get = (key) => entries.find((entry) => entry.key === key)?.value;
+  const set = (key, value) => {
+    const found = entries.find((entry) => entry.key === key);
+    if (found) {
+      found.value = value;
+    } else {
+      entries.push({ key, value });
+    }
+  };
+  const remove = (key) => {
+    const index = entries.findIndex((entry) => entry.key === key);
+    if (index >= 0) {
+      entries.splice(index, 1);
+    }
+  };
+
+  if (node === context.rootNode) {
+    if (get("height") === "844px") {
+      set("height", "var(--screen-height, 844px)");
+    }
+    if (get("overflow") === "hidden") {
+      remove("overflow");
+      set("overflowX", "hidden");
+      set("overflowY", "auto");
+    }
+    return;
+  }
+  if (node.parentNode !== context.rootNode || get("position") === "absolute") {
+    return;
+  }
+  const grows = /^1(\s|$)/.test(get("flex") ?? "");
+  if (context.scrollBody.includes(node)) {
+    // Inside a screen that scrolls as a whole, nothing shrinks or clips.
+    if (grows) {
+      set("flex", "1 0 auto");
+      remove("overflow");
+    } else {
+      set("flexShrink", "0");
+    }
+    return;
+  }
+  if (!grows) {
+    set("flexShrink", "0");
+    return;
+  }
+  remove("overflow");
+  set("minHeight", "0");
+  set("overflowY", "auto");
+  // "safe" keeps the top reachable when centred content is taller than the space.
+  for (const key of ["justifyContent", "alignContent", "alignItems"]) {
+    if (get(key) === "center" && key !== "alignItems") {
+      set(key, "safe center");
+    }
+    if (get(key) === "flex-end") {
+      set(key, "safe flex-end");
+    }
+  }
+}
+
 const ATTRIBUTE_RENAMES = new Map([
   ["class", "className"],
   ["for", "htmlFor"],
@@ -138,7 +199,9 @@ function toJsx(node, depth, context) {
   let href = null;
   for (const attribute of node.attrs ?? []) {
     if (attribute.name === "style") {
-      const body = styleEntries(attribute.value).map(({ key, value }) => `${pad}    ${key}: ${quoteText(value)},`);
+      const entries = styleEntries(attribute.value);
+      layoutPatch(node, entries, context);
+      const body = entries.map(({ key, value }) => `${pad}    ${key}: ${quoteText(value)},`);
       attributes.push(`${pad}  style={{\n${body.join("\n")}\n${pad}  }}`);
     } else if (attribute.name === "href") {
       href = attribute.value;
@@ -173,6 +236,19 @@ function toJsx(node, depth, context) {
   const slotName = mark.slot;
   const childDepth = slotName === undefined ? depth + 1 : depth + 2;
   let children = (node.childNodes ?? []).flatMap((child) => toJsx(child, childDepth, context));
+  if (node === context.rootNode && context.scrollBody.length > 0) {
+    const body = context.scrollBody.flatMap((child) => toJsx(child, childDepth + 1, context));
+    const rest = (node.childNodes ?? [])
+      .filter((child) => !context.scrollBody.includes(child))
+      .flatMap((child) => toJsx(child, childDepth, context));
+    const wrapPad = "  ".repeat(childDepth);
+    children = [
+      `${wrapPad}<div style={{ flex: "1", minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column" }}>`,
+      ...body,
+      `${wrapPad}</div>`,
+      ...rest,
+    ];
+  }
   if (slotName !== undefined) {
     children = [
       `${pad}  {slots?.[${quoteText(slotName)}] ?? (`,
@@ -260,7 +336,10 @@ for (const screen of screens) {
     throw new Error(`No root <div> in ${screen.file}.dc.html`);
   }
   const marks = applyMarks(artboard, screen, screen.file);
-  const context = { marks, slots: [], actions: [], usesLink: false, linkTargets: screen.linkTargets ?? {} };
+  // "scrollAll": everything but the last element (the tab bar) scrolls together.
+  const elements = (rootNode.childNodes ?? []).filter((child) => child.tagName);
+  const scrollBody = screen.scrollAll ? elements.slice(0, -1) : [];
+  const context = { marks, rootNode, scrollBody, slots: [], actions: [], usesLink: false, linkTargets: screen.linkTargets ?? {} };
   writeFileSync(join(outDir, `${screen.file}.tsx`), componentSource(screen, rootNode, context));
 }
 

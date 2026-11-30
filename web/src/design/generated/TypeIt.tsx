@@ -16,15 +16,16 @@ export default function TypeItScreen({ slots, actions }: { readonly slots?: Type
     <div
       style={{
         width: "390px",
-        height: "844px",
+        height: "var(--screen-height, 844px)",
         boxSizing: "border-box",
         background: "#F3F5FA",
         fontFamily: "'Manrope',sans-serif",
         color: "#0F1B33",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
         position: "relative",
+        overflowX: "hidden",
+        overflowY: "auto",
       }}
     >
       <div
@@ -33,6 +34,7 @@ export default function TypeItScreen({ slots, actions }: { readonly slots?: Type
           display: "flex",
           alignItems: "center",
           gap: "4px",
+          flexShrink: "0",
         }}
       >
         <Link
@@ -88,6 +90,8 @@ export default function TypeItScreen({ slots, actions }: { readonly slots?: Type
         style={{
           flex: "1",
           padding: "24px 24px 0",
+          minHeight: "0",
+          overflowY: "auto",
         }}
       >
         <div
@@ -133,6 +137,7 @@ export default function TypeItScreen({ slots, actions }: { readonly slots?: Type
           display: "flex",
           flexDirection: "column",
           gap: "8px",
+          flexShrink: "0",
         }}
       >
         <Link
