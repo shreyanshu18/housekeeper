@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://housekeeper-eight.vercel.app"><b>Try the live app</b></a> ·
+  <a href="https://youtu.be/1OoFjP1vsao"><b>Watch the demo (2:46)</b></a> ·
   <a href="docs/pitch-deck/Housekeeper-pitch-deck-A-classic.pdf">Pitch deck (PDF)</a> ·
   <a href="#run-it-locally">Run it locally</a> ·
   <a href="#how-it-works">How it works</a>
@@ -22,6 +23,10 @@
 
 > "Remind Rohan to buy milk this evening, and remind Mum to call the doctor tomorrow at 10am"
 > → two tasks, two owners, two times, saved with Undo.
+
+## Demo
+
+[![Watch the Housekeeper demo on YouTube](https://img.youtube.com/vi/1OoFjP1vsao/maxresdefault.jpg)](https://youtu.be/1OoFjP1vsao)
 
 ## Why
 

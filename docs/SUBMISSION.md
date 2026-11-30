@@ -7,7 +7,7 @@ Everything to copy into the hackathon form.
 | Item | What to submit | Status |
 | --- | --- | --- |
 | Code on GitHub (public, starts without secret keys) | https://github.com/shreyanshu18/housekeeper | Public. A fresh clone builds and the server starts with no keys. |
-| YouTube demo (public or unlisted, up to 3 minutes) | Upload one file from `deliverables/` | **You need to upload it.** |
+| YouTube demo (public or unlisted, up to 3 minutes) | https://youtu.be/1OoFjP1vsao | Uploaded. |
 | Pitch deck (PDF: problem, users, dependencies, launch plan) | One PDF from `docs/pitch-deck/` | Ready. Pick one. |
 | Live link (optional bonus) | https://housekeeper-eight.vercel.app | Live. |
 
