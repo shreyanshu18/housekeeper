@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leastBusyMember, openCounts, unassignedOpen, usualOwner } from "./assign";
+import { clearlyLightest, leastBusyMember, openCounts, unassignedOpen, usualOwner } from "./assign";
 import type { Task } from "./task";
 
 function task(id: string, owner: string | null, doneAt: number | null = null, createdAt = 0): Task {
@@ -47,5 +47,20 @@ describe("assignment", () => {
   it("lists unassigned open tasks, newest first", () => {
     const tasks = [task("old", null, null, 1), task("new", null, null, 9), task("owned", "Mum"), task("finished", null, 3)];
     expect(unassignedOpen(tasks).map((t) => t.id)).toEqual(["new", "old"]);
+  });
+});
+
+describe("clearlyLightest", () => {
+  const NOW = new Date(2026, 10, 30, 10, 0);
+  const today = new Date(2026, 10, 30, 18, 0).getTime();
+  const owned = (id: string, owner: string): Task => ({ id, title: id, owner, dueAt: today, doneAt: null, createdAt: 0, repeat: "none" });
+
+  it("picks the one person with the fewest things on the day", () => {
+    expect(clearlyLightest([owned("a", "Papa"), owned("b", "Mum")], ["Papa", "Mum", "Rohan"], NOW, today)).toBe("Rohan");
+  });
+
+  it("cannot tell on a tie", () => {
+    expect(clearlyLightest([], ["Papa", "Mum"], NOW, today)).toBeNull();
+    expect(clearlyLightest([owned("a", "Papa")], ["Papa", "Mum", "Rohan"], NOW, null)).toBeNull();
   });
 });

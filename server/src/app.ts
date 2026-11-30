@@ -130,6 +130,27 @@ function parseMembers(body: unknown): string[] {
   return members;
 }
 
+const MAX_RULES = 60;
+
+/** Optional family rules on PUT /v1/members. Null when the phone sent none. */
+function parseRules(body: unknown): Array<{ words: string; owner: string; at: number }> | null {
+  const raw = (body ?? {}) as { rules?: unknown };
+  if (raw.rules === undefined) {
+    return null;
+  }
+  if (!Array.isArray(raw.rules) || raw.rules.length > MAX_RULES) {
+    throw new ValidationError(`rules must be a list of up to ${MAX_RULES}`);
+  }
+  return raw.rules.map((value) => {
+    const rule = (value ?? {}) as { words?: unknown; owner?: unknown; at?: unknown };
+    const owner = cleanMemberName(rule.owner);
+    if (typeof rule.words !== "string" || rule.words.length === 0 || rule.words.length > 40 || owner === null || typeof rule.at !== "number" || !Number.isFinite(rule.at)) {
+      throw new ValidationError("each rule needs words, an owner and a time");
+    }
+    return { words: rule.words, owner, at: rule.at };
+  });
+}
+
 /** What a receiver may see. It never includes anything else about the account. */
 function inviteView(
   invite: { title: string; owner: string | null; dueAt: number | null; doneAt: number | null; recipient: string; expiresAt: number },
@@ -369,12 +390,22 @@ export function createApp(options: AppOptions): RequestListener {
       const { householdId } = authenticate(req);
       if (method === "GET") {
         // `family` is the account that made the family, which names it on every phone.
-        send(res, 200, { members: store.getMembers(householdId), family: store.accountsInHousehold(householdId)[0] ?? null });
+        send(res, 200, {
+          members: store.getMembers(householdId),
+          family: store.accountsInHousehold(householdId)[0] ?? null,
+          rules: store.getRules(householdId),
+        });
         return;
       }
       if (method === "PUT") {
-        const members = parseMembers(await readJson(req));
+        const body = await readJson(req);
+        const members = parseMembers(body);
+        const rules = parseRules(body);
         store.setMembers(householdId, members);
+        // A phone that does not send rules leaves them as they are.
+        if (rules !== null) {
+          store.setRules(householdId, rules);
+        }
         send(res, 200, { members });
         return;
       }

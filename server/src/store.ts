@@ -37,6 +37,12 @@ export function hashKey(key: string): string {
   return createHash("sha256").update(key).digest("hex");
 }
 
+export interface FamilyRule {
+  readonly words: string;
+  readonly owner: string;
+  readonly at: number;
+}
+
 /**
  * Persistence for the sync server. Everything lives in one SQLite file:
  * households (a family's task space), access keys (one per signed-in device),
@@ -116,6 +122,27 @@ export class SyncStore {
     if (!householdColumns.some((column) => column.name === "members")) {
       this.db.exec(`ALTER TABLE households ADD COLUMN members TEXT`);
     }
+    // Family rules taught by voice ("Rohan does the milk"), as a JSON array.
+    if (!householdColumns.some((column) => column.name === "rules")) {
+      this.db.exec(`ALTER TABLE households ADD COLUMN rules TEXT`);
+    }
+  }
+
+  getRules(householdId: string): FamilyRule[] {
+    const row = this.db.prepare(`SELECT rules FROM households WHERE id = ?`).get(householdId) as { rules: string | null } | undefined;
+    if (row?.rules == null) {
+      return [];
+    }
+    try {
+      const parsed: unknown = JSON.parse(row.rules);
+      return Array.isArray(parsed) ? (parsed as FamilyRule[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  setRules(householdId: string, rules: readonly FamilyRule[]): void {
+    this.db.prepare(`UPDATE households SET rules = ? WHERE id = ?`).run(JSON.stringify(rules), householdId);
   }
 
   /** The family's member names, in the order they were added. Empty until a phone sets them. */

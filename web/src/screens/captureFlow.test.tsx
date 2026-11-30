@@ -25,7 +25,7 @@ const quietServer: ApiClient = {
   createFamilyInvite: async () => "token",
   getFamilyInvite: async () => ({ invitedBy: "test_family", memberName: null, status: "open", expiresAt: 0 }),
   joinFamily: async () => ({ key: "k", username: "member" }),
-  getMembers: async () => ({ members: [], family: "test_family" }),
+  getMembers: async () => ({ members: [], family: "test_family", rules: [] }),
   putMembers: async (_key, members) => [...members],
 };
 
@@ -104,6 +104,13 @@ describe("saying a task, end to end through the real store", () => {
 
     expect(say("Tell dad to bring milk").kind).toBe("saved");
     expect(task("Bring milk")?.owner).toBe("Papa");
+  });
+
+  it("follows a rule taught by voice", async () => {
+    await startApp();
+    expect(say("From now on, Rohan does the milk").kind).toBe("rule");
+    say("Buy milk tomorrow");
+    expect(task("Buy milk")?.owner).toBe("Rohan");
   });
 
   it("asks once for a task nobody has done, and remembers the answer next time", async () => {

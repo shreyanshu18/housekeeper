@@ -1,5 +1,6 @@
 import type { Repeat, Task } from "./task";
 import { memberFor } from "./owners";
+import { parseRule } from "./rules";
 import { resolveWhen } from "./when";
 
 export type Command =
@@ -10,6 +11,8 @@ export type Command =
   | { readonly kind: "move"; readonly task: Task; readonly dueAt: number }
   /** "Make it monthly": how often a task comes back. */
   | { readonly kind: "repeat"; readonly task: Task; readonly repeat: Repeat }
+  /** "From now on, Rohan does the milk": a family rule for later tasks. */
+  | { readonly kind: "rule"; readonly words: string; readonly owner: string }
   /** "What's on Thursday?": open that day in the Week view. `at` is a time on that day. */
   | { readonly kind: "show"; readonly at: number }
   /** Looked like a command about a task, but the task or the person could not be found. */
@@ -107,6 +110,13 @@ export function parseCommand(
   const open = tasks.filter((candidate) => candidate.doneAt === null);
   const target = (phrase: string): Task | undefined =>
     REFERENT.test(phrase.trim()) ? referredTask(open, context) : findTask(phrase, open);
+
+  // Before "give X to Y": a rule says "from now on".
+  const rule = parseRule(text);
+  if (rule) {
+    const owner = resolveOwner(rule.spokenOwner, members, me);
+    return owner ? { kind: "rule", words: rule.words, owner } : { kind: "unclear" };
+  }
 
   const remove = /^(?:please\s+)?(?:delete|remove|cancel)\s+(.+)$/i.exec(text);
   if (remove) {

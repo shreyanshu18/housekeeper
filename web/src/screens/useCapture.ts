@@ -1,6 +1,7 @@
 ﻿import { useCallback } from "react";
 import { useLocation } from "react-router-dom";
-import { usualOwner } from "../domain/assign";
+import { clearlyLightest, usualOwner } from "../domain/assign";
+import { ownerByRule, type AssignRule } from "../domain/rules";
 import { parseCommand } from "../domain/commands";
 import { dayKey } from "../domain/day";
 import { hasHinglishTarget } from "../domain/hinglish";
@@ -17,6 +18,7 @@ export type Outcome =
   | { readonly kind: "moved"; readonly task: Task; readonly dueAt: number; readonly previous: number | null }
   | { readonly kind: "repeated"; readonly task: Task; readonly repeat: Repeat; readonly previous: Repeat }
   | { readonly kind: "delete"; readonly task: Task }
+  | { readonly kind: "rule"; readonly words: string; readonly owner: string; readonly previous: readonly AssignRule[] }
   /** "What's on Thursday?": open that day ("YYYY-MM-DD") in the Week view. */
   | { readonly kind: "show"; readonly day: string }
   | { readonly kind: "unclear" };
@@ -32,6 +34,7 @@ export function routeFor(outcome: Outcome): string {
       return `/week?day=${outcome.day}`;
     case "done":
     case "assigned":
+    case "rule":
     case "moved":
     case "repeated":
       return "/board";
@@ -47,7 +50,8 @@ export function routeFor(outcome: Outcome): string {
  * once. Nothing navigates here.
  */
 export function useCapture(): (sentence: string) => Outcome {
-  const { tasks, members, me, lastSavedIds, captureSentence, toggleDone, setOwner, setDue, updateRepeat } = useTasks();
+  const { tasks, members, me, prefs, lastSavedIds, captureSentence, toggleDone, setOwner, setDue, updateRepeat, teachRule } =
+    useTasks();
   const location = useLocation();
   // On a task's own screen, or when replying to a reminder by voice, "this" means that task.
   const query = new URLSearchParams(location.search);
@@ -80,6 +84,8 @@ export function useCapture(): (sentence: string) => Outcome {
         case "repeat":
           updateRepeat(command.task.id, command.repeat);
           return { kind: "repeated", task: command.task, repeat: command.repeat, previous: command.task.repeat };
+        case "rule":
+          return { kind: "rule", words: command.words, owner: command.owner, previous: teachRule(command.words, command.owner) };
         case "show":
           return { kind: "show", day: dayKey(new Date(command.at)) };
         default:
@@ -90,20 +96,25 @@ export function useCapture(): (sentence: string) => Outcome {
       if (saved.length === 0) {
         return { kind: "unclear" };
       }
-      // Everything has an owner: the name said, else who usually does it, else ask once.
+      // Everything has an owner: the name said, else a rule the family taught, else who usually
+      // does it, else whoever has clearly the lightest day, else ask once.
+      const now = new Date();
       const owned = saved.map((task) => {
         if (task.owner !== null) {
           return task;
         }
-        const usual = usualOwner(task.title, tasks, task.id);
-        if (usual === null) {
+        const owner =
+          ownerByRule(task.title, prefs.rules) ??
+          usualOwner(task.title, tasks, task.id) ??
+          clearlyLightest(tasks, members, now, task.dueAt);
+        if (owner === null) {
           return task;
         }
-        setOwner(task.id, usual);
-        return { ...task, owner: usual };
+        setOwner(task.id, owner);
+        return { ...task, owner };
       });
       return { kind: "saved", tasks: owned, needsOwner: owned.find((task) => task.owner === null) ?? null };
     },
-    [tasks, members, me, lastSavedIds, currentTaskId, captureSentence, toggleDone, setOwner, setDue, updateRepeat],
+    [tasks, members, me, prefs, lastSavedIds, currentTaskId, captureSentence, toggleDone, setOwner, setDue, updateRepeat, teachRule],
   );
 }

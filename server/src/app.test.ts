@@ -464,6 +464,26 @@ describe("family members", () => {
     }
   });
 
+  test("family rules are shared, and a phone that sends none keeps them", async () => {
+    const harness = await start({ createsPerHour: 1000, signInsPerMinute: 1000 });
+    try {
+      const owner = (await (await post(harness.base, "/v1/accounts", { username: "rule_owner", password: "secret123" })).json()) as { key: string };
+      const send = (body: unknown) =>
+        fetch(`${harness.base}/v1/members`, {
+          method: "PUT",
+          headers: { authorization: `Bearer ${owner.key}`, "content-type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      assert.equal((await send({ members: ["Rohan"], rules: [{ words: "milk", owner: "Rohan", at: 5 }] })).status, 200);
+      assert.equal((await send({ members: ["Rohan", "Mum"] })).status, 200);
+      const seen = (await (await fetch(`${harness.base}/v1/members`, { headers: { authorization: `Bearer ${owner.key}` } })).json()) as { rules: unknown };
+      assert.deepEqual(seen.rules, [{ words: "milk", owner: "Rohan", at: 5 }]);
+      assert.equal((await send({ members: [], rules: [{ words: "", owner: "Rohan", at: 1 }] })).status, 400);
+    } finally {
+      await stop(harness);
+    }
+  });
+
   test("an invitation expires, and a taken name is refused", async () => {
     let clock = 5_000_000;
     const store = new SyncStore(":memory:");

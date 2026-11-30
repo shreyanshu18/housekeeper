@@ -137,6 +137,11 @@ describe("parseCommand", () => {
     expect(command.kind === "show" ? new Date(command.at).toDateString() : "").toBe(new Date(2026, 11, 3).toDateString());
   });
 
+  it("hears a family rule instead of moving the task", () => {
+    expect(parseCommand("From now on, give the milk to Mum", TASKS, ["Papa", "Mum"])).toEqual({ kind: "rule", words: "milk", owner: "Mum" });
+    expect(parseCommand("Stranger does the milk from now on", TASKS, ["Papa"])).toEqual({ kind: "unclear" });
+  });
+
   it("treats other sentences as new tasks", () => {
     expect(parseCommand("Buy eggs tomorrow", TASKS)).toEqual({ kind: "none" });
   });

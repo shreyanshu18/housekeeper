@@ -28,6 +28,7 @@ import {
 } from "../data/taskModel";
 import { runSync } from "../data/sync";
 import { familyMembers } from "../domain/owners";
+import { mergeRules, type AssignRule } from "../domain/rules";
 import { refineHinglishTask } from "../domain/hinglish";
 import { parseTask } from "../domain/parseTask";
 import { splitSentence } from "../domain/split";
@@ -59,6 +60,10 @@ export interface TasksValue {
   /** Sets the family to exactly these names (first-time setup). */
   readonly setMembers: (names: readonly string[]) => void;
   readonly setOwner: (id: string, owner: string | null) => void;
+  /** Teaches a family rule; returns the rules as they were, for Undo. */
+  readonly teachRule: (words: string, owner: string) => readonly AssignRule[];
+  /** Puts the family rules back to an earlier list. */
+  readonly setRules: (rules: readonly AssignRule[]) => void;
   /** Moves a task's due time to `dueAt` (epoch milliseconds). */
   readonly setDue: (id: string, dueAt: number) => void;
   getTask: (id: string) => Task | undefined;
@@ -288,10 +293,12 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
   // The latest member list, for the shared-list check that runs after each sync.
   const prefsMembersRef = useRef<readonly string[]>(prefs.members);
   const prefsFamilyRef = useRef<string | null>(prefs.familyName);
+  const prefsRulesRef = useRef<readonly AssignRule[]>(prefs.rules);
   useEffect(() => {
     prefsMembersRef.current = prefs.members;
     prefsFamilyRef.current = prefs.familyName;
-  }, [prefs.members, prefs.familyName]);
+    prefsRulesRef.current = prefs.rules;
+  }, [prefs.members, prefs.familyName, prefs.rules]);
 
   /** Sends the family list to the server, so every phone in the family has it. Offline is fine: the next sync merges. */
   const pushMembers = useCallback(
@@ -308,7 +315,7 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
   useEffect(() => {
     syncMembersRef.current = async (key: string) => {
       try {
-        const { members: remote, family } = await api.getMembers(key);
+        const { members: remote, family, rules: remoteRules } = await api.getMembers(key);
         if (sessionRef.current?.key !== key) {
           return;
         }
@@ -322,8 +329,13 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
             merged.push(name);
           }
         }
-        if (merged.length !== remote.length) {
-          await api.putMembers(key, merged);
+        const localRules = prefsRulesRef.current;
+        const rules = mergeRules(remoteRules, localRules);
+        if (merged.length !== remote.length || JSON.stringify(rules) !== JSON.stringify(mergeRules(remoteRules, []))) {
+          await api.putMembers(key, merged, rules);
+        }
+        if (JSON.stringify(rules) !== JSON.stringify(localRules)) {
+          updatePrefs({ rules });
         }
         if (merged.join("|") !== local.join("|")) {
           updatePrefs({ members: merged });
@@ -377,6 +389,26 @@ export function TasksProvider({ children }: { readonly children: ReactNode }) {
     [updatePrefs, pushMembers],
   );
 
+  const setRules = useCallback(
+    (rules: readonly AssignRule[]) => {
+      updatePrefs({ rules });
+      const current = sessionRef.current;
+      if (current !== null) {
+        void api.putMembers(current.key, prefsMembersRef.current, rules).catch(() => undefined);
+      }
+    },
+    [api, updatePrefs],
+  );
+
+  const teachRule = useCallback(
+    (words: string, owner: string) => {
+      const before = prefs.rules;
+      setRules(mergeRules(before, [{ words, owner, at: Date.now() }]));
+      return before;
+    },
+    [prefs.rules, setRules],
+  );
+
   const setOwner = useCallback(
     (id: string, owner: string | null) => mutate((state, now) => setOwnerLocal(state, id, owner, now)),
     [mutate],
@@ -427,6 +459,8 @@ me,
       removeMember,
       setMembers,
       setOwner,
+      teachRule,
+      setRules,
       setDue,
       getTask,
       captureSentence,
@@ -438,7 +472,7 @@ me,
       undoLastSaved,
       syncNow,
     }),
-    [local, session, status, lastSyncedAt, lastSavedAt, tasks, members, me, setMe, prefs, updatePrefs, addMember, removeMember, setMembers, setOwner, setDue, getTask, captureSentence, toggleDone, updateRepeat, removeTask, lastDeleted, undoDelete, undoLastSaved, syncNow],
+    [local, session, status, lastSyncedAt, lastSavedAt, tasks, members, me, setMe, prefs, updatePrefs, addMember, removeMember, setMembers, setOwner, teachRule, setRules, setDue, getTask, captureSentence, toggleDone, updateRepeat, removeTask, lastDeleted, undoDelete, undoLastSaved, syncNow],
   );
 
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;

@@ -5,6 +5,7 @@ import GeneratedSpeak from "../design/generated/Speak";
 import { needsMoreWords } from "../domain/fragments";
 import { formatDue } from "../domain/format";
 import { DEFAULT_MEMBERS } from "../domain/owners";
+import type { AssignRule } from "../domain/rules";
 import type { Repeat } from "../domain/task";
 import { useTasks } from "../store/tasks";
 import { useSpeech } from "../voice/useSpeech";
@@ -34,6 +35,7 @@ interface UndoActions {
   readonly undoLastSaved: () => void;
   readonly setDue: (id: string, dueAt: number) => void;
   readonly updateRepeat: (id: string, repeat: Repeat) => void;
+  readonly setRules: (rules: readonly AssignRule[]) => void;
 }
 
 const REPEAT_TEXT: Readonly<Record<Repeat, string>> = {
@@ -109,6 +111,8 @@ function describe(outcome: Outcome, now: Date, actions: UndoActions): Feedback {
       return { text: "Are you sure?", undo: null };
     case "show":
       return { text: "Opening that day", undo: null };
+    case "rule":
+      return { text: `From now on, ${outcome.owner} does the ${outcome.words}`, undo: () => actions.setRules(outcome.previous) };
     case "unclear":
       return { text: "Didn't catch that. Try again.", undo: null };
   }
@@ -117,7 +121,7 @@ function describe(outcome: Outcome, now: Date, actions: UndoActions): Feedback {
 /** The design's Speak screen. Each sentence is saved as soon as it is heard. */
 export default function SpeakScreen() {
   const navigate = useNavigate();
-  const { members, undoLastSaved, setDue, updateRepeat } = useTasks();
+  const { members, undoLastSaved, setDue, updateRepeat, setRules } = useTasks();
   const capture = useCapture();
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const mountedRef = useRef(true);
@@ -142,7 +146,7 @@ export default function SpeakScreen() {
         }
         return;
       }
-      setFeedback(describe(outcome, new Date(), { undoLastSaved, setDue, updateRepeat }));
+      setFeedback(describe(outcome, new Date(), { undoLastSaved, setDue, updateRepeat, setRules }));
       // Something was acted on: once the person goes quiet, the task is done and we leave.
       // A task nobody could be picked for goes to the design's one question first.
       if (outcome.kind !== "unclear") {
@@ -155,7 +159,7 @@ export default function SpeakScreen() {
         }, FINISH_AFTER_QUIET_MS);
       }
     },
-    [capture, navigate, cancelFinish, undoLastSaved, setDue, updateRepeat],
+    [capture, navigate, cancelFinish, undoLastSaved, setDue, updateRepeat, setRules],
   );
 
   // A fragment that ends mid-sentence waits briefly; the next result joins it.

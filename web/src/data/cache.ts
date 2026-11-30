@@ -1,3 +1,4 @@
+import type { AssignRule } from "../domain/rules";
 import type { Session } from "../api/client";
 import { emptyState, type LocalState } from "./taskModel";
 
@@ -75,6 +76,8 @@ export interface Preferences {
   readonly members: readonly string[];
   /** The family's account name (who made the family), as the server reports it. Null until known. */
   readonly familyName: string | null;
+  /** Rules taught by voice, shared by the family. */
+  readonly rules: readonly AssignRule[];
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -85,6 +88,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   languages: ["English"],
   members: [],
   familyName: null,
+  rules: [],
 };
 
 function prefsKey(username: string): string {

@@ -80,12 +80,12 @@ The design calls the app "Ghar Saathi". The name is changed to Housekeeper in th
 
 ```powershell
 cd web
-npm test          # 98 tests: sentence rules, Hinglish, voice fragments, sync rules, accounts
+npm test          # 190 tests: sentence rules, Hinglish, voice, sync, screens, accessibility
 npm run check     # TypeScript, strict mode
 npm run build     # type check and production build
 
 cd ..\server
-npm test          # 31 tests: the HTTP API, sign-in, family invites, limits, account deletion
+npm test          # 33 tests: the HTTP API, sign-in, family invites and rules, limits, account deletion
 npm run typecheck
 ```
 
@@ -98,9 +98,18 @@ npm run typecheck
 - English, Hinglish and Devanagari instructions for a named family member become tasks for that person. For example, "Rohan को 8 बजे खेलने जाना है" becomes "Go to play for Rohan", due at 8pm.
 - Fix by voice: "move the milk to tomorrow", "make it 7pm", "make it monthly", "give it to Mum", "mark it done", "delete it". Each change can be undone.
 - Ask by voice: "What's on Thursday?" opens that day in the Week view.
-- Owners, as the design's "How I assign tasks" says: the name you say, else who usually does a similar task, else one question. The Board suggests the person with the lightest day for anything left without an owner.
+- Owners, as the design's "How I assign tasks" says: the name you say, else a rule you taught, else who usually does a similar task, else whoever has clearly the lightest day, else one question. The Board suggests someone for anything left without an owner.
+- Teach rules by voice: "From now on, Rohan does the milk" (or "give the milk to Rohan from now on"). The family shares them across phones, and the newest rule for a thing wins.
+- Answer by voice: say "yes", "no" or a name on the suggestion sheet, and "yes, delete" or "keep it" on the delete sheet.
 - The app speaks first: a reminder opens when a task is due within 15 minutes (not in quiet hours), and the morning summary opens the first time the Board is opened each morning.
 - Speech recognition is English (India). Chrome, Edge and Safari support it; other browsers get the typing screen.
+
+## Family
+
+- An invite link carries the person's name, so joining sets who they are and their tasks show under Mine.
+- The family's member list and rules are kept on the server and shared by every phone. Each phone shows the family's name and greets the person.
+- The first-time "Tell me about your family" step sets the family to exactly the names said.
+- The Board shows an offline note and a count of waiting changes when the server can't be reached.
 
 ## Sharing a task
 
@@ -114,7 +123,7 @@ Open a task, tap **Send … a link**, then copy it. The person who opens it need
 
 See `docs/REVIEW.md` for the full review. The main open items:
 
-- Reminders are not sent yet: a task's time is saved, but no notification is shown when it is due.
+- Reminders appear only while the app is open on the Board. There are no notifications when it is closed.
 - Speech input is English (India) recognition. Hindi words work only when the recogniser writes them as Latin or Devanagari text.
 - Ambiguous times such as "8 baje" are read as 8pm.
 - No password reset.

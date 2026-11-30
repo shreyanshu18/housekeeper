@@ -1,3 +1,4 @@
+import { dayKey, tasksForDay } from "./day";
 import type { Task } from "./task";
 
 /** Open tasks that nobody has been given yet, newest first. */
@@ -73,4 +74,23 @@ export function leastBusyMember(tasks: readonly Task[], members: readonly string
     }
   }
   return best;
+}
+
+/**
+ * "Who has the least today": the one person with fewer open things than everyone else on
+ * the task's day. Returns null on a tie, when the app cannot tell and should ask.
+ */
+export function clearlyLightest(
+  tasks: readonly Task[],
+  members: readonly string[],
+  now: Date,
+  dueAt: number | null,
+): string | null {
+  if (members.length < 2) {
+    return null;
+  }
+  const day = dayKey(dueAt === null ? now : new Date(dueAt));
+  const counts = openCounts(tasksForDay(tasks, day, now), members);
+  const sorted = [...members].sort((a, b) => (counts.get(a) ?? 0) - (counts.get(b) ?? 0));
+  return (counts.get(sorted[0]) ?? 0) < (counts.get(sorted[1]) ?? 0) ? sorted[0] : null;
 }

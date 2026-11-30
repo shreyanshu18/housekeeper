@@ -159,7 +159,7 @@ export function InviteAutoScreen() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const fromFamily = params.get("from") === "family";
-  const { members, me } = useTasks();
+  const { members, me, prefs, setMembers } = useTasks();
   const { session, api } = useAuth();
   const [state, setState] = useState<Readonly<Record<string, SendState>>>({});
   const [links, setLinks] = useState<Readonly<Record<string, string>>>({});
@@ -171,6 +171,11 @@ export function InviteAutoScreen() {
       return;
     }
     mark(member, "busy");
+    // Save the family as shown first: the invitation adds a name to the server's list, which
+    // would otherwise become the whole family.
+    if (prefs.members.length === 0) {
+      setMembers(members);
+    }
     let url: string;
     try {
       // One link per person, reused if Send is tapped again.

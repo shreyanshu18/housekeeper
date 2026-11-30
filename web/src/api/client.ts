@@ -1,3 +1,4 @@
+import type { AssignRule } from "../domain/rules";
 import type { Repeat } from "../domain/task";
 
 /** Where the sync API lives. Set VITE_API_URL to point a build at another server. */
@@ -89,9 +90,10 @@ export interface ApiClient {
     token: string,
   ): Promise<{ invitedBy: string; memberName: string | null; status: "open" | "used" | "expired"; expiresAt: number }>;
   /** The family's member names, the same on every phone, and the family's name (the account that made it). */
-  getMembers(key: string): Promise<{ members: string[]; family: string | null }>;
+  getMembers(key: string): Promise<{ members: string[]; family: string | null; rules: AssignRule[] }>;
   /** Replaces the family's member names. Returns the list as stored. */
-  putMembers(key: string, members: readonly string[]): Promise<string[]>;
+  /** `rules` is left as the server has it when not given. */
+  putMembers(key: string, members: readonly string[], rules?: readonly AssignRule[]): Promise<string[]>;
   /** Public: creates the member's own account in the family and signs this device in. */
   joinFamily(token: string, username: string, password: string): Promise<Session>;
 }
@@ -220,14 +222,16 @@ export function createApi(baseUrl: string = API_BASE_URL, fetcher: typeof fetch 
       return { ...view, memberName: typeof view.memberName === "string" ? view.memberName : null };
     },
     async getMembers(key) {
-      const payload = (await request("/v1/members", { key })) as { members?: unknown; family?: unknown };
+      const payload = (await request("/v1/members", { key })) as { members?: unknown; family?: unknown; rules?: unknown };
       return {
         members: Array.isArray(payload?.members) ? payload.members.filter((name): name is string => typeof name === "string") : [],
         family: typeof payload?.family === "string" ? payload.family : null,
+        rules: Array.isArray(payload?.rules) ? (payload.rules as AssignRule[]) : [],
       };
     },
-    async putMembers(key, members) {
-      const payload = (await request("/v1/members", { method: "PUT", key, body: { members } })) as { members?: unknown };
+    async putMembers(key, members, rules) {
+      const body = rules ? { members, rules } : { members };
+      const payload = (await request("/v1/members", { method: "PUT", key, body })) as { members?: unknown };
       return Array.isArray(payload?.members) ? payload.members.filter((name): name is string => typeof name === "string") : [];
     },
     async joinFamily(token, username, password) {
